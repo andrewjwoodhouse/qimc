@@ -1,0 +1,352 @@
+﻿namespace qimc
+{
+    partial class fSettings
+    {
+        /// <summary>
+        /// Required designer variable.
+        /// </summary>
+        private System.ComponentModel.IContainer components = null;
+
+        /// <summary>
+        /// Clean up any resources being used.
+        /// </summary>
+        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && (components != null))
+            {
+                components.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+
+        #region Windows Form Designer generated code
+
+        /// <summary>
+        /// Required method for Designer support - do not modify
+        /// the contents of this method with the code editor.
+        /// </summary>
+        private void InitializeComponent()
+        {
+            components = new System.ComponentModel.Container();
+            bOK = new Button();
+            bCancel = new Button();
+            label1 = new Label();
+            settingTempDir = new TextBox();
+            groupBox1 = new GroupBox();
+            button1 = new Button();
+            settingMaxMemoryAssigned = new Label();
+            label5 = new Label();
+            settingTotalMem = new Label();
+            label4 = new Label();
+            label3 = new Label();
+            settingMaxMem = new TextBox();
+            label2 = new Label();
+            folderBrowserDialog1 = new FolderBrowserDialog();
+            toolTip1 = new ToolTip(components);
+            settingSkewPct = new NumericUpDown();
+            numericQuantizeColours = new NumericUpDown();
+            label6 = new Label();
+            comboBox1 = new ComboBox();
+            label7 = new Label();
+            label8 = new Label();
+            label9 = new Label();
+            label10 = new Label();
+            settingJpegQuality = new NumericUpDown();
+            label11 = new Label();
+            groupBox1.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)settingSkewPct).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)numericQuantizeColours).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)settingJpegQuality).BeginInit();
+            SuspendLayout();
+            // 
+            // bOK
+            // 
+            bOK.Location = new Point(756, 500);
+            bOK.Name = "bOK";
+            bOK.Size = new Size(85, 36);
+            bOK.TabIndex = 0;
+            bOK.Text = "OK";
+            bOK.UseVisualStyleBackColor = true;
+            bOK.Click += bOK_Click;
+            // 
+            // bCancel
+            // 
+            bCancel.Location = new Point(618, 500);
+            bCancel.Name = "bCancel";
+            bCancel.Size = new Size(84, 36);
+            bCancel.TabIndex = 1;
+            bCancel.Text = "Cancel";
+            bCancel.UseVisualStyleBackColor = true;
+            bCancel.Click += bCancel_Click;
+            // 
+            // label1
+            // 
+            label1.AutoSize = true;
+            label1.Location = new Point(17, 50);
+            label1.Name = "label1";
+            label1.Size = new Size(87, 15);
+            label1.TabIndex = 2;
+            label1.Text = "Temp Directory";
+            // 
+            // settingTempDir
+            // 
+            settingTempDir.BorderStyle = BorderStyle.None;
+            settingTempDir.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            settingTempDir.Location = new Point(166, 50);
+            settingTempDir.MaxLength = 255;
+            settingTempDir.Name = "settingTempDir";
+            settingTempDir.Size = new Size(406, 16);
+            settingTempDir.TabIndex = 5;
+            toolTip1.SetToolTip(settingTempDir, "Temporary Directory. Autopopulated. Change with caution!");
+            // 
+            // groupBox1
+            // 
+            groupBox1.Controls.Add(button1);
+            groupBox1.Controls.Add(settingMaxMemoryAssigned);
+            groupBox1.Controls.Add(label5);
+            groupBox1.Controls.Add(settingTotalMem);
+            groupBox1.Controls.Add(label4);
+            groupBox1.Controls.Add(label3);
+            groupBox1.Controls.Add(settingMaxMem);
+            groupBox1.Controls.Add(label2);
+            groupBox1.Controls.Add(settingTempDir);
+            groupBox1.Controls.Add(label1);
+            groupBox1.Location = new Point(12, 12);
+            groupBox1.Name = "groupBox1";
+            groupBox1.Size = new Size(755, 198);
+            groupBox1.TabIndex = 9;
+            groupBox1.TabStop = false;
+            groupBox1.Text = "Quick Image Converter System Settings";
+            // 
+            // button1
+            // 
+            button1.Location = new Point(601, 50);
+            button1.Name = "button1";
+            button1.Size = new Size(75, 23);
+            button1.TabIndex = 13;
+            button1.Text = "Select";
+            button1.UseVisualStyleBackColor = true;
+            button1.Click += button1_Click;
+            // 
+            // settingMaxMemoryAssigned
+            // 
+            settingMaxMemoryAssigned.AutoSize = true;
+            settingMaxMemoryAssigned.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            settingMaxMemoryAssigned.Location = new Point(578, 128);
+            settingMaxMemoryAssigned.Name = "settingMaxMemoryAssigned";
+            settingMaxMemoryAssigned.Size = new Size(131, 15);
+            settingMaxMemoryAssigned.TabIndex = 12;
+            settingMaxMemoryAssigned.Text = "Max Memory assigned";
+            // 
+            // label5
+            // 
+            label5.AutoSize = true;
+            label5.Location = new Point(445, 128);
+            label5.Name = "label5";
+            label5.Size = new Size(127, 15);
+            label5.TabIndex = 11;
+            label5.Text = "Max Memory assigned";
+            // 
+            // settingTotalMem
+            // 
+            settingTotalMem.AutoSize = true;
+            settingTotalMem.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            settingTotalMem.Location = new Point(166, 93);
+            settingTotalMem.Name = "settingTotalMem";
+            settingTotalMem.Size = new Size(81, 15);
+            settingTotalMem.TabIndex = 10;
+            settingTotalMem.Text = "Not Available";
+            toolTip1.SetToolTip(settingTotalMem, "Installed system RAM");
+            // 
+            // label4
+            // 
+            label4.AutoSize = true;
+            label4.Location = new Point(17, 93);
+            label4.Name = "label4";
+            label4.Size = new Size(122, 15);
+            label4.TabIndex = 9;
+            label4.Text = "System Memory (GiB)";
+            // 
+            // label3
+            // 
+            label3.AutoSize = true;
+            label3.Location = new Point(17, 143);
+            label3.Name = "label3";
+            label3.Size = new Size(64, 15);
+            label3.TabIndex = 8;
+            label3.Text = "0.25 = 25%";
+            // 
+            // settingMaxMem
+            // 
+            settingMaxMem.BorderStyle = BorderStyle.None;
+            settingMaxMem.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            settingMaxMem.Location = new Point(166, 128);
+            settingMaxMem.MaxLength = 4;
+            settingMaxMem.Name = "settingMaxMem";
+            settingMaxMem.Size = new Size(231, 16);
+            settingMaxMem.TabIndex = 7;
+            toolTip1.SetToolTip(settingMaxMem, "% system memory to use. Do not change unless you really need to!");
+            settingMaxMem.TextChanged += settingMaxMem_TextChanged;
+            // 
+            // label2
+            // 
+            label2.AutoSize = true;
+            label2.Location = new Point(17, 128);
+            label2.Name = "label2";
+            label2.Size = new Size(78, 15);
+            label2.TabIndex = 6;
+            label2.Text = "Max Memory";
+            // 
+            // folderBrowserDialog1
+            // 
+            folderBrowserDialog1.Description = "Select Export Path";
+            // 
+            // toolTip1
+            // 
+            toolTip1.Popup += toolTip1_Popup;
+            // 
+            // settingSkewPct
+            // 
+            settingSkewPct.Location = new Point(139, 403);
+            settingSkewPct.Name = "settingSkewPct";
+            settingSkewPct.Size = new Size(120, 23);
+            settingSkewPct.TabIndex = 26;
+            toolTip1.SetToolTip(settingSkewPct, "Skew %");
+            settingSkewPct.Value = new decimal(new int[] { 40, 0, 0, 0 });
+            // 
+            // numericQuantizeColours
+            // 
+            numericQuantizeColours.Location = new Point(139, 321);
+            numericQuantizeColours.Maximum = new decimal(new int[] { 65536, 0, 0, 0 });
+            numericQuantizeColours.Name = "numericQuantizeColours";
+            numericQuantizeColours.Size = new Size(120, 23);
+            numericQuantizeColours.TabIndex = 24;
+            toolTip1.SetToolTip(numericQuantizeColours, "Number of colours to use when performing quantization");
+            numericQuantizeColours.Value = new decimal(new int[] { 256, 0, 0, 0 });
+            // 
+            // label6
+            // 
+            label6.AutoSize = true;
+            label6.Location = new Point(12, 236);
+            label6.Name = "label6";
+            label6.Size = new Size(129, 15);
+            label6.TabIndex = 10;
+            label6.Text = "Files to convert (folder)";
+            // 
+            // comboBox1
+            // 
+            comboBox1.Location = new Point(0, 0);
+            comboBox1.Name = "comboBox1";
+            comboBox1.Size = new Size(121, 23);
+            comboBox1.TabIndex = 0;
+            // 
+            // label7
+            // 
+            label7.AutoSize = true;
+            label7.Location = new Point(32, 411);
+            label7.Name = "label7";
+            label7.Size = new Size(77, 15);
+            label7.TabIndex = 25;
+            label7.Text = "Skew Percent";
+            // 
+            // label8
+            // 
+            label8.AutoSize = true;
+            label8.Location = new Point(32, 321);
+            label8.Name = "label8";
+            label8.Size = new Size(91, 15);
+            label8.TabIndex = 23;
+            label8.Text = "Quantize Colors";
+            // 
+            // label9
+            // 
+            label9.AutoSize = true;
+            label9.Location = new Point(276, 262);
+            label9.Name = "label9";
+            label9.Size = new Size(162, 15);
+            label9.TabIndex = 22;
+            label9.Text = "0 - worst (most compression)";
+            // 
+            // label10
+            // 
+            label10.AutoSize = true;
+            label10.Location = new Point(274, 247);
+            label10.Name = "label10";
+            label10.Size = new Size(164, 15);
+            label10.TabIndex = 21;
+            label10.Text = "100 - best (least compression)";
+            // 
+            // settingJpegQuality
+            // 
+            settingJpegQuality.Location = new Point(139, 247);
+            settingJpegQuality.Name = "settingJpegQuality";
+            settingJpegQuality.Size = new Size(120, 23);
+            settingJpegQuality.TabIndex = 20;
+            toolTip1.SetToolTip(settingJpegQuality, "Specify JPEG quality (100 is best quality, 0 is worst quality)");
+            // 
+            // label11
+            // 
+            label11.AutoSize = true;
+            label11.Location = new Point(32, 249);
+            label11.Name = "label11";
+            label11.Size = new Size(73, 15);
+            label11.TabIndex = 19;
+            label11.Text = "JPEG Quality";
+            // 
+            // fSettings
+            // 
+            AutoScaleDimensions = new SizeF(7F, 15F);
+            AutoScaleMode = AutoScaleMode.Font;
+            ClientSize = new Size(877, 582);
+            Controls.Add(settingSkewPct);
+            Controls.Add(label7);
+            Controls.Add(numericQuantizeColours);
+            Controls.Add(label8);
+            Controls.Add(label9);
+            Controls.Add(label10);
+            Controls.Add(settingJpegQuality);
+            Controls.Add(label11);
+            Controls.Add(bCancel);
+            Controls.Add(bOK);
+            Controls.Add(groupBox1);
+            Name = "fSettings";
+            Text = "Settings";
+            groupBox1.ResumeLayout(false);
+            groupBox1.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)settingSkewPct).EndInit();
+            ((System.ComponentModel.ISupportInitialize)numericQuantizeColours).EndInit();
+            ((System.ComponentModel.ISupportInitialize)settingJpegQuality).EndInit();
+            ResumeLayout(false);
+            PerformLayout();
+        }
+
+        #endregion
+
+        private Button bOK;
+        private Button bCancel;
+        private Label label1;
+        private TextBox settingTempDir;
+        private GroupBox groupBox1;
+        private FolderBrowserDialog folderBrowserDialog1;
+        private TextBox settingMaxMem;
+        private Label label2;
+        private ToolTip toolTip1;
+        private Label label3;
+        private Label label4;
+        private Label settingTotalMem;
+        private Label settingMaxMemoryAssigned;
+        private Label label5;
+        private Label label6;
+        private ComboBox comboBox1;
+        private NumericUpDown settingSkewPct;
+        private Label label7;
+        private NumericUpDown numericQuantizeColours;
+        private Label label8;
+        private Label label9;
+        private Label label10;
+        private NumericUpDown settingJpegQuality;
+        private Label label11;
+        private Button button1;
+    }
+}

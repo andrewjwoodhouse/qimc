@@ -1,0 +1,4 @@
+C:\Users\andrew\code\qimc\qimc\bin\Release\net6.0-windows\win-x64\app.publish\Quick Image Converter.pdb
+C:\Users\andrew\code\qimc\qimc\bin\Release\net6.0-windows\win-x64\app.publish\Quick Image Converter.dll.config
+C:\Users\andrew\code\qimc\qimc\bin\Release\net6.0-windows\win-x64\app.publish\Magick.Native-Q16-x64.dll
+C:\Users\andrew\code\qimc\qimc\bin\Release\net6.0-windows\win-x64\app.publish\Quick Image Converter.exe

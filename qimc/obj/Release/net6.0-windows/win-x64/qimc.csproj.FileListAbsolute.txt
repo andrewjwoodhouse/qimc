@@ -1,0 +1,44 @@
+C:\Users\andrew\code\qimc\qimc\bin\Release\net6.0-windows\win-x64\InfoBox.dll
+C:\Users\andrew\code\qimc\qimc\bin\Release\net6.0-windows\win-x64\Magick.NET-Q16-AnyCPU.dll
+C:\Users\andrew\code\qimc\qimc\bin\Release\net6.0-windows\win-x64\Magick.NET.Core.dll
+C:\Users\andrew\code\qimc\qimc\bin\Release\net6.0-windows\win-x64\Magick.NET.SystemDrawing.dll
+C:\Users\andrew\code\qimc\qimc\bin\Release\net6.0-windows\win-x64\Magick.NET.SystemWindowsMedia.dll
+C:\Users\andrew\code\qimc\qimc\bin\Release\net6.0-windows\win-x64\ar\InfoBox.resources.dll
+C:\Users\andrew\code\qimc\qimc\bin\Release\net6.0-windows\win-x64\de\InfoBox.resources.dll
+C:\Users\andrew\code\qimc\qimc\bin\Release\net6.0-windows\win-x64\fa\InfoBox.resources.dll
+C:\Users\andrew\code\qimc\qimc\bin\Release\net6.0-windows\win-x64\fr\InfoBox.resources.dll
+C:\Users\andrew\code\qimc\qimc\bin\Release\net6.0-windows\win-x64\nl\InfoBox.resources.dll
+C:\Users\andrew\code\qimc\qimc\bin\Release\net6.0-windows\win-x64\pt\InfoBox.resources.dll
+C:\Users\andrew\code\qimc\qimc\bin\Release\net6.0-windows\win-x64\Magick.Native-Q16-x64.dll
+C:\Users\andrew\code\qimc\qimc\obj\Release\net6.0-windows\win-x64\qimc.csproj.AssemblyReference.cache
+C:\Users\andrew\code\qimc\qimc\obj\Release\net6.0-windows\win-x64\qimc.fMain.resources
+C:\Users\andrew\code\qimc\qimc\obj\Release\net6.0-windows\win-x64\qimc.fSettings.resources
+C:\Users\andrew\code\qimc\qimc\obj\Release\net6.0-windows\win-x64\qimc.ImageAdjustments.resources
+C:\Users\andrew\code\qimc\qimc\obj\Release\net6.0-windows\win-x64\qimc.ImageDisplay.resources
+C:\Users\andrew\code\qimc\qimc\obj\Release\net6.0-windows\win-x64\qimc.Properties.Resources.resources
+C:\Users\andrew\code\qimc\qimc\obj\Release\net6.0-windows\win-x64\qimc.csproj.GenerateResource.cache
+C:\Users\andrew\code\qimc\qimc\obj\Release\net6.0-windows\win-x64\qimc.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\andrew\code\qimc\qimc\obj\Release\net6.0-windows\win-x64\qimc.AssemblyInfoInputs.cache
+C:\Users\andrew\code\qimc\qimc\obj\Release\net6.0-windows\win-x64\qimc.AssemblyInfo.cs
+C:\Users\andrew\code\qimc\qimc\obj\Release\net6.0-windows\win-x64\qimc.csproj.CoreCompileInputs.cache
+C:\Users\andrew\code\qimc\qimc\obj\Release\net6.0-windows\win-x64\qimc.genruntimeconfig.cache
+C:\Users\andrew\code\qimc\qimc\obj\Release\net6.0-windows\win-x64\qimc.csproj.CopyComplete
+C:\Users\andrew\code\qimc\qimc\bin\Release\net6.0-windows\win-x64\Quick Image Converter.deps.json
+C:\Users\andrew\code\qimc\qimc\bin\Release\net6.0-windows\win-x64\Quick Image Converter.runtimeconfig.json
+C:\Users\andrew\code\qimc\qimc\bin\Release\net6.0-windows\win-x64\Quick Image Converter.exe
+C:\Users\andrew\code\qimc\qimc\bin\Release\net6.0-windows\win-x64\Quick Image Converter.dll.config
+C:\Users\andrew\code\qimc\qimc\bin\Release\net6.0-windows\win-x64\Quick Image Converter.dll.manifest
+C:\Users\andrew\code\qimc\qimc\bin\Release\net6.0-windows\win-x64\Quick Image Converter.application
+C:\Users\andrew\code\qimc\qimc\bin\Release\net6.0-windows\win-x64\Quick Image Converter.dll
+C:\Users\andrew\code\qimc\qimc\bin\Release\net6.0-windows\win-x64\Quick Image Converter.pdb
+C:\Users\andrew\code\qimc\qimc\obj\Release\net6.0-windows\win-x64\qimc.AboutBox1.resources
+C:\Users\andrew\code\qimc\qimc\obj\Release\net6.0-windows\win-x64\Quick Image Converter.dll.manifest
+C:\Users\andrew\code\qimc\qimc\obj\Release\net6.0-windows\win-x64\Quick Image Converter.application
+C:\Users\andrew\code\qimc\qimc\obj\Release\net6.0-windows\win-x64\Quick Image Converter.dll
+C:\Users\andrew\code\qimc\qimc\obj\Release\net6.0-windows\win-x64\refint\Quick Image Converter.dll
+C:\Users\andrew\code\qimc\qimc\obj\Release\net6.0-windows\win-x64\Quick Image Converter.pdb
+C:\Users\andrew\code\qimc\qimc\obj\Release\net6.0-windows\win-x64\ref\Quick Image Converter.dll
+C:\Users\andrew\code\qimc\qimc\obj\Release\net6.0-windows\win-x64\qimc.ResizeForm.resources
+C:\Users\andrew\code\qimc\qimc\obj\Release\net6.0-windows\win-x64\qimc.ImageDisplayFullResolution.resources
+C:\Users\andrew\code\qimc\qimc\bin\Release\net6.0-windows\win-x64\ByteSize.dll
+C:\Users\andrew\code\qimc\qimc\obj\Release\net6.0-windows\win-x64\qimc.FolderConvert.resources

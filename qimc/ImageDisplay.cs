@@ -1,0 +1,551 @@
+﻿using ImageMagick;
+using InfoBox;
+using System.Drawing.Imaging;
+
+namespace qimc
+{
+    public partial class ImageDisplay : Form
+    {
+        public ImageDisplay()
+        {
+            InitializeComponent();
+            Globals.myImage.AutoOrient(); // sets image rotation as per EXIF data 
+            panel1.VerticalScroll.Value = 0;
+
+        }
+
+        private void jPEGToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+
+            Globals.myImage.Format = ImageMagick.MagickFormat.Jpeg;
+            Globals.myImage.Quality = Properties.Settings.Default.JpegQuality;
+            DialogResult saveResult = saveFileDialog1.ShowDialog();
+            if (saveResult == DialogResult.OK)
+            {
+                try
+                {
+                    Globals.outFile = saveFileDialog1.FileName;
+                    Cursor.Current = Cursors.WaitCursor;
+                    Globals.myImage.Write(Globals.outFile);
+
+
+                    // MessageBox.Show("Image saved to " + Globals.outFile, "Save OK");
+                }
+                catch
+                {
+                    MessageBox.Show("Error saving file!");
+                }
+
+            }
+            Cursor.Current = Cursors.Default;
+
+        }
+
+        private void pNGToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+
+            Globals.myImage.Format = ImageMagick.MagickFormat.Png;
+            saveFileDialog1.Filter = "PNG Files|*.PNG";
+            DialogResult saveResult = saveFileDialog1.ShowDialog();
+            if (saveResult == DialogResult.OK)
+            {
+                try
+                {
+                    Globals.outFile = saveFileDialog1.FileName;
+                    Globals.myImage.Write(Globals.outFile);
+                    Cursor.Current = Cursors.WaitCursor;
+
+                    // MessageBox.Show("Image saved to " + Globals.outFile, "Save OK");
+                }
+                catch
+                {
+                    MessageBox.Show("Error saving file!");
+                }
+
+            }
+            Cursor.Current = Cursors.Default;
+
+
+        }
+
+        private void tIFFToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Globals.myImage.Format = ImageMagick.MagickFormat.Tiff;
+            saveFileDialog1.Filter = "TIFF Files|*.TIF";
+            DialogResult saveResult = saveFileDialog1.ShowDialog();
+            if (saveResult == DialogResult.OK)
+            {
+                try
+                {
+                    Globals.outFile = saveFileDialog1.FileName;
+                    Globals.myImage.Write(Globals.outFile);
+                    Cursor.Current = Cursors.WaitCursor;
+                    // MessageBox.Show("Image saved to " + Globals.outFile, "Save OK");
+                }
+                catch
+                {
+                    MessageBox.Show("Error saving file!");
+                }
+
+            }
+            Cursor.Current = Cursors.Default;
+
+        }
+
+        private void gIFToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Globals.myImage.Format = ImageMagick.MagickFormat.Gif;
+            saveFileDialog1.Filter = "GIF Files|*.GIF";
+            DialogResult saveResult = saveFileDialog1.ShowDialog();
+            if (saveResult == DialogResult.OK)
+            {
+                try
+                {
+                    Globals.outFile = saveFileDialog1.FileName;
+                    Globals.myImage.Write(Globals.outFile);
+                    Cursor.Current = Cursors.WaitCursor;
+
+                    // MessageBox.Show("Image saved to " + Globals.outFile, "Save OK");
+                }
+                catch
+                {
+                    MessageBox.Show("Error saving file!");
+                }
+
+            }
+            Cursor.Current = Cursors.Default;
+
+
+        }
+
+        private void bMPToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Globals.myImage.Format = ImageMagick.MagickFormat.Bmp;
+            saveFileDialog1.Filter = "Bitmap Files|*.BMP";
+            DialogResult saveResult = saveFileDialog1.ShowDialog();
+            if (saveResult == DialogResult.OK)
+            {
+                try
+                {
+                    Globals.outFile = saveFileDialog1.FileName;
+                    Globals.myImage.Write(Globals.outFile);
+                    Cursor.Current = Cursors.WaitCursor;
+
+                    // MessageBox.Show("Image saved to " + Globals.outFile, "Save OK");
+                }
+                catch
+                {
+                    MessageBox.Show("Error saving file!");
+                }
+
+            }
+            Cursor.Current = Cursors.Default;
+
+        }
+
+
+
+        private void convertToGreyscaleToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Cursor.Current = Cursors.WaitCursor;
+
+            Globals.myImage.Grayscale();
+            this.imageDisplayBox.Image = Globals.myImage.ToBitmap(); // reload preview
+            Cursor.Current = Cursors.Default;
+
+        }
+
+        private void quantizeToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Cursor.Current = Cursors.WaitCursor;
+
+            QuantizeSettings qSettings = new QuantizeSettings();
+            qSettings.Colors = Globals.myQuantizeColors;
+            Globals.myImage.Quantize(qSettings);
+            this.imageDisplayBox.Image = Globals.myImage.ToBitmap(); // reload preview
+            Cursor.Current = Cursors.Default;
+
+        }
+
+
+
+        private void eXIFDataToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            // extract EXIF Data
+            var myExifData = Globals.myImage.GetExifProfile();
+
+            if (myExifData is null)
+            {
+                MessageBox.Show("Image does not contain EXIF data");
+            }
+            else
+            {
+                exifViewer myExif = new exifViewer();
+                myExif.Show();                
+            }
+
+        }
+
+        private void negateToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Cursor.Current = Cursors.WaitCursor;
+
+            Globals.myImage.Negate();
+            this.imageDisplayBox.Image = Globals.myImage.ToBitmap(); // reload preview
+            Cursor.Current = Cursors.Default;
+
+
+        }
+
+        private void adaptiveSharpenToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Cursor.Current = Cursors.WaitCursor;
+
+            Globals.myImage.AdaptiveSharpen();
+            this.imageDisplayBox.Image = Globals.myImage.ToBitmap(); // reload preview
+            Cursor.Current = Cursors.Default;
+
+        }
+
+        private void adaptiveBlurToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Cursor.Current = Cursors.WaitCursor;
+
+            Globals.myImage.AdaptiveBlur();
+            this.imageDisplayBox.Image = Globals.myImage.ToBitmap(); // reload preview
+            Cursor.Current = Cursors.Default;
+
+        }
+
+        private void despeckleToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Cursor.Current = Cursors.WaitCursor;
+
+            Globals.myImage.Despeckle();
+            this.imageDisplayBox.Image = Globals.myImage.ToBitmap(); // reload preview
+            Cursor.Current = Cursors.Default;
+
+
+        }
+
+        private void embossToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Cursor.Current = Cursors.WaitCursor;
+
+            Globals.myImage.Emboss();
+            this.imageDisplayBox.Image = Globals.myImage.ToBitmap(); // reload preview
+
+            Cursor.Current = Cursors.Default;
+
+        }
+
+        private void oilPaintToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Globals.myImage.Emboss();
+            Globals.myImage.OilPaint();
+            this.imageDisplayBox.Image = Globals.myImage.ToBitmap(); // reload preview
+            Cursor.Current = Cursors.Default;
+
+
+        }
+
+        private void solarizeToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Cursor.Current = Cursors.WaitCursor;
+
+            Globals.myImage.Solarize();
+            this.imageDisplayBox.Image = Globals.myImage.ToBitmap(); // reload preview
+            Cursor.Current = Cursors.Default;
+
+        }
+
+        private void imageDataToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            string imgWidth = Globals.myImage.Width.ToString();
+            string imgHeight = Globals.myImage.Height.ToString();
+            string imgColorSpace = Globals.myImage.ColorSpace.ToString();
+            string imgFormat = Globals.myImage.Format.ToString();
+
+            // MessageBox.Show(String.Format("Width:{0}\nHeight:{1}\nColour Space:{2}\nFormat:{3}",imgWidth,imgHeight,imgColorSpace,imgFormat));
+            InformationBox.Show(String.Format("Width:{0}\nHeight: {1}\nColour Space: {2}\nFormat: {3}", imgWidth, imgHeight, imgColorSpace, imgFormat));
+
+        }
+
+        private void gammaToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            // instantiate and show adjustments form
+            ImageAdjustments iAform = new ImageAdjustments();
+            iAform.Show();
+            // get value of our adjustment control
+            // Globals.myGammaAdjust = (int)iAform.numericUpDownGammaAdjust.Value;
+
+        }
+
+
+
+
+
+        private void cMYKToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Cursor.Current = Cursors.WaitCursor;
+
+            Globals.myImage.ColorSpace = ImageMagick.ColorSpace.CMYK;
+            this.imageDisplayBox.Image = Globals.myImage.ToBitmap(); // reload preview
+            Cursor.Current = Cursors.Default;
+
+            InformationBox.Show("Color space changed to CMYK", InformationBoxSound.None);
+
+        }
+
+        private void sRGBToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Cursor.Current = Cursors.WaitCursor;
+
+            Globals.myImage.ColorSpace = ImageMagick.ColorSpace.sRGB;
+            this.imageDisplayBox.Image = Globals.myImage.ToBitmap(); // reload preview
+            Cursor.Current = Cursors.Default;
+
+            InformationBox.Show("Color space changed to sRGB", InformationBoxSound.None);
+        }
+
+        // public method to update picturebox image, so we can use in events
+        public void UpdatePictureBox(Image newimage)
+        {
+            //Debug.WriteLine("UpdatePictureBox method called!");
+            imageDisplayBox.Image = newimage;
+            imageDisplayBox.Refresh();
+        }
+
+        public MagickImage ChangeColor(MagickImage Image, Color SourceColor, Color TargetColor, int fuzz)
+        {
+            Cursor.Current = Cursors.WaitCursor;
+
+            Image.ColorFuzz = new Percentage(fuzz);
+            Image.Opaque(MagickColor.FromRgb(SourceColor.R, SourceColor.G, SourceColor.B), MagickColor.FromRgb(TargetColor.R, TargetColor.G, TargetColor.B));
+            Cursor.Current = Cursors.Default;
+
+            return Image;
+
+        }
+
+        private void toolStripMenuItem1_Click(object sender, EventArgs e)
+        {
+            Cursor.Current = Cursors.WaitCursor;
+
+            Globals.myImage.AutoGamma();
+            this.imageDisplayBox.Image = Globals.myImage.ToBitmap(); // reload preview
+            Cursor.Current = Cursors.Default;
+
+        }
+
+        private void rotate90ToolStripMenuItem1_Click(object sender, EventArgs e)
+        {
+            Cursor.Current = Cursors.WaitCursor;
+
+            Globals.myImage.Rotate(90);
+            this.imageDisplayBox.Image = Globals.myImage.ToBitmap(); // reload preview
+            Cursor.Current = Cursors.Default;
+
+        }
+
+        private void rotate180ToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Cursor.Current = Cursors.WaitCursor;
+
+            Globals.myImage.Rotate(180);
+            this.imageDisplayBox.Image = Globals.myImage.ToBitmap(); // reload preview
+            Cursor.Current = Cursors.Default;
+
+        }
+
+        private void changeColorToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            ImageAdjustments iAform = new ImageAdjustments();
+            iAform.ShowDialog();
+            this.imageDisplayBox.Image = Globals.myImage.ToBitmap(); // reload preview
+
+        }
+
+        private void toolStripMenuItem2_Click(object sender, EventArgs e)
+        {
+            Globals.myImage = new MagickImage(Globals.originalFilename);
+            this.imageDisplayBox.Image = Globals.myImage.ToBitmap();
+        }
+
+        private void autoLevelToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Cursor.Current = Cursors.WaitCursor;
+
+            Globals.myImage.AutoLevel();
+            this.imageDisplayBox.Image = Globals.myImage.ToBitmap(); // reload preview
+            Cursor.Current = Cursors.Default;
+
+        }
+
+        private void sepiaToneToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Cursor.Current = Cursors.WaitCursor;
+
+            Globals.myImage.SepiaTone();
+            this.imageDisplayBox.Image = Globals.myImage.ToBitmap(); // reload preview
+            Cursor.Current = Cursors.Default;
+
+        }
+
+        private void deSkewToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Cursor.Current = Cursors.WaitCursor;
+            // get Skew % from globals
+            uint skewPct = Globals.mySkewPct;
+
+            Globals.myImage.Deskew(new Percentage(skewPct));
+            this.imageDisplayBox.Image = Globals.myImage.ToBitmap(); // reload preview
+            Cursor.Current = Cursors.Default;
+
+        }
+
+        private void resizeToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            ResizeForm rs = new ResizeForm();
+            rs.ShowDialog();
+        }
+
+
+
+
+
+
+
+        private void panel1_Paint(object sender, PaintEventArgs e)
+        {
+            // reset scrollbars in case the window geometry has changed or the user has scrolled
+            panel1.VerticalScroll.Value = 0;
+        }
+
+
+
+        private void settingToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            // instantiate and show adjustments form
+            ImageAdjustments iAform = new ImageAdjustments();
+            iAform.Show();
+            // get value of our adjustment control
+            // Globals.myGammaAdjust = (int)iAform.numericUpDownGammaAdjust.Value;
+        }
+
+        private void settingsToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            fSettings fSettings = new fSettings();
+            fSettings.ShowDialog();
+        }
+
+        private void viewFullToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            ImageDisplayFullResolution fBig = new ImageDisplayFullResolution();
+            fBig.pbFullRes.Image = Globals.myImage.ToBitmap();
+
+            var imgWidth = fBig.pbFullRes.Size.Width;
+            if (imgWidth >= 30000)
+            {
+                MessageBox.Show("Sorry - the current image is too large to display at full resolution @ 16 bits per pixel\nTerminating application.");
+                Globals.myImage.Dispose();
+                Application.Exit();
+
+            }
+            fBig.ShowDialog();
+        }
+
+        private void wEBPToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Globals.myImage.Format = ImageMagick.MagickFormat.WebP;
+            saveFileDialog1.Filter = "WebP Files|*.WEBP";
+            DialogResult saveResult = saveFileDialog1.ShowDialog();
+            if (saveResult == DialogResult.OK)
+            {
+                try
+                {
+                    Globals.outFile = saveFileDialog1.FileName;
+                    Globals.myImage.Write(Globals.outFile);
+                    Cursor.Current = Cursors.WaitCursor;
+
+                    // MessageBox.Show("Image saved to " + Globals.outFile, "Save OK");
+                }
+                catch
+                {
+                    MessageBox.Show("Error saving file!");
+                }
+            }
+        }
+
+        private void PBMToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Globals.myImage.Format = ImageMagick.MagickFormat.Pbm;
+            saveFileDialog1.Filter = "PBM Files|*.PBM";
+            DialogResult saveResult = saveFileDialog1.ShowDialog();
+            if (saveResult == DialogResult.OK)
+            {
+                try
+                {
+                    Globals.outFile = saveFileDialog1.FileName;
+                    Globals.myImage.Write(Globals.outFile);
+                    Cursor.Current = Cursors.WaitCursor;
+
+                    // MessageBox.Show("Image saved to " + Globals.outFile, "Save OK");
+                }
+                catch
+                {
+                    MessageBox.Show("Error saving file!");
+                }
+            }
+        }
+
+        private void pDFToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Globals.myImage.Format = ImageMagick.MagickFormat.Pdf;
+
+            saveFileDialog1.Filter = "PDF Files|*.PDF";
+            DialogResult saveResult = saveFileDialog1.ShowDialog();
+            if (saveResult == DialogResult.OK)
+            {
+                try
+                {
+                    Globals.outFile = saveFileDialog1.FileName;
+                    Globals.myImage.Write(Globals.outFile);
+                    Cursor.Current = Cursors.WaitCursor;
+
+                    // MessageBox.Show("Image saved to " + Globals.outFile, "Save OK");
+                }
+                catch
+                {
+                    MessageBox.Show("Error saving file!");
+                }
+            }
+        }
+
+        private void aVIFToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Globals.myImage.Format = ImageMagick.MagickFormat.Avif;
+
+            saveFileDialog1.Filter = "AVIF Files|*.AVIF";
+            DialogResult saveResult = saveFileDialog1.ShowDialog();
+            if (saveResult == DialogResult.OK)
+            {
+                try
+                {
+                    Globals.outFile = saveFileDialog1.FileName;
+                    Globals.myImage.Write(Globals.outFile);
+                    Cursor.Current = Cursors.WaitCursor;
+
+                    // MessageBox.Show("Image saved to " + Globals.outFile, "Save OK");
+                }
+                catch
+                {
+                    MessageBox.Show("Error saving file!");
+                }
+            }
+        }
+    }
+
+
+}
+
