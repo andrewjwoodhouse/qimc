@@ -3,6 +3,10 @@
   "WorkspaceRootPath": "C:\\Users\\andrew\\code\\qimc\\qimc\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|c:\\users\\andrew\\code\\qimc\\qimc\\license.txt||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|solutionrelative:license.txt||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|c:\\users\\andrew\\code\\qimc\\qimc\\fsettings.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|solutionrelative:fsettings.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
@@ -102,8 +106,21 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 2,
+          "SelectedChildIndex": 0,
           "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "LICENSE.txt",
+              "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\LICENSE.txt",
+              "RelativeDocumentMoniker": "LICENSE.txt",
+              "ToolTip": "C:\\Users\\andrew\\code\\qimc\\qimc\\LICENSE.txt",
+              "RelativeToolTip": "LICENSE.txt",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAATAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003109|",
+              "WhenOpened": "2025-03-29T11:29:57.422Z",
+              "EditorCaption": ""
+            },
             {
               "$type": "Bookmark",
               "Name": "ST:0:0:{eefa5220-e298-11d0-8f78-00a0c9110057}"
@@ -114,7 +131,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 1,
               "Title": "fSettings.cs",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\fSettings.cs",
               "RelativeDocumentMoniker": "fSettings.cs",
@@ -127,7 +144,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 2,
               "Title": "AboutBox1.cs",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\AboutBox1.cs",
               "RelativeDocumentMoniker": "AboutBox1.cs",
@@ -140,7 +157,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 4,
               "Title": "AboutBox1.Designer.cs",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\AboutBox1.Designer.cs",
               "RelativeDocumentMoniker": "AboutBox1.Designer.cs",
@@ -152,19 +169,18 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 3,
               "Title": "qimc",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\qimc.csproj",
               "RelativeDocumentMoniker": "qimc.csproj",
               "ToolTip": "C:\\Users\\andrew\\code\\qimc\\qimc\\qimc.csproj",
               "RelativeToolTip": "qimc.csproj",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
-              "WhenOpened": "2024-02-11T17:46:16.82Z",
-              "EditorCaption": ""
+              "WhenOpened": "2024-02-11T17:46:16.82Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 11,
+              "DocumentIndex": 12,
               "Title": "ImageDisplay.Designer.cs",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\ImageDisplay.Designer.cs",
               "RelativeDocumentMoniker": "ImageDisplay.Designer.cs",
@@ -176,7 +192,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 15,
+              "DocumentIndex": 16,
               "Title": "FolderConvert.cs",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\FolderConvert.cs",
               "RelativeDocumentMoniker": "FolderConvert.cs",
@@ -189,7 +205,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 6,
               "Title": "Program.cs",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\Program.cs",
               "RelativeDocumentMoniker": "Program.cs",
@@ -201,7 +217,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 12,
+              "DocumentIndex": 13,
               "Title": "ResizeForm.cs",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\ResizeForm.cs",
               "RelativeDocumentMoniker": "ResizeForm.cs",
@@ -213,7 +229,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 20,
+              "DocumentIndex": 21,
               "Title": "app.manifest",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\app.manifest",
               "RelativeDocumentMoniker": "app.manifest",
@@ -225,7 +241,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 19,
+              "DocumentIndex": 20,
               "Title": "ImageDisplayFullResolution.cs",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\ImageDisplayFullResolution.cs",
               "RelativeDocumentMoniker": "ImageDisplayFullResolution.cs",
@@ -238,7 +254,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 18,
+              "DocumentIndex": 19,
               "Title": "ImageDisplayFullResolution.Designer.cs",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\ImageDisplayFullResolution.Designer.cs",
               "RelativeDocumentMoniker": "ImageDisplayFullResolution.Designer.cs",
@@ -250,7 +266,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 17,
+              "DocumentIndex": 18,
               "Title": "Form1.cs",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\Form1.cs",
               "RelativeDocumentMoniker": "Form1.cs",
@@ -263,7 +279,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 9,
+              "DocumentIndex": 10,
               "Title": "ImageDisplay.cs",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\ImageDisplay.cs",
               "RelativeDocumentMoniker": "ImageDisplay.cs",
@@ -276,7 +292,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 6,
+              "DocumentIndex": 7,
               "Title": "Globals.cs",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\Globals.cs",
               "RelativeDocumentMoniker": "Globals.cs",
@@ -288,7 +304,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 7,
+              "DocumentIndex": 8,
               "Title": "AboutBox1.cs [Design]",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\AboutBox1.cs",
               "RelativeDocumentMoniker": "AboutBox1.cs",
@@ -299,7 +315,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 4,
+              "DocumentIndex": 5,
               "Title": "fSettings.cs [Design]",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\fSettings.cs",
               "RelativeDocumentMoniker": "fSettings.cs",
@@ -310,7 +326,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 8,
+              "DocumentIndex": 9,
               "Title": "exifViewer.cs [Design]",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\exifViewer.cs",
               "RelativeDocumentMoniker": "exifViewer.cs",
@@ -321,7 +337,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 10,
+              "DocumentIndex": 11,
               "Title": "ImageDisplay.cs [Design]",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\ImageDisplay.cs",
               "RelativeDocumentMoniker": "ImageDisplay.cs",
@@ -332,7 +348,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 16,
+              "DocumentIndex": 17,
               "Title": "ImageAdjustments.cs [Design]",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\ImageAdjustments.cs",
               "RelativeDocumentMoniker": "ImageAdjustments.cs",
@@ -343,7 +359,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 13,
+              "DocumentIndex": 14,
               "Title": "Settings.settings",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\Properties\\Settings.settings",
               "RelativeDocumentMoniker": "Properties\\Settings.settings",
@@ -354,7 +370,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 14,
+              "DocumentIndex": 15,
               "Title": "ImageDisplayFullResolution.cs [Design]",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\ImageDisplayFullResolution.cs",
               "RelativeDocumentMoniker": "ImageDisplayFullResolution.cs",
@@ -365,7 +381,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 22,
+              "DocumentIndex": 23,
               "Title": "FolderConvert.cs [Design]",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\FolderConvert.cs",
               "RelativeDocumentMoniker": "FolderConvert.cs",
@@ -376,7 +392,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 21,
+              "DocumentIndex": 22,
               "Title": "Form1.cs [Design]",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\Form1.cs",
               "RelativeDocumentMoniker": "Form1.cs",
