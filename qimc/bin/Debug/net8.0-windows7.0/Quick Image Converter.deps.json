@@ -16,11 +16,6 @@
         },
         "runtime": {
           "Quick Image Converter.dll": {}
-        },
-        "resources": {
-          "dje/Quick Image Converter.resources.dll": {
-            "locale": "dje"
-          }
         }
       },
       "ByteSize/2.1.2": {

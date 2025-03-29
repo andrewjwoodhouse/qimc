@@ -40,6 +40,7 @@
             wEBPToolStripMenuItem = new ToolStripMenuItem();
             PBMToolStripMenuItem = new ToolStripMenuItem();
             pDFToolStripMenuItem = new ToolStripMenuItem();
+            aVIFToolStripMenuItem = new ToolStripMenuItem();
             editToolStripMenuItem = new ToolStripMenuItem();
             toolStripMenuItem2 = new ToolStripMenuItem();
             rotate90ToolStripMenuItem = new ToolStripMenuItem();
@@ -66,12 +67,13 @@
             resizeToolStripMenuItem = new ToolStripMenuItem();
             settingsToolStripMenuItem = new ToolStripMenuItem();
             viewToolStripMenuItem = new ToolStripMenuItem();
-            viewFullToolStripMenuItem = new ToolStripMenuItem();
             imageDataToolStripMenuItem = new ToolStripMenuItem();
             eXIFDataToolStripMenuItem = new ToolStripMenuItem();
+            zoomInToolStripMenuItem = new ToolStripMenuItem();
+            zoomOutToolStripMenuItem = new ToolStripMenuItem();
             saveFileDialog1 = new SaveFileDialog();
             panel1 = new Panel();
-            aVIFToolStripMenuItem = new ToolStripMenuItem();
+            resetZoomToolStripMenuItem = new ToolStripMenuItem();
             ((System.ComponentModel.ISupportInitialize)imageDisplayBox).BeginInit();
             menuStrip1.SuspendLayout();
             panel1.SuspendLayout();
@@ -82,12 +84,13 @@
             imageDisplayBox.ErrorImage = Properties.Resources.OIP;
             imageDisplayBox.Image = Properties.Resources.imageBoxDefault1300851;
             imageDisplayBox.InitialImage = Properties.Resources.imageBoxDefault1300851;
-            imageDisplayBox.Location = new Point(12, 44);
+            imageDisplayBox.Location = new Point(12, -3);
             imageDisplayBox.Name = "imageDisplayBox";
-            imageDisplayBox.Size = new Size(1255, 776);
-            imageDisplayBox.SizeMode = PictureBoxSizeMode.Zoom;
+            imageDisplayBox.Size = new Size(1300, 851);
+            imageDisplayBox.SizeMode = PictureBoxSizeMode.AutoSize;
             imageDisplayBox.TabIndex = 0;
             imageDisplayBox.TabStop = false;
+            imageDisplayBox.WaitOnLoad = true;
             // 
             // menuStrip1
             // 
@@ -108,58 +111,65 @@
             // jPEGToolStripMenuItem
             // 
             jPEGToolStripMenuItem.Name = "jPEGToolStripMenuItem";
-            jPEGToolStripMenuItem.Size = new Size(180, 22);
+            jPEGToolStripMenuItem.Size = new Size(105, 22);
             jPEGToolStripMenuItem.Text = "JPEG";
             jPEGToolStripMenuItem.Click += jPEGToolStripMenuItem_Click;
             // 
             // pNGToolStripMenuItem
             // 
             pNGToolStripMenuItem.Name = "pNGToolStripMenuItem";
-            pNGToolStripMenuItem.Size = new Size(180, 22);
+            pNGToolStripMenuItem.Size = new Size(105, 22);
             pNGToolStripMenuItem.Text = "PNG";
             pNGToolStripMenuItem.Click += pNGToolStripMenuItem_Click;
             // 
             // tIFFToolStripMenuItem
             // 
             tIFFToolStripMenuItem.Name = "tIFFToolStripMenuItem";
-            tIFFToolStripMenuItem.Size = new Size(180, 22);
+            tIFFToolStripMenuItem.Size = new Size(105, 22);
             tIFFToolStripMenuItem.Text = "TIFF";
             tIFFToolStripMenuItem.Click += tIFFToolStripMenuItem_Click;
             // 
             // gIFToolStripMenuItem
             // 
             gIFToolStripMenuItem.Name = "gIFToolStripMenuItem";
-            gIFToolStripMenuItem.Size = new Size(180, 22);
+            gIFToolStripMenuItem.Size = new Size(105, 22);
             gIFToolStripMenuItem.Text = "GIF";
             gIFToolStripMenuItem.Click += gIFToolStripMenuItem_Click;
             // 
             // bMPToolStripMenuItem
             // 
             bMPToolStripMenuItem.Name = "bMPToolStripMenuItem";
-            bMPToolStripMenuItem.Size = new Size(180, 22);
+            bMPToolStripMenuItem.Size = new Size(105, 22);
             bMPToolStripMenuItem.Text = "BMP";
             bMPToolStripMenuItem.Click += bMPToolStripMenuItem_Click;
             // 
             // wEBPToolStripMenuItem
             // 
             wEBPToolStripMenuItem.Name = "wEBPToolStripMenuItem";
-            wEBPToolStripMenuItem.Size = new Size(180, 22);
+            wEBPToolStripMenuItem.Size = new Size(105, 22);
             wEBPToolStripMenuItem.Text = "WEBP";
             wEBPToolStripMenuItem.Click += wEBPToolStripMenuItem_Click;
             // 
             // PBMToolStripMenuItem
             // 
             PBMToolStripMenuItem.Name = "PBMToolStripMenuItem";
-            PBMToolStripMenuItem.Size = new Size(180, 22);
+            PBMToolStripMenuItem.Size = new Size(105, 22);
             PBMToolStripMenuItem.Text = "PBM";
             PBMToolStripMenuItem.Click += PBMToolStripMenuItem_Click;
             // 
             // pDFToolStripMenuItem
             // 
             pDFToolStripMenuItem.Name = "pDFToolStripMenuItem";
-            pDFToolStripMenuItem.Size = new Size(180, 22);
+            pDFToolStripMenuItem.Size = new Size(105, 22);
             pDFToolStripMenuItem.Text = "PDF";
             pDFToolStripMenuItem.Click += pDFToolStripMenuItem_Click;
+            // 
+            // aVIFToolStripMenuItem
+            // 
+            aVIFToolStripMenuItem.Name = "aVIFToolStripMenuItem";
+            aVIFToolStripMenuItem.Size = new Size(105, 22);
+            aVIFToolStripMenuItem.Text = "AVIF";
+            aVIFToolStripMenuItem.Click += aVIFToolStripMenuItem_Click;
             // 
             // editToolStripMenuItem
             // 
@@ -338,31 +348,38 @@
             // 
             // viewToolStripMenuItem
             // 
-            viewToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { viewFullToolStripMenuItem, imageDataToolStripMenuItem, eXIFDataToolStripMenuItem });
+            viewToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { imageDataToolStripMenuItem, eXIFDataToolStripMenuItem, zoomInToolStripMenuItem, zoomOutToolStripMenuItem, resetZoomToolStripMenuItem });
             viewToolStripMenuItem.Name = "viewToolStripMenuItem";
             viewToolStripMenuItem.Size = new Size(44, 20);
             viewToolStripMenuItem.Text = "View";
             // 
-            // viewFullToolStripMenuItem
-            // 
-            viewFullToolStripMenuItem.Name = "viewFullToolStripMenuItem";
-            viewFullToolStripMenuItem.Size = new Size(131, 22);
-            viewFullToolStripMenuItem.Text = "View Full";
-            viewFullToolStripMenuItem.Click += viewFullToolStripMenuItem_Click;
-            // 
             // imageDataToolStripMenuItem
             // 
             imageDataToolStripMenuItem.Name = "imageDataToolStripMenuItem";
-            imageDataToolStripMenuItem.Size = new Size(131, 22);
+            imageDataToolStripMenuItem.Size = new Size(180, 22);
             imageDataToolStripMenuItem.Text = "Image Info";
             imageDataToolStripMenuItem.Click += imageDataToolStripMenuItem_Click;
             // 
             // eXIFDataToolStripMenuItem
             // 
             eXIFDataToolStripMenuItem.Name = "eXIFDataToolStripMenuItem";
-            eXIFDataToolStripMenuItem.Size = new Size(131, 22);
+            eXIFDataToolStripMenuItem.Size = new Size(180, 22);
             eXIFDataToolStripMenuItem.Text = "EXIF Data";
             eXIFDataToolStripMenuItem.Click += eXIFDataToolStripMenuItem_Click;
+            // 
+            // zoomInToolStripMenuItem
+            // 
+            zoomInToolStripMenuItem.Name = "zoomInToolStripMenuItem";
+            zoomInToolStripMenuItem.Size = new Size(180, 22);
+            zoomInToolStripMenuItem.Text = "Zoom In";
+            zoomInToolStripMenuItem.Click += zoomInToolStripMenuItem_Click;
+            // 
+            // zoomOutToolStripMenuItem
+            // 
+            zoomOutToolStripMenuItem.Name = "zoomOutToolStripMenuItem";
+            zoomOutToolStripMenuItem.Size = new Size(180, 22);
+            zoomOutToolStripMenuItem.Text = "Zoom Out";
+            zoomOutToolStripMenuItem.Click += zoomOutToolStripMenuItem_Click;
             // 
             // saveFileDialog1
             // 
@@ -371,6 +388,7 @@
             // panel1
             // 
             panel1.AutoScroll = true;
+            panel1.AutoSize = true;
             panel1.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             panel1.Controls.Add(imageDisplayBox);
             panel1.Dock = DockStyle.Fill;
@@ -379,18 +397,13 @@
             panel1.Size = new Size(1300, 851);
             panel1.TabIndex = 5;
             panel1.Paint += panel1_Paint;
-            // 
-            // aVIFToolStripMenuItem
-            // 
-            aVIFToolStripMenuItem.Name = "aVIFToolStripMenuItem";
-            aVIFToolStripMenuItem.Size = new Size(180, 22);
-            aVIFToolStripMenuItem.Text = "AVIF";
-            aVIFToolStripMenuItem.Click += aVIFToolStripMenuItem_Click;
+            //             
             // 
             // ImageDisplay
             // 
             AutoScaleDimensions = new SizeF(96F, 96F);
             AutoScaleMode = AutoScaleMode.Dpi;
+            AutoScroll = true;
             AutoSizeMode = AutoSizeMode.GrowAndShrink;
             ClientSize = new Size(1300, 851);
             Controls.Add(menuStrip1);
@@ -398,14 +411,14 @@
             DoubleBuffered = true;
             Icon = (Icon)resources.GetObject("$this.Icon");
             MainMenuStrip = menuStrip1;
-            MaximizeBox = false;
             Name = "ImageDisplay";
-            SizeGripStyle = SizeGripStyle.Hide;
-            Text = "Image Preview";
+            SizeGripStyle = SizeGripStyle.Show;
+            Text = "Image Display";
             ((System.ComponentModel.ISupportInitialize)imageDisplayBox).EndInit();
             menuStrip1.ResumeLayout(false);
             menuStrip1.PerformLayout();
             panel1.ResumeLayout(false);
+            panel1.PerformLayout();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -450,10 +463,12 @@
         private Panel panel1;
         private ToolStripMenuItem settingToolStripMenuItem;
         private ToolStripMenuItem settingsToolStripMenuItem;
-        private ToolStripMenuItem viewFullToolStripMenuItem;
         private ToolStripMenuItem wEBPToolStripMenuItem;
         private ToolStripMenuItem PBMToolStripMenuItem;
         private ToolStripMenuItem pDFToolStripMenuItem;
         private ToolStripMenuItem aVIFToolStripMenuItem;
+        private ToolStripMenuItem zoomInToolStripMenuItem;
+        private ToolStripMenuItem zoomOutToolStripMenuItem;
+        private ToolStripMenuItem resetZoomToolStripMenuItem;
     }
 }

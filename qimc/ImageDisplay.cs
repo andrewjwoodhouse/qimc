@@ -9,9 +9,17 @@ namespace qimc
         public ImageDisplay()
         {
             InitializeComponent();
-            Globals.myImage.AutoOrient(); // sets image rotation as per EXIF data 
-            panel1.VerticalScroll.Value = 0;
+            Globals.myImage.AutoOrient(); // sets image rotation as per EXIF data             
+            // Add the Resize event handler
+            this.Resize += new EventHandler(this.ImageDisplay_Resize);            
+        }
 
+        private void ImageDisplay_Load(object sender, EventArgs e)
+        {
+            // Ensure the image is set correctly when the form loads
+        
+        imageDisplayBox.Image = Globals.myImage.ToBitmap();
+            
         }
 
         private void jPEGToolStripMenuItem_Click(object sender, EventArgs e)
@@ -181,7 +189,7 @@ namespace qimc
             else
             {
                 exifViewer myExif = new exifViewer();
-                myExif.Show();                
+                myExif.Show();
             }
 
         }
@@ -328,6 +336,11 @@ namespace qimc
 
         }
 
+
+
+
+
+
         private void toolStripMenuItem1_Click(object sender, EventArgs e)
         {
             Cursor.Current = Cursors.WaitCursor;
@@ -419,7 +432,7 @@ namespace qimc
         private void panel1_Paint(object sender, PaintEventArgs e)
         {
             // reset scrollbars in case the window geometry has changed or the user has scrolled
-            panel1.VerticalScroll.Value = 0;
+            // panel1.VerticalScroll.Value = 0;
         }
 
 
@@ -439,21 +452,7 @@ namespace qimc
             fSettings.ShowDialog();
         }
 
-        private void viewFullToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            ImageDisplayFullResolution fBig = new ImageDisplayFullResolution();
-            fBig.pbFullRes.Image = Globals.myImage.ToBitmap();
 
-            var imgWidth = fBig.pbFullRes.Size.Width;
-            if (imgWidth >= 30000)
-            {
-                MessageBox.Show("Sorry - the current image is too large to display at full resolution @ 16 bits per pixel\nTerminating application.");
-                Globals.myImage.Dispose();
-                Application.Exit();
-
-            }
-            fBig.ShowDialog();
-        }
 
         private void wEBPToolStripMenuItem_Click(object sender, EventArgs e)
         {
@@ -496,6 +495,21 @@ namespace qimc
                 {
                     MessageBox.Show("Error saving file!");
                 }
+            }
+        }
+
+        private void ZoomImage(double scale)
+        {
+            if (imageDisplayBox.Image != null)
+            {
+                var originalImage = new Bitmap(imageDisplayBox.Image);
+                var newWidth = (int)(originalImage.Width * scale);
+                var newHeight = (int)(originalImage.Height * scale);
+                var resizedImage = new Bitmap(originalImage, new Size(newWidth, newHeight));
+                imageDisplayBox.Image = resizedImage;
+                imageDisplayBox.Invalidate();
+                imageDisplayBox.Refresh();
+
             }
         }
 
@@ -544,8 +558,36 @@ namespace qimc
                 }
             }
         }
+
+        private void zoomInToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            ZoomImage(1.2); // Zoom in by 20%
+        }
+
+        private void zoomOutToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            ZoomImage(0.8); // Zoom out by 20%
+        }
+
+        private void ImageDisplay_Resize(object sender, EventArgs e)
+        {
+            // Adjust the size of the PictureBox to fit the form
+            imageDisplayBox.Width = this.ClientSize.Width - 24; // Adjust for padding/margins
+            imageDisplayBox.Height = this.ClientSize.Height - menuStrip1.Height - 24; // Adjust for padding/margins and menu strip height
+        }
+
+        //private void resetZoomToolStripMenuItem_Click(object sender, EventArgs e)
+        //{
+        //    imageDisplayBox.Width = originalWidth;
+        //    imageDisplayBox.Height = originalHeight;
+        //}
+
+        
     }
-
-
 }
+
+
+
+
+
 
