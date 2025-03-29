@@ -1,25 +1,33 @@
 ﻿using ImageMagick;
 using InfoBox;
 using System.Drawing.Imaging;
+using System.Drawing.Text;
 
 namespace qimc
 {
     public partial class ImageDisplay : Form
     {
+        private int originalWidth;
+        private int originalHeight;
+
         public ImageDisplay()
         {
             InitializeComponent();
             Globals.myImage.AutoOrient(); // sets image rotation as per EXIF data             
             // Add the Resize event handler
-            this.Resize += new EventHandler(this.ImageDisplay_Resize);            
+            this.Resize += new EventHandler(this.ImageDisplay_Resize);
+            
         }
 
         private void ImageDisplay_Load(object sender, EventArgs e)
         {
             // Ensure the image is set correctly when the form loads
-        
-        imageDisplayBox.Image = Globals.myImage.ToBitmap();
-            
+
+            imageDisplayBox.Image = Globals.myImage.ToBitmap();
+            originalHeight = imageDisplayBox.Height;
+            originalWidth = imageDisplayBox.Width;
+
+
         }
 
         private void jPEGToolStripMenuItem_Click(object sender, EventArgs e)
@@ -576,13 +584,19 @@ namespace qimc
             imageDisplayBox.Height = this.ClientSize.Height - menuStrip1.Height - 24; // Adjust for padding/margins and menu strip height
         }
 
+        private void resetZoomToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            imageDisplayBox.Width = originalWidth;
+            imageDisplayBox.Height = originalHeight;
+        }
+
         //private void resetZoomToolStripMenuItem_Click(object sender, EventArgs e)
         //{
         //    imageDisplayBox.Width = originalWidth;
         //    imageDisplayBox.Height = originalHeight;
         //}
 
-        
+
     }
 }
 

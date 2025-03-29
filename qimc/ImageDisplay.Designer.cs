@@ -71,9 +71,9 @@
             eXIFDataToolStripMenuItem = new ToolStripMenuItem();
             zoomInToolStripMenuItem = new ToolStripMenuItem();
             zoomOutToolStripMenuItem = new ToolStripMenuItem();
+            resetZoomToolStripMenuItem = new ToolStripMenuItem();
             saveFileDialog1 = new SaveFileDialog();
             panel1 = new Panel();
-            resetZoomToolStripMenuItem = new ToolStripMenuItem();
             ((System.ComponentModel.ISupportInitialize)imageDisplayBox).BeginInit();
             menuStrip1.SuspendLayout();
             panel1.SuspendLayout();
@@ -381,6 +381,13 @@
             zoomOutToolStripMenuItem.Text = "Zoom Out";
             zoomOutToolStripMenuItem.Click += zoomOutToolStripMenuItem_Click;
             // 
+            // resetZoomToolStripMenuItem
+            // 
+            resetZoomToolStripMenuItem.Name = "resetZoomToolStripMenuItem";
+            resetZoomToolStripMenuItem.Size = new Size(180, 22);
+            resetZoomToolStripMenuItem.Text = "Reset Zoom";
+            resetZoomToolStripMenuItem.Click += resetZoomToolStripMenuItem_Click;
+            // 
             // saveFileDialog1
             // 
             saveFileDialog1.Filter = "JPEG Image|*.jpg";
@@ -397,7 +404,6 @@
             panel1.Size = new Size(1300, 851);
             panel1.TabIndex = 5;
             panel1.Paint += panel1_Paint;
-            //             
             // 
             // ImageDisplay
             // 
