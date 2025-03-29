@@ -14,9 +14,8 @@ namespace qimc
         {
             InitializeComponent();
             Globals.myImage.AutoOrient(); // sets image rotation as per EXIF data             
-            // Add the Resize event handler
-            this.Resize += new EventHandler(this.ImageDisplay_Resize);
             
+
         }
 
         private void ImageDisplay_Load(object sender, EventArgs e)
@@ -24,10 +23,12 @@ namespace qimc
             // Ensure the image is set correctly when the form loads
 
             imageDisplayBox.Image = Globals.myImage.ToBitmap();
-            originalHeight = imageDisplayBox.Height;
-            originalWidth = imageDisplayBox.Width;
+            originalHeight = Globals.myImage.ToBitmap().Height;
+            originalWidth = Globals.myImage.ToBitmap().Width;
 
-
+            // load our image to fit the window (default)
+            fitToWindowToolStripMenuItem.Checked = true;
+            imageDisplayBox.SizeMode = PictureBoxSizeMode.Zoom;
         }
 
         private void jPEGToolStripMenuItem_Click(object sender, EventArgs e)
@@ -577,17 +578,30 @@ namespace qimc
             ZoomImage(0.8); // Zoom out by 20%
         }
 
-        private void ImageDisplay_Resize(object sender, EventArgs e)
-        {
-            // Adjust the size of the PictureBox to fit the form
-            imageDisplayBox.Width = this.ClientSize.Width - 24; // Adjust for padding/margins
-            imageDisplayBox.Height = this.ClientSize.Height - menuStrip1.Height - 24; // Adjust for padding/margins and menu strip height
-        }
+        
+
 
         private void resetZoomToolStripMenuItem_Click(object sender, EventArgs e)
+        {            
+            imageDisplayBox.SizeMode = PictureBoxSizeMode.Zoom;            
+            imageDisplayBox.Invalidate();
+            imageDisplayBox.Refresh();
+
+        }
+
+        private void fitToWindowToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            imageDisplayBox.Width = originalWidth;
-            imageDisplayBox.Height = originalHeight;
+            if (fitToWindowToolStripMenuItem.Checked)
+            {
+                imageDisplayBox.SizeMode = PictureBoxSizeMode.AutoSize;
+                fitToWindowToolStripMenuItem.Checked = false;
+            }
+            else
+            {
+                imageDisplayBox.SizeMode = PictureBoxSizeMode.Zoom;
+                fitToWindowToolStripMenuItem.Checked = true;
+            }
+            
         }
 
         //private void resetZoomToolStripMenuItem_Click(object sender, EventArgs e)

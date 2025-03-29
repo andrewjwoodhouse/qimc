@@ -72,6 +72,7 @@
             zoomInToolStripMenuItem = new ToolStripMenuItem();
             zoomOutToolStripMenuItem = new ToolStripMenuItem();
             resetZoomToolStripMenuItem = new ToolStripMenuItem();
+            fitToWindowToolStripMenuItem = new ToolStripMenuItem();
             saveFileDialog1 = new SaveFileDialog();
             panel1 = new Panel();
             ((System.ComponentModel.ISupportInitialize)imageDisplayBox).BeginInit();
@@ -84,10 +85,10 @@
             imageDisplayBox.ErrorImage = Properties.Resources.OIP;
             imageDisplayBox.Image = Properties.Resources.imageBoxDefault1300851;
             imageDisplayBox.InitialImage = Properties.Resources.imageBoxDefault1300851;
-            imageDisplayBox.Location = new Point(12, -3);
+            imageDisplayBox.Location = new Point(11, 36);
             imageDisplayBox.Name = "imageDisplayBox";
-            imageDisplayBox.Size = new Size(1300, 851);
-            imageDisplayBox.SizeMode = PictureBoxSizeMode.AutoSize;
+            imageDisplayBox.Size = new Size(1348, 845);
+            imageDisplayBox.SizeMode = PictureBoxSizeMode.Zoom;
             imageDisplayBox.TabIndex = 0;
             imageDisplayBox.TabStop = false;
             imageDisplayBox.WaitOnLoad = true;
@@ -97,7 +98,7 @@
             menuStrip1.Items.AddRange(new ToolStripItem[] { convertToolStripMenuItem, editToolStripMenuItem, viewToolStripMenuItem });
             menuStrip1.Location = new Point(0, 0);
             menuStrip1.Name = "menuStrip1";
-            menuStrip1.Size = new Size(1300, 24);
+            menuStrip1.Size = new Size(1399, 24);
             menuStrip1.TabIndex = 4;
             menuStrip1.Text = "menuStrip1";
             // 
@@ -348,7 +349,7 @@
             // 
             // viewToolStripMenuItem
             // 
-            viewToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { imageDataToolStripMenuItem, eXIFDataToolStripMenuItem, zoomInToolStripMenuItem, zoomOutToolStripMenuItem, resetZoomToolStripMenuItem });
+            viewToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { imageDataToolStripMenuItem, eXIFDataToolStripMenuItem, zoomInToolStripMenuItem, zoomOutToolStripMenuItem, resetZoomToolStripMenuItem, fitToWindowToolStripMenuItem });
             viewToolStripMenuItem.Name = "viewToolStripMenuItem";
             viewToolStripMenuItem.Size = new Size(44, 20);
             viewToolStripMenuItem.Text = "View";
@@ -388,6 +389,15 @@
             resetZoomToolStripMenuItem.Text = "Reset Zoom";
             resetZoomToolStripMenuItem.Click += resetZoomToolStripMenuItem_Click;
             // 
+            // fitToWindowToolStripMenuItem
+            // 
+            fitToWindowToolStripMenuItem.Checked = true;
+            fitToWindowToolStripMenuItem.CheckState = CheckState.Checked;
+            fitToWindowToolStripMenuItem.Name = "fitToWindowToolStripMenuItem";
+            fitToWindowToolStripMenuItem.Size = new Size(180, 22);
+            fitToWindowToolStripMenuItem.Text = "Fit to Window";
+            fitToWindowToolStripMenuItem.Click += fitToWindowToolStripMenuItem_Click;
+            // 
             // saveFileDialog1
             // 
             saveFileDialog1.Filter = "JPEG Image|*.jpg";
@@ -397,11 +407,13 @@
             panel1.AutoScroll = true;
             panel1.AutoSize = true;
             panel1.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            panel1.BorderStyle = BorderStyle.FixedSingle;
             panel1.Controls.Add(imageDisplayBox);
             panel1.Dock = DockStyle.Fill;
             panel1.Location = new Point(0, 0);
+            panel1.MinimumSize = new Size(1200, 800);
             panel1.Name = "panel1";
-            panel1.Size = new Size(1300, 851);
+            panel1.Size = new Size(1399, 982);
             panel1.TabIndex = 5;
             panel1.Paint += panel1_Paint;
             // 
@@ -411,7 +423,7 @@
             AutoScaleMode = AutoScaleMode.Dpi;
             AutoScroll = true;
             AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            ClientSize = new Size(1300, 851);
+            ClientSize = new Size(1399, 982);
             Controls.Add(menuStrip1);
             Controls.Add(panel1);
             DoubleBuffered = true;
@@ -424,7 +436,6 @@
             menuStrip1.ResumeLayout(false);
             menuStrip1.PerformLayout();
             panel1.ResumeLayout(false);
-            panel1.PerformLayout();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -476,5 +487,6 @@
         private ToolStripMenuItem zoomInToolStripMenuItem;
         private ToolStripMenuItem zoomOutToolStripMenuItem;
         private ToolStripMenuItem resetZoomToolStripMenuItem;
+        private ToolStripMenuItem fitToWindowToolStripMenuItem;
     }
 }
