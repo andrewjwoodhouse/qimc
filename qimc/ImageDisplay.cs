@@ -29,6 +29,9 @@ namespace qimc
             // load our image to fit the window (default)
             fitToWindowToolStripMenuItem.Checked = true;
             imageDisplayBox.SizeMode = PictureBoxSizeMode.Zoom;
+            // prevent window being resized when pictureboxsizemode is set to zoom
+            this.SizeGripStyle = SizeGripStyle.Hide;
+
         }
 
         private void jPEGToolStripMenuItem_Click(object sender, EventArgs e)
@@ -594,12 +597,20 @@ namespace qimc
             if (fitToWindowToolStripMenuItem.Checked)
             {
                 imageDisplayBox.SizeMode = PictureBoxSizeMode.AutoSize;
-                fitToWindowToolStripMenuItem.Checked = false;
+                fitToWindowToolStripMenuItem.Checked = false;                
+                this.FormBorderStyle = FormBorderStyle.Sizable;
+                this.SizeGripStyle = SizeGripStyle.Show;
+                // this.Refresh();
+
             }
             else
             {
                 imageDisplayBox.SizeMode = PictureBoxSizeMode.Zoom;
                 fitToWindowToolStripMenuItem.Checked = true;
+                this.FormBorderStyle = FormBorderStyle.FixedSingle;
+                this.SizeGripStyle = SizeGripStyle.Hide;                
+                // this.Refresh();
+
             }
             
         }
