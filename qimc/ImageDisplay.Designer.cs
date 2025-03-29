@@ -429,6 +429,7 @@
             DoubleBuffered = true;
             Icon = (Icon)resources.GetObject("$this.Icon");
             MainMenuStrip = menuStrip1;
+            MaximizeBox = false;
             Name = "ImageDisplay";
             SizeGripStyle = SizeGripStyle.Hide;
             Text = "Image Display";
