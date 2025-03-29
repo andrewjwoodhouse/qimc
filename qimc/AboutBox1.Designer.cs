@@ -37,6 +37,8 @@
             label4 = new Label();
             pictureBox2 = new PictureBox();
             linkLabel1 = new LinkLabel();
+            textBox2 = new TextBox();
+            lVerTxt = new Label();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             ((System.ComponentModel.ISupportInitialize)pictureBox2).BeginInit();
             SuspendLayout();
@@ -64,14 +66,10 @@
             // 
             // label2
             // 
-            label2.AutoSize = true;
-            label2.Font = new Font("Segoe UI", 18F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label2.Location = new Point(241, 42);
+            label2.Location = new Point(0, 0);
             label2.Name = "label2";
-            label2.Size = new Size(63, 32);
-            label2.TabIndex = 2;
-            label2.Text = "4.0.1";
-            label2.Click += label2_Click;
+            label2.Size = new Size(100, 23);
+            label2.TabIndex = 8;
             // 
             // pictureBox1
             // 
@@ -131,11 +129,30 @@
             linkLabel1.Size = new Size(100, 23);
             linkLabel1.TabIndex = 0;
             // 
+            // textBox2
+            // 
+            textBox2.Location = new Point(0, 0);
+            textBox2.Name = "textBox2";
+            textBox2.Size = new Size(100, 23);
+            textBox2.TabIndex = 0;
+            // 
+            // lVerTxt
+            // 
+            lVerTxt.AutoSize = true;
+            lVerTxt.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            lVerTxt.Location = new Point(242, 55);
+            lVerTxt.Name = "lVerTxt";
+            lVerTxt.Size = new Size(51, 21);
+            lVerTxt.TabIndex = 9;
+            lVerTxt.Text = "v4.0.2";
+            // 
             // AboutBox1
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 450);
+            Controls.Add(lVerTxt);
+            Controls.Add(textBox2);
             Controls.Add(pictureBox2);
             Controls.Add(label4);
             Controls.Add(textBox1);
@@ -163,5 +180,7 @@
         private Label label4;
         private PictureBox pictureBox2;
         private LinkLabel linkLabel1;
+        private TextBox textBox2;
+        private Label lVerTxt;
     }
 }
