@@ -82,6 +82,7 @@
             // 
             // imageDisplayBox
             // 
+            imageDisplayBox.BackColor = SystemColors.Desktop;
             imageDisplayBox.ErrorImage = Properties.Resources.OIP;
             imageDisplayBox.Image = Properties.Resources.imageBoxDefault1300851;
             imageDisplayBox.InitialImage = Properties.Resources.imageBoxDefault1300851;
@@ -95,6 +96,7 @@
             // 
             // menuStrip1
             // 
+            menuStrip1.BackColor = SystemColors.MenuBar;
             menuStrip1.Items.AddRange(new ToolStripItem[] { convertToolStripMenuItem, editToolStripMenuItem, viewToolStripMenuItem });
             menuStrip1.Location = new Point(0, 0);
             menuStrip1.Name = "menuStrip1";
@@ -370,6 +372,7 @@
             // 
             // zoomInToolStripMenuItem
             // 
+            zoomInToolStripMenuItem.Enabled = false;
             zoomInToolStripMenuItem.Name = "zoomInToolStripMenuItem";
             zoomInToolStripMenuItem.Size = new Size(148, 22);
             zoomInToolStripMenuItem.Text = "Zoom In";
@@ -377,6 +380,7 @@
             // 
             // zoomOutToolStripMenuItem
             // 
+            zoomOutToolStripMenuItem.Enabled = false;
             zoomOutToolStripMenuItem.Name = "zoomOutToolStripMenuItem";
             zoomOutToolStripMenuItem.Size = new Size(148, 22);
             zoomOutToolStripMenuItem.Text = "Zoom Out";
@@ -384,6 +388,7 @@
             // 
             // resetZoomToolStripMenuItem
             // 
+            resetZoomToolStripMenuItem.Enabled = false;
             resetZoomToolStripMenuItem.Name = "resetZoomToolStripMenuItem";
             resetZoomToolStripMenuItem.Size = new Size(148, 22);
             resetZoomToolStripMenuItem.Text = "Reset Zoom";
@@ -407,6 +412,7 @@
             panel1.AutoScroll = true;
             panel1.AutoSize = true;
             panel1.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            panel1.BackColor = SystemColors.Desktop;
             panel1.BorderStyle = BorderStyle.FixedSingle;
             panel1.Controls.Add(imageDisplayBox);
             panel1.Dock = DockStyle.Fill;

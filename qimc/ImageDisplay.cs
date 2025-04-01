@@ -600,7 +600,11 @@ namespace qimc
                 fitToWindowToolStripMenuItem.Checked = false;                
                 this.FormBorderStyle = FormBorderStyle.Sizable;
                 this.SizeGripStyle = SizeGripStyle.Show;
-                // this.Refresh();
+                // grey out other zoom options as they are not applicable
+                zoomInToolStripMenuItem.Enabled = true;
+                zoomOutToolStripMenuItem.Enabled = true;
+                resetZoomToolStripMenuItem.Enabled = true;
+
 
             }
             else
@@ -608,8 +612,11 @@ namespace qimc
                 imageDisplayBox.SizeMode = PictureBoxSizeMode.Zoom;
                 fitToWindowToolStripMenuItem.Checked = true;
                 this.FormBorderStyle = FormBorderStyle.FixedSingle;
-                this.SizeGripStyle = SizeGripStyle.Hide;                
-                // this.Refresh();
+                this.SizeGripStyle = SizeGripStyle.Hide;
+                // enable other zoom options 
+                zoomInToolStripMenuItem.Enabled = false;
+                zoomOutToolStripMenuItem.Enabled = false;
+                resetZoomToolStripMenuItem.Enabled = false;
 
             }
             

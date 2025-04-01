@@ -123,7 +123,7 @@
             // 
             label1.AutoSize = true;
             label1.Font = new Font("Bahnschrift", 18F);
-            label1.ForeColor = SystemColors.HotTrack;
+            label1.ForeColor = SystemColors.ButtonFace;
             label1.Location = new Point(170, 161);
             label1.Name = "label1";
             label1.Size = new Size(265, 29);
@@ -132,7 +132,7 @@
             // 
             // panel1
             // 
-            panel1.BackColor = SystemColors.ControlLightLight;
+            panel1.BackColor = SystemColors.WindowFrame;
             panel1.Controls.Add(label5);
             panel1.Controls.Add(label3);
             panel1.Controls.Add(label4);
@@ -148,8 +148,8 @@
             // label5
             // 
             label5.AutoSize = true;
-            label5.BackColor = SystemColors.ControlLightLight;
-            label5.ForeColor = SystemColors.Desktop;
+            label5.BackColor = SystemColors.ControlDarkDark;
+            label5.ForeColor = SystemColors.ButtonFace;
             label5.Location = new Point(261, 88);
             label5.Name = "label5";
             label5.Size = new Size(51, 15);
@@ -159,8 +159,8 @@
             // label3
             // 
             label3.AutoSize = true;
-            label3.BackColor = SystemColors.ControlLightLight;
-            label3.ForeColor = SystemColors.Desktop;
+            label3.BackColor = SystemColors.ControlDarkDark;
+            label3.ForeColor = SystemColors.ButtonFace;
             label3.Location = new Point(261, 73);
             label3.Name = "label3";
             label3.Size = new Size(90, 15);
@@ -170,7 +170,7 @@
             // label4
             // 
             label4.AutoSize = true;
-            label4.ForeColor = SystemColors.Desktop;
+            label4.ForeColor = SystemColors.ButtonFace;
             label4.Location = new Point(532, 73);
             label4.Name = "label4";
             label4.Size = new Size(49, 15);
@@ -180,21 +180,24 @@
             // label2
             // 
             label2.AutoSize = true;
-            label2.BackColor = SystemColors.ControlLightLight;
-            label2.ForeColor = SystemColors.Desktop;
-            label2.Location = new Point(3, 73);
+            label2.BackColor = SystemColors.ControlDarkDark;
+            label2.ForeColor = SystemColors.ButtonFace;
+            label2.Location = new Point(13, 73);
             label2.Name = "label2";
-            label2.Size = new Size(107, 15);
+            label2.Size = new Size(72, 15);
             label2.TabIndex = 4;
-            label2.Text = "Open Single Image";
+            label2.Text = "Open Image";
             // 
             // bOpenFolder
             // 
+            bOpenFolder.ForeColor = SystemColors.ControlDarkDark;
             bOpenFolder.Image = Properties.Resources.icons8_pictures_folder_40;
             bOpenFolder.Location = new Point(273, 20);
             bOpenFolder.Name = "bOpenFolder";
             bOpenFolder.Size = new Size(50, 50);
             bOpenFolder.TabIndex = 10;
+            bOpenFolder.TabStop = false;
+            bOpenFolder.UseVisualStyleBackColor = true;
             bOpenFolder.Click += bOpenFolder_Click;
             // 
             // bSettings
@@ -202,7 +205,7 @@
             bSettings.BackgroundImageLayout = ImageLayout.Zoom;
             bSettings.FlatAppearance.BorderColor = Color.Black;
             bSettings.FlatAppearance.BorderSize = 0;
-            bSettings.ForeColor = Color.White;
+            bSettings.ForeColor = Color.Transparent;
             bSettings.Image = Properties.Resources.icons8_settings_48;
             bSettings.Location = new Point(531, 20);
             bSettings.Name = "bSettings";
@@ -218,7 +221,7 @@
             bOpen.BackgroundImageLayout = ImageLayout.Zoom;
             bOpen.FlatAppearance.BorderColor = Color.Black;
             bOpen.FlatAppearance.BorderSize = 0;
-            bOpen.ForeColor = Color.White;
+            bOpen.ForeColor = Color.Transparent;
             bOpen.Image = Properties.Resources.icons8_edit_image_48;
             bOpen.Location = new Point(24, 20);
             bOpen.Name = "bOpen";
@@ -244,13 +247,13 @@
             // 
             AutoScaleDimensions = new SizeF(96F, 96F);
             AutoScaleMode = AutoScaleMode.Dpi;
-            BackColor = SystemColors.ControlLightLight;
+            BackColor = SystemColors.ControlDarkDark;
             BackgroundImageLayout = ImageLayout.None;
             ClientSize = new Size(650, 199);
             Controls.Add(label1);
             Controls.Add(menuStrip1);
             Controls.Add(panel1);
-            ForeColor = SystemColors.InactiveBorder;
+            ForeColor = SystemColors.WindowFrame;
             FormBorderStyle = FormBorderStyle.Fixed3D;
             Icon = (Icon)resources.GetObject("$this.Icon");
             MainMenuStrip = menuStrip1;
