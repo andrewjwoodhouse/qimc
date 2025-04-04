@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            components = new System.ComponentModel.Container();
             colorDialog1 = new ColorDialog();
             bOK = new Button();
             bCancel = new Button();
@@ -39,6 +40,7 @@
             fuzzControl = new NumericUpDown();
             groupBox1 = new GroupBox();
             button3 = new Button();
+            toolTip1 = new ToolTip(components);
             ((System.ComponentModel.ISupportInitialize)srcColorPreview).BeginInit();
             ((System.ComponentModel.ISupportInitialize)tgtColorPreview).BeginInit();
             ((System.ComponentModel.ISupportInitialize)fuzzControl).BeginInit();
@@ -138,12 +140,18 @@
             // 
             // button3
             // 
-            button3.Location = new Point(30, 132);
+            button3.Location = new Point(30, 169);
             button3.Name = "button3";
             button3.Size = new Size(90, 38);
             button3.TabIndex = 0;
             button3.Text = "Get Colour";
+            toolTip1.SetToolTip(button3, "Right click on the image to select the color\r\n");
             button3.Click += button3_Click;
+            // 
+            // toolTip1
+            // 
+            toolTip1.ToolTipIcon = ToolTipIcon.Info;
+            toolTip1.UseAnimation = false;
             // 
             // ImageAdjustments
             // 
@@ -176,5 +184,6 @@
         public NumericUpDown fuzzControl;
         private GroupBox groupBox1;
         private Button button3;
+        private ToolTip toolTip1;
     }
 }

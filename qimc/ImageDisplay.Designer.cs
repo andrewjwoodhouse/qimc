@@ -76,7 +76,6 @@
             saveFileDialog1 = new SaveFileDialog();
             panel1 = new Panel();
             lRgbLabel = new Label();
-            label1 = new Label();
             ((System.ComponentModel.ISupportInitialize)imageDisplayBox).BeginInit();
             menuStrip1.SuspendLayout();
             panel1.SuspendLayout();
@@ -417,7 +416,6 @@
             panel1.BackColor = SystemColors.Desktop;
             panel1.BorderStyle = BorderStyle.FixedSingle;
             panel1.Controls.Add(lRgbLabel);
-            panel1.Controls.Add(label1);
             panel1.Controls.Add(imageDisplayBox);
             panel1.Dock = DockStyle.Fill;
             panel1.Location = new Point(0, 0);
@@ -431,22 +429,12 @@
             // 
             lRgbLabel.AutoSize = true;
             lRgbLabel.ForeColor = SystemColors.ActiveCaption;
-            lRgbLabel.Location = new Point(95, 919);
+            lRgbLabel.Location = new Point(21, 923);
             lRgbLabel.Name = "lRgbLabel";
             lRgbLabel.Size = new Size(12, 15);
             lRgbLabel.TabIndex = 2;
             lRgbLabel.Text = "-";
-            // 
-            // label1
-            // 
-            label1.AutoSize = true;
-            label1.BackColor = SystemColors.Desktop;
-            label1.ForeColor = SystemColors.ActiveCaption;
-            label1.Location = new Point(36, 919);
-            label1.Name = "label1";
-            label1.Size = new Size(32, 15);
-            label1.TabIndex = 1;
-            label1.Text = "RGB:";
+            lRgbLabel.Visible = false;
             // 
             // ImageDisplay
             // 
@@ -521,7 +509,6 @@
         private ToolStripMenuItem zoomOutToolStripMenuItem;
         private ToolStripMenuItem resetZoomToolStripMenuItem;
         private ToolStripMenuItem fitToWindowToolStripMenuItem;
-        private Label label1;
         internal Label lRgbLabel;
     }
 }
