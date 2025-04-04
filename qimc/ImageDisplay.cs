@@ -452,6 +452,16 @@ namespace qimc
 
         private void settingToolStripMenuItem_Click(object sender, EventArgs e)
         {
+            // set zoom to display whole image otherwise color select won't work
+            imageDisplayBox.SizeMode = PictureBoxSizeMode.AutoSize;
+            this.FormBorderStyle = FormBorderStyle.Sizable;
+            this.SizeGripStyle = SizeGripStyle.Show;
+            fitToWindowToolStripMenuItem.Checked = false;
+            // grey out other zoom options as they are not applicable
+            zoomInToolStripMenuItem.Enabled = true;
+            zoomOutToolStripMenuItem.Enabled = true;
+               
+
             // instantiate and show adjustments form
             ImageAdjustments iAform = new ImageAdjustments();
             iAform.Show();

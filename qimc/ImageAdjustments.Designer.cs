@@ -104,7 +104,7 @@
             // label2
             // 
             label2.AutoSize = true;
-            label2.Location = new Point(30, 179);
+            label2.Location = new Point(30, 251);
             label2.Name = "label2";
             label2.Size = new Size(56, 15);
             label2.TabIndex = 8;
@@ -114,7 +114,7 @@
             // 
             fuzzControl.DecimalPlaces = 2;
             fuzzControl.Increment = new decimal(new int[] { 1, 0, 0, 65536 });
-            fuzzControl.Location = new Point(96, 177);
+            fuzzControl.Location = new Point(96, 249);
             fuzzControl.Name = "fuzzControl";
             fuzzControl.Size = new Size(120, 23);
             fuzzControl.TabIndex = 8;
@@ -138,9 +138,9 @@
             // 
             // button3
             // 
-            button3.Location = new Point(30, 128);
+            button3.Location = new Point(30, 132);
             button3.Name = "button3";
-            button3.Size = new Size(75, 23);
+            button3.Size = new Size(90, 38);
             button3.TabIndex = 0;
             button3.Text = "Get Colour";
             button3.Click += button3_Click;
