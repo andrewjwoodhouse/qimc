@@ -75,6 +75,8 @@
             fitToWindowToolStripMenuItem = new ToolStripMenuItem();
             saveFileDialog1 = new SaveFileDialog();
             panel1 = new Panel();
+            lRgbLabel = new Label();
+            label1 = new Label();
             ((System.ComponentModel.ISupportInitialize)imageDisplayBox).BeginInit();
             menuStrip1.SuspendLayout();
             panel1.SuspendLayout();
@@ -414,6 +416,8 @@
             panel1.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             panel1.BackColor = SystemColors.Desktop;
             panel1.BorderStyle = BorderStyle.FixedSingle;
+            panel1.Controls.Add(lRgbLabel);
+            panel1.Controls.Add(label1);
             panel1.Controls.Add(imageDisplayBox);
             panel1.Dock = DockStyle.Fill;
             panel1.Location = new Point(0, 0);
@@ -422,6 +426,27 @@
             panel1.Size = new Size(1399, 982);
             panel1.TabIndex = 5;
             panel1.Paint += panel1_Paint;
+            // 
+            // lRgbLabel
+            // 
+            lRgbLabel.AutoSize = true;
+            lRgbLabel.ForeColor = SystemColors.ActiveCaption;
+            lRgbLabel.Location = new Point(95, 919);
+            lRgbLabel.Name = "lRgbLabel";
+            lRgbLabel.Size = new Size(12, 15);
+            lRgbLabel.TabIndex = 2;
+            lRgbLabel.Text = "-";
+            // 
+            // label1
+            // 
+            label1.AutoSize = true;
+            label1.BackColor = SystemColors.Desktop;
+            label1.ForeColor = SystemColors.ActiveCaption;
+            label1.Location = new Point(36, 919);
+            label1.Name = "label1";
+            label1.Size = new Size(32, 15);
+            label1.TabIndex = 1;
+            label1.Text = "RGB:";
             // 
             // ImageDisplay
             // 
@@ -443,6 +468,7 @@
             menuStrip1.ResumeLayout(false);
             menuStrip1.PerformLayout();
             panel1.ResumeLayout(false);
+            panel1.PerformLayout();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -495,5 +521,7 @@
         private ToolStripMenuItem zoomOutToolStripMenuItem;
         private ToolStripMenuItem resetZoomToolStripMenuItem;
         private ToolStripMenuItem fitToWindowToolStripMenuItem;
+        private Label label1;
+        internal Label lRgbLabel;
     }
 }

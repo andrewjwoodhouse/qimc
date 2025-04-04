@@ -14,9 +14,10 @@ namespace qimc
         {
             InitializeComponent();
             Globals.myImage.AutoOrient(); // sets image rotation as per EXIF data             
-            
-
+            imageDisplayBox.MouseDown += new MouseEventHandler(this.imageDisplayBox_MouseDown);
         }
+
+        
 
         private void ImageDisplay_Load(object sender, EventArgs e)
         {
@@ -597,7 +598,7 @@ namespace qimc
             if (fitToWindowToolStripMenuItem.Checked)
             {
                 imageDisplayBox.SizeMode = PictureBoxSizeMode.AutoSize;
-                fitToWindowToolStripMenuItem.Checked = false;                
+                fitToWindowToolStripMenuItem.Checked = false;
                 this.FormBorderStyle = FormBorderStyle.Sizable;
                 this.SizeGripStyle = SizeGripStyle.Show;
                 // grey out other zoom options as they are not applicable
@@ -617,10 +618,32 @@ namespace qimc
                 zoomInToolStripMenuItem.Enabled = false;
                 zoomOutToolStripMenuItem.Enabled = false;
                 resetZoomToolStripMenuItem.Enabled = false;
-
             }
-            
         }
+
+
+
+        private void imageDisplayBox_MouseDown(object sender, MouseEventArgs e)
+        {
+            if (e.Button == MouseButtons.Right)
+            {
+                if (imageDisplayBox.Image != null)
+                {
+                    Bitmap bitmap = new Bitmap(imageDisplayBox.Image);
+                    if (e.X < bitmap.Width && e.Y < bitmap.Height)
+                    {
+                        Color pixelColor = bitmap.GetPixel(e.X, e.Y);
+                        lRgbLabel.Text = $"RGB: {pixelColor.R}, {pixelColor.G}, {pixelColor.B}";
+                    }
+                }
+            }
+        }
+
+
+
+    }
+            
+        
 
         //private void resetZoomToolStripMenuItem_Click(object sender, EventArgs e)
         //{
@@ -630,7 +653,7 @@ namespace qimc
 
 
     }
-}
+
 
 
 

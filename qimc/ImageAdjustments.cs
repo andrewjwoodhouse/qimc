@@ -47,6 +47,31 @@ namespace qimc
         {
             this.Close();
         }
+
+
+
+
+        
+
+        private void button3_Click(object sender, EventArgs e)
+        {
+            ImageDisplay imageDisplay = (ImageDisplay)Application.OpenForms["ImageDisplay"];
+            if (imageDisplay != null)
+            {
+                string rgbText = imageDisplay.lRgbLabel.Text;
+                string[] rgbValues = rgbText.Replace("RGB: ", "").Split(',');
+                if (rgbValues.Length == 3)
+                {
+                    int r = int.Parse(rgbValues[0].Trim());
+                    int g = int.Parse(rgbValues[1].Trim());
+                    int b = int.Parse(rgbValues[2].Trim());
+                    Color color = Color.FromArgb(r, g, b);
+                    // MessageBox.Show($"Selected Color: {color}", "Color Info");
+                    srcColorPreview.BackColor = color;
+
+                }
+            }
+        }
     }
 
 

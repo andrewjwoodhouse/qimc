@@ -38,6 +38,7 @@
             label2 = new Label();
             fuzzControl = new NumericUpDown();
             groupBox1 = new GroupBox();
+            button3 = new Button();
             ((System.ComponentModel.ISupportInitialize)srcColorPreview).BeginInit();
             ((System.ComponentModel.ISupportInitialize)tgtColorPreview).BeginInit();
             ((System.ComponentModel.ISupportInitialize)fuzzControl).BeginInit();
@@ -121,6 +122,7 @@
             // 
             // groupBox1
             // 
+            groupBox1.Controls.Add(button3);
             groupBox1.Controls.Add(fuzzControl);
             groupBox1.Controls.Add(label2);
             groupBox1.Controls.Add(tgtColorPreview);
@@ -134,10 +136,20 @@
             groupBox1.TabStop = false;
             groupBox1.Text = "Colour Replacement";
             // 
+            // button3
+            // 
+            button3.Location = new Point(30, 128);
+            button3.Name = "button3";
+            button3.Size = new Size(75, 23);
+            button3.TabIndex = 0;
+            button3.Text = "Get Colour";
+            button3.Click += button3_Click;
+            // 
             // ImageAdjustments
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
+            AutoValidate = AutoValidate.EnableAllowFocusChange;
             ClientSize = new Size(800, 450);
             Controls.Add(bCancel);
             Controls.Add(bOK);
@@ -163,5 +175,6 @@
         private Label label2;
         public NumericUpDown fuzzControl;
         private GroupBox groupBox1;
+        private Button button3;
     }
 }
