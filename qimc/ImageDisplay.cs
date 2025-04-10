@@ -384,13 +384,7 @@ namespace qimc
 
         }
 
-        private void changeColorToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            ImageAdjustments iAform = new ImageAdjustments();
-            iAform.ShowDialog();
-            this.imageDisplayBox.Image = Globals.myImage.ToBitmap(); // reload preview
-
-        }
+        
 
         private void toolStripMenuItem2_Click(object sender, EventArgs e)
         {

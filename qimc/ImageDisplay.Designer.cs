@@ -224,13 +224,7 @@
             convertToGreyscaleToolStripMenuItem.Text = "Convert to Greyscale";
             convertToGreyscaleToolStripMenuItem.Click += convertToGreyscaleToolStripMenuItem_Click;
             // 
-            // changeColorToolStripMenuItem
-            // 
-            changeColorToolStripMenuItem.Name = "changeColorToolStripMenuItem";
-            changeColorToolStripMenuItem.Size = new Size(191, 22);
-            changeColorToolStripMenuItem.Text = "Change Color";
-            changeColorToolStripMenuItem.Click += changeColorToolStripMenuItem_Click;
-            // 
+            
             // adaptiveBlurToolStripMenuItem
             // 
             adaptiveBlurToolStripMenuItem.Name = "adaptiveBlurToolStripMenuItem";
