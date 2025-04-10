@@ -108,6 +108,8 @@ namespace qimc
             Globals.myMaxMemPct = memToAllocate;
             Globals.waterMarkWidth = Convert.ToUInt32(tbWatermarkWidth.Text);
             Globals.waterMarkHeight = Convert.ToUInt32(tbWatermarkHeight.Text);
+            Globals.waterMarkTransparency = (int)watermarkTransparency.Value;
+            Globals.waterMarkLocation = comboBoxWatermarkLoc.SelectedIndex;
 
             // write a debug line on how much memory we are allocating
             // convert to GB by dividing by 1024^3
