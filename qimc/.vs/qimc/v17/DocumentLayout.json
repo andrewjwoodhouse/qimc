@@ -161,7 +161,7 @@
               "RelativeDocumentMoniker": "ImageDisplay.cs",
               "ToolTip": "C:\\Users\\andrew\\code\\qimc\\qimc\\ImageDisplay.cs",
               "RelativeToolTip": "ImageDisplay.cs",
-              "ViewState": "AgIAAJQCAAAAAAAAAAD4v6kCAAByAAAAAAAAAA==",
+              "ViewState": "AgIAAJcCAAAAAAAAAAD4v8QCAAAcAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2023-11-30T19:54:29.871Z",
               "EditorCaption": ""
@@ -252,7 +252,8 @@
               "RelativeToolTip": "LICENSE.txt",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003109|",
-              "WhenOpened": "2025-03-29T11:29:57.422Z"
+              "WhenOpened": "2025-03-29T11:29:57.422Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
@@ -262,7 +263,7 @@
               "RelativeDocumentMoniker": "AboutBox1.cs",
               "ToolTip": "C:\\Users\\andrew\\code\\qimc\\qimc\\AboutBox1.cs",
               "RelativeToolTip": "AboutBox1.cs",
-              "ViewState": "AgIAAAIAAAAAAAAAAIA4wBMAAAAIAAAAAAAAAA==",
+              "ViewState": "AgIAAAMAAAAAAAAAAAAewBMAAAAIAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2024-02-11T18:11:18.154Z",
               "EditorCaption": ""
@@ -289,7 +290,8 @@
               "ToolTip": "C:\\Users\\andrew\\code\\qimc\\qimc\\Properties\\Resources.resx",
               "RelativeToolTip": "Properties\\Resources.resx",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001005|",
-              "WhenOpened": "2025-04-10T10:14:30.45Z"
+              "WhenOpened": "2025-04-10T10:14:30.45Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
@@ -301,7 +303,8 @@
               "RelativeToolTip": "AboutBox1.Designer.cs",
               "ViewState": "AgIAAHIAAAAAAAAAAAAtwJMAAAAPAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2024-10-31T09:18:29.739Z"
+              "WhenOpened": "2024-10-31T09:18:29.739Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
@@ -326,7 +329,8 @@
               "RelativeToolTip": "Program.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAACMAAAAoAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2024-02-11T13:41:49.128Z"
+              "WhenOpened": "2024-02-11T13:41:49.128Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
@@ -337,7 +341,8 @@
               "ToolTip": "C:\\Users\\andrew\\code\\qimc\\qimc\\Form1.cs [Design]",
               "RelativeToolTip": "Form1.cs [Design]",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2023-11-23T18:24:04.582Z"
+              "WhenOpened": "2023-11-23T18:24:04.582Z",
+              "EditorCaption": " [Design]"
             },
             {
               "$type": "Document",
@@ -349,7 +354,8 @@
               "RelativeToolTip": "App.config",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000601|",
-              "WhenOpened": "2025-04-01T16:58:08.565Z"
+              "WhenOpened": "2025-04-01T16:58:08.565Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
@@ -360,7 +366,8 @@
               "ToolTip": "C:\\Users\\andrew\\code\\qimc\\qimc\\AboutBox1.cs [Design]",
               "RelativeToolTip": "AboutBox1.cs [Design]",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-03-29T12:00:44.438Z"
+              "WhenOpened": "2025-03-29T12:00:44.438Z",
+              "EditorCaption": " [Design]"
             },
             {
               "$type": "Document",
@@ -372,7 +379,8 @@
               "RelativeToolTip": "app.manifest",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAA4AAABVAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001793|",
-              "WhenOpened": "2024-02-11T17:53:23.39Z"
+              "WhenOpened": "2024-02-11T17:53:23.39Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
@@ -383,7 +391,8 @@
               "ToolTip": "C:\\Users\\andrew\\code\\qimc\\qimc\\qimc.csproj",
               "RelativeToolTip": "qimc.csproj",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
-              "WhenOpened": "2024-02-11T17:46:16.82Z"
+              "WhenOpened": "2024-02-11T17:46:16.82Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
@@ -394,7 +403,8 @@
               "ToolTip": "C:\\Users\\andrew\\code\\qimc\\qimc\\Properties\\Settings.settings",
               "RelativeToolTip": "Properties\\Settings.settings",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.002767|",
-              "WhenOpened": "2024-10-31T09:31:58.757Z"
+              "WhenOpened": "2024-10-31T09:31:58.757Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
@@ -406,7 +416,8 @@
               "RelativeToolTip": "ResizeForm.cs",
               "ViewState": "AgIAABkAAAAAAAAAAAAAwDAAAAAqAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2024-10-31T09:30:06.177Z"
+              "WhenOpened": "2024-10-31T09:30:06.177Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
@@ -418,7 +429,8 @@
               "RelativeToolTip": "Form1.cs",
               "ViewState": "AgIAAAkAAAAAAAAAAAD4vyUAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2023-11-30T20:18:39.618Z"
+              "WhenOpened": "2023-11-30T20:18:39.618Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
@@ -429,7 +441,8 @@
               "ToolTip": "C:\\Users\\andrew\\code\\qimc\\qimc\\exifViewer.cs [Design]",
               "RelativeToolTip": "exifViewer.cs [Design]",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2024-10-31T10:37:27.087Z"
+              "WhenOpened": "2024-10-31T10:37:27.087Z",
+              "EditorCaption": " [Design]"
             },
             {
               "$type": "Document",
@@ -440,7 +453,8 @@
               "ToolTip": "C:\\Users\\andrew\\code\\qimc\\qimc\\FolderConvert.cs [Design]",
               "RelativeToolTip": "FolderConvert.cs [Design]",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2023-12-01T17:19:47.885Z"
+              "WhenOpened": "2023-12-01T17:19:47.885Z",
+              "EditorCaption": " [Design]"
             }
           ]
         }

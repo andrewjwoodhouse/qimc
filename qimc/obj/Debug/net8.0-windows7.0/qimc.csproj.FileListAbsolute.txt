@@ -47,3 +47,4 @@ C:\Users\andrew\code\qimc\qimc\obj\Debug\net8.0-windows7.0\refint\Quick Image Co
 C:\Users\andrew\code\qimc\qimc\obj\Debug\net8.0-windows7.0\Quick Image Converter.pdb
 C:\Users\andrew\code\qimc\qimc\obj\Debug\net8.0-windows7.0\qimc.genruntimeconfig.cache
 C:\Users\andrew\code\qimc\qimc\obj\Debug\net8.0-windows7.0\ref\Quick Image Converter.dll
+C:\Users\andrew\code\qimc\qimc\bin\Debug\net8.0-windows7.0\es\InfoBox.resources.dll
