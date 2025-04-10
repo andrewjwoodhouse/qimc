@@ -91,6 +91,16 @@ namespace qimc.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized resource of type System.Byte[].
+        /// </summary>
+        internal static byte[] icons8_color_selector_48 {
+            get {
+                object obj = ResourceManager.GetObject("icons8-color-selector-48", resourceCulture);
+                return ((byte[])(obj));
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
         internal static System.Drawing.Bitmap icons8_edit_image_48 {

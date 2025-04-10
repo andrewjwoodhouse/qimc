@@ -95,6 +95,7 @@
             // 
             // tgtColorPreview
             // 
+            tgtColorPreview.BackColor = SystemColors.Control;
             tgtColorPreview.Location = new Point(404, 32);
             tgtColorPreview.Name = "tgtColorPreview";
             tgtColorPreview.Size = new Size(90, 76);

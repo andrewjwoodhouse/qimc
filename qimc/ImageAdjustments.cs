@@ -83,8 +83,11 @@ namespace qimc
             ImageDisplay imageDisplay = (ImageDisplay)Application.OpenForms["ImageDisplay"];
             if (imageDisplay != null)
             {
-                // Change the cursor on the ImageDisplay form to a crosshair
-                imageDisplay.Cursor = Cursors.Cross;
+                // Load the custom cursor from resources
+                using (var stream = new System.IO.MemoryStream(Properties.Resources.icons8_color_selector_48))
+                {
+                    imageDisplay.Cursor = new Cursor(stream);
+                }
             }
         }
         private void ImageAdjustments_FormClosed(object sender, FormClosedEventArgs e)
