@@ -46,18 +46,29 @@
             toolTip1 = new ToolTip(components);
             settingSkewPct = new NumericUpDown();
             numericQuantizeColours = new NumericUpDown();
+            settingJpegQuality = new NumericUpDown();
             label6 = new Label();
             comboBox1 = new ComboBox();
             label7 = new Label();
             label8 = new Label();
             label9 = new Label();
             label10 = new Label();
-            settingJpegQuality = new NumericUpDown();
             label11 = new Label();
+            label12 = new Label();
+            comboBoxWatermarkLoc = new ComboBox();
+            label13 = new Label();
+            watermarkTransparency = new NumericUpDown();
+            label14 = new Label();
+            label15 = new Label();
+            label16 = new Label();
+            label17 = new Label();
+            tbWatermarkWidth = new TextBox();
+            tbWatermarkHeight = new TextBox();
             groupBox1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)settingSkewPct).BeginInit();
             ((System.ComponentModel.ISupportInitialize)numericQuantizeColours).BeginInit();
             ((System.ComponentModel.ISupportInitialize)settingJpegQuality).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)watermarkTransparency).BeginInit();
             SuspendLayout();
             // 
             // bOK
@@ -85,7 +96,7 @@
             label1.AutoSize = true;
             label1.Location = new Point(17, 50);
             label1.Name = "label1";
-            label1.Size = new Size(87, 15);
+            label1.Size = new Size(88, 15);
             label1.TabIndex = 2;
             label1.Text = "Temp Directory";
             // 
@@ -144,7 +155,7 @@
             label5.AutoSize = true;
             label5.Location = new Point(445, 128);
             label5.Name = "label5";
-            label5.Size = new Size(127, 15);
+            label5.Size = new Size(126, 15);
             label5.TabIndex = 11;
             label5.Text = "Max Memory assigned";
             // 
@@ -194,7 +205,7 @@
             label2.AutoSize = true;
             label2.Location = new Point(17, 128);
             label2.Name = "label2";
-            label2.Size = new Size(78, 15);
+            label2.Size = new Size(77, 15);
             label2.TabIndex = 6;
             label2.Text = "Max Memory";
             // 
@@ -224,6 +235,14 @@
             numericQuantizeColours.TabIndex = 24;
             toolTip1.SetToolTip(numericQuantizeColours, "Number of colours to use when performing quantization");
             numericQuantizeColours.Value = new decimal(new int[] { 256, 0, 0, 0 });
+            // 
+            // settingJpegQuality
+            // 
+            settingJpegQuality.Location = new Point(139, 247);
+            settingJpegQuality.Name = "settingJpegQuality";
+            settingJpegQuality.Size = new Size(120, 23);
+            settingJpegQuality.TabIndex = 20;
+            toolTip1.SetToolTip(settingJpegQuality, "Specify JPEG quality (100 is best quality, 0 is worst quality)");
             // 
             // label6
             // 
@@ -277,14 +296,6 @@
             label10.TabIndex = 21;
             label10.Text = "100 - best (least compression)";
             // 
-            // settingJpegQuality
-            // 
-            settingJpegQuality.Location = new Point(139, 247);
-            settingJpegQuality.Name = "settingJpegQuality";
-            settingJpegQuality.Size = new Size(120, 23);
-            settingJpegQuality.TabIndex = 20;
-            toolTip1.SetToolTip(settingJpegQuality, "Specify JPEG quality (100 is best quality, 0 is worst quality)");
-            // 
             // label11
             // 
             label11.AutoSize = true;
@@ -294,11 +305,112 @@
             label11.TabIndex = 19;
             label11.Text = "JPEG Quality";
             // 
+            // label12
+            // 
+            label12.AutoSize = true;
+            label12.Location = new Point(500, 247);
+            label12.Name = "label12";
+            label12.Size = new Size(111, 15);
+            label12.TabIndex = 27;
+            label12.Text = "Watermark location";
+            // 
+            // comboBoxWatermarkLoc
+            // 
+            comboBoxWatermarkLoc.FormattingEnabled = true;
+            comboBoxWatermarkLoc.Items.AddRange(new object[] { "Top", "Top Left", "Top Right", "Bottom Left", "Bottom Right", "Center" });
+            comboBoxWatermarkLoc.Location = new Point(663, 251);
+            comboBoxWatermarkLoc.Name = "comboBoxWatermarkLoc";
+            comboBoxWatermarkLoc.Size = new Size(121, 23);
+            comboBoxWatermarkLoc.TabIndex = 28;
+            comboBoxWatermarkLoc.SelectedIndexChanged += comboBoxWatermarkLoc_SelectedIndexChanged;
+            // 
+            // label13
+            // 
+            label13.AutoSize = true;
+            label13.Location = new Point(493, 289);
+            label13.Name = "label13";
+            label13.Size = new Size(138, 15);
+            label13.TabIndex = 29;
+            label13.Text = "Watermark Transparency";
+            // 
+            // watermarkTransparency
+            // 
+            watermarkTransparency.Location = new Point(664, 289);
+            watermarkTransparency.Name = "watermarkTransparency";
+            watermarkTransparency.Size = new Size(120, 23);
+            watermarkTransparency.TabIndex = 30;
+            watermarkTransparency.ValueChanged += watermarkTransparency_ValueChanged;
+            // 
+            // label14
+            // 
+            label14.AutoSize = true;
+            label14.Font = new Font("Segoe UI", 9F, FontStyle.Italic);
+            label14.Location = new Point(664, 339);
+            label14.Name = "label14";
+            label14.Size = new Size(102, 15);
+            label14.TabIndex = 31;
+            label14.Text = "100 - fully opaque";
+            // 
+            // label15
+            // 
+            label15.AutoSize = true;
+            label15.Font = new Font("Segoe UI", 9F, FontStyle.Italic);
+            label15.Location = new Point(664, 324);
+            label15.Name = "label15";
+            label15.Size = new Size(112, 15);
+            label15.TabIndex = 32;
+            label15.Text = "0 - fully transparent";
+            // 
+            // label16
+            // 
+            label16.AutoSize = true;
+            label16.Location = new Point(493, 379);
+            label16.Name = "label16";
+            label16.Size = new Size(129, 15);
+            label16.TabIndex = 33;
+            label16.Text = "Watermark Size (width)";
+            // 
+            // label17
+            // 
+            label17.AutoSize = true;
+            label17.Location = new Point(493, 403);
+            label17.Name = "label17";
+            label17.Size = new Size(133, 15);
+            label17.TabIndex = 34;
+            label17.Text = "Watermark Size (height)";
+            // 
+            // tbWatermarkWidth
+            // 
+            tbWatermarkWidth.Location = new Point(675, 374);
+            tbWatermarkWidth.Name = "tbWatermarkWidth";
+            tbWatermarkWidth.Size = new Size(100, 23);
+            tbWatermarkWidth.TabIndex = 35;
+            tbWatermarkWidth.Text = "100";
+            // 
+            // tbWatermarkHeight
+            // 
+            tbWatermarkHeight.Location = new Point(675, 403);
+            tbWatermarkHeight.Name = "tbWatermarkHeight";
+            tbWatermarkHeight.Size = new Size(100, 23);
+            tbWatermarkHeight.TabIndex = 36;
+            tbWatermarkHeight.Text = "100";
+            
+            // 
             // fSettings
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(877, 582);
+            Controls.Add(tbWatermarkHeight);
+            Controls.Add(tbWatermarkWidth);
+            Controls.Add(label17);
+            Controls.Add(label16);
+            Controls.Add(label15);
+            Controls.Add(label14);
+            Controls.Add(watermarkTransparency);
+            Controls.Add(label13);
+            Controls.Add(comboBoxWatermarkLoc);
+            Controls.Add(label12);
             Controls.Add(settingSkewPct);
             Controls.Add(label7);
             Controls.Add(numericQuantizeColours);
@@ -317,6 +429,7 @@
             ((System.ComponentModel.ISupportInitialize)settingSkewPct).EndInit();
             ((System.ComponentModel.ISupportInitialize)numericQuantizeColours).EndInit();
             ((System.ComponentModel.ISupportInitialize)settingJpegQuality).EndInit();
+            ((System.ComponentModel.ISupportInitialize)watermarkTransparency).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -348,5 +461,15 @@
         private NumericUpDown settingJpegQuality;
         private Label label11;
         private Button button1;
+        private Label label12;
+        private ComboBox comboBoxWatermarkLoc;
+        private Label label13;
+        private NumericUpDown watermarkTransparency;
+        private Label label14;
+        private Label label15;
+        private Label label16;
+        private Label label17;
+        private TextBox tbWatermarkWidth;
+        private TextBox tbWatermarkHeight;
     }
 }

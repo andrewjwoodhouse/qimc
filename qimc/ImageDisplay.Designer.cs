@@ -48,7 +48,6 @@
             rotate180ToolStripMenuItem = new ToolStripMenuItem();
             settingToolStripMenuItem = new ToolStripMenuItem();
             convertToGreyscaleToolStripMenuItem = new ToolStripMenuItem();
-            changeColorToolStripMenuItem = new ToolStripMenuItem();
             adaptiveBlurToolStripMenuItem = new ToolStripMenuItem();
             adaptiveSharpenToolStripMenuItem = new ToolStripMenuItem();
             quantizeToolStripMenuItem = new ToolStripMenuItem();
@@ -76,6 +75,7 @@
             saveFileDialog1 = new SaveFileDialog();
             panel1 = new Panel();
             lRgbLabel = new Label();
+            watermarkToolStripMenuItem = new ToolStripMenuItem();
             ((System.ComponentModel.ISupportInitialize)imageDisplayBox).BeginInit();
             menuStrip1.SuspendLayout();
             panel1.SuspendLayout();
@@ -177,7 +177,7 @@
             // 
             // editToolStripMenuItem
             // 
-            editToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { toolStripMenuItem2, rotate90ToolStripMenuItem, settingToolStripMenuItem, convertToGreyscaleToolStripMenuItem, changeColorToolStripMenuItem, adaptiveBlurToolStripMenuItem, adaptiveSharpenToolStripMenuItem, quantizeToolStripMenuItem, negateToolStripMenuItem, despeckleToolStripMenuItem, embossToolStripMenuItem, oilPaintToolStripMenuItem, solarizeToolStripMenuItem, toolStripMenuItem1, autoLevelToolStripMenuItem, colorSpaceCMYKToolStripMenuItem, sepiaToneToolStripMenuItem, deSkewToolStripMenuItem, resizeToolStripMenuItem, settingsToolStripMenuItem });
+            editToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { toolStripMenuItem2, rotate90ToolStripMenuItem, settingToolStripMenuItem, convertToGreyscaleToolStripMenuItem, adaptiveBlurToolStripMenuItem, adaptiveSharpenToolStripMenuItem, quantizeToolStripMenuItem, negateToolStripMenuItem, despeckleToolStripMenuItem, embossToolStripMenuItem, oilPaintToolStripMenuItem, solarizeToolStripMenuItem, toolStripMenuItem1, autoLevelToolStripMenuItem, colorSpaceCMYKToolStripMenuItem, sepiaToneToolStripMenuItem, deSkewToolStripMenuItem, resizeToolStripMenuItem, settingsToolStripMenuItem, watermarkToolStripMenuItem });
             editToolStripMenuItem.Name = "editToolStripMenuItem";
             editToolStripMenuItem.Size = new Size(39, 20);
             editToolStripMenuItem.Text = "Edit";
@@ -224,7 +224,6 @@
             convertToGreyscaleToolStripMenuItem.Text = "Convert to Greyscale";
             convertToGreyscaleToolStripMenuItem.Click += convertToGreyscaleToolStripMenuItem_Click;
             // 
-            
             // adaptiveBlurToolStripMenuItem
             // 
             adaptiveBlurToolStripMenuItem.Name = "adaptiveBlurToolStripMenuItem";
@@ -430,6 +429,13 @@
             lRgbLabel.Text = "-";
             lRgbLabel.Visible = false;
             // 
+            // watermarkToolStripMenuItem
+            // 
+            watermarkToolStripMenuItem.Name = "watermarkToolStripMenuItem";
+            watermarkToolStripMenuItem.Size = new Size(191, 22);
+            watermarkToolStripMenuItem.Text = "Watermark";
+            watermarkToolStripMenuItem.Click += watermarkToolStripMenuItem_Click;
+            // 
             // ImageDisplay
             // 
             AutoScaleDimensions = new SizeF(96F, 96F);
@@ -486,7 +492,6 @@
         private ToolStripMenuItem toolStripMenuItem1;
         private ToolStripMenuItem rotate90ToolStripMenuItem1;
         private ToolStripMenuItem rotate180ToolStripMenuItem;
-        private ToolStripMenuItem changeColorToolStripMenuItem;
         private ToolStripMenuItem toolStripMenuItem2;
         private ToolStripMenuItem autoLevelToolStripMenuItem;
         private ToolStripMenuItem sepiaToneToolStripMenuItem;
@@ -504,5 +509,6 @@
         private ToolStripMenuItem resetZoomToolStripMenuItem;
         private ToolStripMenuItem fitToWindowToolStripMenuItem;
         internal Label lRgbLabel;
+        private ToolStripMenuItem watermarkToolStripMenuItem;
     }
 }

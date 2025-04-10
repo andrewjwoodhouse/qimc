@@ -36,6 +36,11 @@ namespace qimc
 
             settingMaxMemoryAssigned.Text = maxAssignedMemVal.ToString("GiB");
 
+            comboBoxWatermarkLoc.SelectedIndex = 0;
+            watermarkTransparency.Value = Globals.waterMarkTransparency; // set value on form
+            tbWatermarkHeight.Text = Globals.waterMarkHeight.ToString(); // set value on form
+            tbWatermarkWidth.Text = Globals.waterMarkWidth.ToString(); // set value on form
+
 
 
 
@@ -67,6 +72,13 @@ namespace qimc
 
         }
 
+        private void fSettings_Load(object sender, EventArgs e)
+        {
+            comboBoxWatermarkLoc.SelectedIndex = 0; // set default to top left            
+            this.watermarkTransparency.Value = Globals.waterMarkTransparency;
+            this.Refresh();
+        }
+
         private void bOK_Click(object sender, EventArgs e)
         {
             // code here to write settings to properties and globals
@@ -94,6 +106,8 @@ namespace qimc
             var maxAssignedMemVal = ByteSize.FromBytes(maxAssignedMem);
             float memToAllocate = (float)totalMem * ((float)myMaxMemPct);
             Globals.myMaxMemPct = memToAllocate;
+            Globals.waterMarkWidth = Convert.ToUInt32(tbWatermarkWidth.Text);
+            Globals.waterMarkHeight = Convert.ToUInt32(tbWatermarkHeight.Text);
 
             // write a debug line on how much memory we are allocating
             // convert to GB by dividing by 1024^3
@@ -104,7 +118,7 @@ namespace qimc
             {
                 ResourceLimits.Memory = (ulong)(memToAllocate);
                 Debug.WriteLine($"Successfully allocated: {debugMemPrint.ToString("F2")} GiB of memory");
-                
+
             }
 
             catch (Exception ex)
@@ -114,7 +128,7 @@ namespace qimc
 
             }
 
-            
+
 
 
             Properties.Settings.Default.Save();
@@ -140,10 +154,10 @@ namespace qimc
             float maxAssignedMem = totalMem * myMaxMemPct;
             var maxAssignedMemVal = ByteSize.FromBytes(maxAssignedMem);
 
-            
+
             settingMaxMemoryAssigned.Text = maxAssignedMemVal.ToString("GiB"); // set settingMaxMemoryAssigned text label to the value of maxAssignedMemVal
 
-            
+
         }
 
         private void toolTip2_Popup(object sender, PopupEventArgs e)
@@ -161,7 +175,19 @@ namespace qimc
             folderBrowserDialog1.ShowDialog(this);
             string tmpFolder = folderBrowserDialog1.SelectedPath;
             settingTempDir.Text = tmpFolder;
-            
+
         }
+
+        private void watermarkTransparency_ValueChanged(object sender, EventArgs e)
+        {
+            Globals.waterMarkTransparency = (int)watermarkTransparency.Value;
+        }
+
+        private void comboBoxWatermarkLoc_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            Globals.waterMarkLocation = comboBoxWatermarkLoc.SelectedIndex;
+        }
+
+        
     }
 }

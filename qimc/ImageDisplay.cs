@@ -17,7 +17,7 @@ namespace qimc
             imageDisplayBox.MouseDown += new MouseEventHandler(this.imageDisplayBox_MouseDown);
         }
 
-        
+
 
         private void ImageDisplay_Load(object sender, EventArgs e)
         {
@@ -384,7 +384,7 @@ namespace qimc
 
         }
 
-        
+
 
         private void toolStripMenuItem2_Click(object sender, EventArgs e)
         {
@@ -454,7 +454,7 @@ namespace qimc
             // grey out other zoom options as they are not applicable
             zoomInToolStripMenuItem.Enabled = true;
             zoomOutToolStripMenuItem.Enabled = true;
-               
+
 
             // instantiate and show adjustments form
             ImageAdjustments iAform = new ImageAdjustments();
@@ -586,12 +586,12 @@ namespace qimc
             ZoomImage(0.8); // Zoom out by 20%
         }
 
-        
+
 
 
         private void resetZoomToolStripMenuItem_Click(object sender, EventArgs e)
-        {            
-            imageDisplayBox.SizeMode = PictureBoxSizeMode.Zoom;            
+        {
+            imageDisplayBox.SizeMode = PictureBoxSizeMode.Zoom;
             imageDisplayBox.Invalidate();
             imageDisplayBox.Refresh();
 
@@ -650,20 +650,84 @@ namespace qimc
             }
         }
 
+        private void watermarkToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            // Create and configure the OpenFileDialog
+            using (OpenFileDialog openFileDialog = new OpenFileDialog())
+            {
+                openFileDialog.Title = "Select Watermark Image";
+                openFileDialog.Filter = "Image Files|*.jpg;*.jpeg;*.png;*.bmp;*.gif|All Files|*.*";
+                openFileDialog.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
 
+                // Show the dialog and check if the user selected a file
+                if (openFileDialog.ShowDialog() == DialogResult.OK)
+                {
+                    try
+                    {
+                        // Load the selected watermark image
+                        string watermarkFilePath = openFileDialog.FileName;
+                        using (MagickImage watermark = new MagickImage(watermarkFilePath))
+                        {
+                            if (!watermark.HasAlpha)
+                            {
+                                watermark.Alpha(AlphaOption.Set); // Add alpha channel if it doesn't exist
+                            }
 
+                            // Set the transparency of the watermark
+                            int transparency = Globals.waterMarkTransparency; // Value between 0 (fully transparent) and 100 (fully opaque)
+                            double alphaValue = 1.0 - (transparency / 100.0); // Convert to alpha value (0.0 to 1.0)
+                            watermark.Evaluate(Channels.Alpha, EvaluateOperator.Multiply, alphaValue);
+
+                            // resize the watermark to a fixed size (200x200)
+                            watermark.Resize(new MagickGeometry(Globals.waterMarkWidth, Globals.waterMarkHeight));
+
+                            switch (Globals.waterMarkLocation)
+                            {
+                                case 0: // Top
+                                    Globals.myImage.Composite(watermark, Gravity.North, CompositeOperator.Over);
+                                    break;
+                                case 1: // Top Left
+                                    Globals.myImage.Composite(watermark, Gravity.Northwest, CompositeOperator.Over);
+                                    break;
+                                case 2: // Top Right
+                                    Globals.myImage.Composite(watermark, Gravity.Northeast, CompositeOperator.Over);
+                                    break;
+                                case 3: // Bottom Left
+                                    Globals.myImage.Composite(watermark, Gravity.Southwest, CompositeOperator.Over);
+                                    break;
+                                case 4: // Bottom Right
+                                    Globals.myImage.Composite(watermark, Gravity.Southeast, CompositeOperator.Over);
+                                    break;
+                                case 5: // Center
+                                    Globals.myImage.Composite(watermark, Gravity.Center, CompositeOperator.Over);
+                                    break;
+                            }
+                            
+
+                                // Update the PictureBox to display the new image
+                                this.imageDisplayBox.Image = Globals.myImage.ToBitmap();
+                            MessageBox.Show("Watermark applied successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show($"An error occurred while applying the watermark: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                }
+            }
+        }
     }
-            
-        
-
-        //private void resetZoomToolStripMenuItem_Click(object sender, EventArgs e)
-        //{
-        //    imageDisplayBox.Width = originalWidth;
-        //    imageDisplayBox.Height = originalHeight;
-        //}
 
 
-    }
+
+    //private void resetZoomToolStripMenuItem_Click(object sender, EventArgs e)
+    //{
+    //    imageDisplayBox.Width = originalWidth;
+    //    imageDisplayBox.Height = originalHeight;
+    //}
+
+
+}
 
 
 

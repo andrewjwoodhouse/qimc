@@ -1,4 +1,5 @@
 ﻿using ImageMagick;
+using System.Diagnostics;
 
 namespace qimc
 {
@@ -6,6 +7,11 @@ namespace qimc
     {
         public static uint JPEGQuality = Properties.Settings.Default.JpegQuality;
         public static MagickImage myImage = null; // the image we'll be working with
+        public static MagickImage waterMarkImg = null; // the image we'll be using for adding a watermark
+        public static int waterMarkLocation = 0; // location of watermark
+        public static int waterMarkTransparency = 50; // transparency of watermark (100 - fully opaque, 0 - fully transparent
+        public static uint waterMarkWidth = 100; // width of watermark
+        public static uint waterMarkHeight = 100; // height of watermark
         public static ExifProfile myExifData = null; // for later use
         public static string outFile = null;
         public static uint myQuantizeColors = Properties.Settings.Default.QuantizeColours;
