@@ -76,7 +76,6 @@
             saveFileDialog1 = new SaveFileDialog();
             panel1 = new Panel();
             lRgbLabel = new Label();
-            label1 = new Label();
             ((System.ComponentModel.ISupportInitialize)imageDisplayBox).BeginInit();
             menuStrip1.SuspendLayout();
             panel1.SuspendLayout();
@@ -416,7 +415,6 @@
             panel1.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             panel1.BackColor = SystemColors.Desktop;
             panel1.BorderStyle = BorderStyle.FixedSingle;
-            panel1.Controls.Add(label1);
             panel1.Controls.Add(lRgbLabel);
             panel1.Controls.Add(imageDisplayBox);
             panel1.Dock = DockStyle.Fill;
@@ -431,21 +429,12 @@
             // 
             lRgbLabel.AutoSize = true;
             lRgbLabel.ForeColor = SystemColors.ActiveCaption;
-            lRgbLabel.Location = new Point(191, 57);
+            lRgbLabel.Location = new Point(46, 53);
             lRgbLabel.Name = "lRgbLabel";
             lRgbLabel.Size = new Size(12, 15);
             lRgbLabel.TabIndex = 2;
             lRgbLabel.Text = "-";
-            // 
-            // label1
-            // 
-            label1.AutoSize = true;
-            label1.ForeColor = SystemColors.ActiveCaption;
-            label1.Location = new Point(22, 57);
-            label1.Name = "label1";
-            label1.Size = new Size(98, 15);
-            label1.TabIndex = 3;
-            label1.Text = "RGB (right click): ";
+            lRgbLabel.Visible = false;
             // 
             // ImageDisplay
             // 
@@ -521,6 +510,5 @@
         private ToolStripMenuItem resetZoomToolStripMenuItem;
         private ToolStripMenuItem fitToWindowToolStripMenuItem;
         internal Label lRgbLabel;
-        private Label label1;
     }
 }

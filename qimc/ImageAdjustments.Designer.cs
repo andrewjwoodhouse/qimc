@@ -28,7 +28,6 @@
         /// </summary>
         private void InitializeComponent()
         {
-            components = new System.ComponentModel.Container();
             colorDialog1 = new ColorDialog();
             bOK = new Button();
             bCancel = new Button();
@@ -39,8 +38,7 @@
             label2 = new Label();
             fuzzControl = new NumericUpDown();
             groupBox1 = new GroupBox();
-            button3 = new Button();
-            toolTip1 = new ToolTip(components);
+            label1 = new Label();
             ((System.ComponentModel.ISupportInitialize)srcColorPreview).BeginInit();
             ((System.ComponentModel.ISupportInitialize)tgtColorPreview).BeginInit();
             ((System.ComponentModel.ISupportInitialize)fuzzControl).BeginInit();
@@ -124,7 +122,7 @@
             // 
             // groupBox1
             // 
-            groupBox1.Controls.Add(button3);
+            groupBox1.Controls.Add(label1);
             groupBox1.Controls.Add(fuzzControl);
             groupBox1.Controls.Add(label2);
             groupBox1.Controls.Add(tgtColorPreview);
@@ -138,20 +136,16 @@
             groupBox1.TabStop = false;
             groupBox1.Text = "Colour Replacement";
             // 
-            // button3
+            // label1
             // 
-            button3.Location = new Point(30, 169);
-            button3.Name = "button3";
-            button3.Size = new Size(90, 38);
-            button3.TabIndex = 0;
-            button3.Text = "Get Colour";
-            toolTip1.SetToolTip(button3, "Right click on the image to select the color\r\n");
-            button3.Click += button3_Click;
-            // 
-            // toolTip1
-            // 
-            toolTip1.ToolTipIcon = ToolTipIcon.Info;
-            toolTip1.UseAnimation = false;
+            label1.AutoSize = true;
+            label1.FlatStyle = FlatStyle.Popup;
+            label1.Font = new Font("Segoe UI", 9F, FontStyle.Italic, GraphicsUnit.Point, 0);
+            label1.Location = new Point(30, 130);
+            label1.Name = "label1";
+            label1.Size = new Size(184, 15);
+            label1.TabIndex = 9;
+            label1.Text = "Right click on image to select color";
             // 
             // ImageAdjustments
             // 
@@ -164,6 +158,8 @@
             Controls.Add(groupBox1);
             Name = "ImageAdjustments";
             Text = "Colour Replacement";
+            FormClosed += ImageAdjustments_FormClosed;
+            Load += ImageAdjustments_Load;
             ((System.ComponentModel.ISupportInitialize)srcColorPreview).EndInit();
             ((System.ComponentModel.ISupportInitialize)tgtColorPreview).EndInit();
             ((System.ComponentModel.ISupportInitialize)fuzzControl).EndInit();
@@ -183,7 +179,6 @@
         private Label label2;
         public NumericUpDown fuzzControl;
         private GroupBox groupBox1;
-        private Button button3;
-        private ToolTip toolTip1;
+        private Label label1;
     }
 }

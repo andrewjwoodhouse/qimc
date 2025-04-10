@@ -72,6 +72,33 @@ namespace qimc
                 }
             }
         }
+        public void SetSourceColor(Color color)
+        {
+            Globals.srcColor = color;
+            srcColorPreview.BackColor = color;
+        }
+        private void ImageAdjustments_Load(object sender, EventArgs e)
+        {
+            // Access the ImageDisplay form
+            ImageDisplay imageDisplay = (ImageDisplay)Application.OpenForms["ImageDisplay"];
+            if (imageDisplay != null)
+            {
+                // Change the cursor on the ImageDisplay form to a crosshair
+                imageDisplay.Cursor = Cursors.Cross;
+            }
+        }
+        private void ImageAdjustments_FormClosed(object sender, FormClosedEventArgs e)
+        {
+            // Access the ImageDisplay form
+            ImageDisplay imageDisplay = (ImageDisplay)Application.OpenForms["ImageDisplay"];
+            if (imageDisplay != null)
+            {
+                // Reset the cursor on the ImageDisplay form to the default
+                imageDisplay.Cursor = Cursors.Default;
+            }
+        }
+        
+        
     }
 
 

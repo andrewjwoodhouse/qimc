@@ -643,7 +643,14 @@ namespace qimc
                     if (e.X < bitmap.Width && e.Y < bitmap.Height)
                     {
                         Color pixelColor = bitmap.GetPixel(e.X, e.Y);
-                        lRgbLabel.Text = $"{pixelColor.R}, {pixelColor.G}, {pixelColor.B}";
+
+                        // Check if the ImageAdjustments form is open
+                        ImageAdjustments imageAdjustments = (ImageAdjustments)Application.OpenForms["ImageAdjustments"];
+                        if (imageAdjustments != null)
+                        {
+                            // Set the source color on the ImageAdjustments form
+                            imageAdjustments.SetSourceColor(pixelColor);
+                        }
                     }
                 }
             }
