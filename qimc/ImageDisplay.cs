@@ -643,7 +643,7 @@ namespace qimc
                     if (e.X < bitmap.Width && e.Y < bitmap.Height)
                     {
                         Color pixelColor = bitmap.GetPixel(e.X, e.Y);
-                        lRgbLabel.Text = $"RGB: {pixelColor.R}, {pixelColor.G}, {pixelColor.B}";
+                        lRgbLabel.Text = $"{pixelColor.R}, {pixelColor.G}, {pixelColor.B}";
                     }
                 }
             }
