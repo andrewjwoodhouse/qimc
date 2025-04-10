@@ -51,7 +51,7 @@ namespace qimc
 
 
 
-        
+
 
         private void button3_Click(object sender, EventArgs e)
         {
@@ -100,7 +100,7 @@ namespace qimc
                 imageDisplay.Cursor = Cursors.Default;
             }
         }
-        
+
         
     }
 

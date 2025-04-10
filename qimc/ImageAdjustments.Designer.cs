@@ -105,17 +105,17 @@
             // label2
             // 
             label2.AutoSize = true;
-            label2.Location = new Point(30, 251);
+            label2.Location = new Point(30, 243);
             label2.Name = "label2";
-            label2.Size = new Size(56, 15);
+            label2.Size = new Size(77, 15);
             label2.TabIndex = 8;
-            label2.Text = "Fuzziness";
+            label2.Text = "Fuzziness (%)";
             // 
             // fuzzControl
             // 
             fuzzControl.DecimalPlaces = 2;
             fuzzControl.Increment = new decimal(new int[] { 1, 0, 0, 65536 });
-            fuzzControl.Location = new Point(96, 249);
+            fuzzControl.Location = new Point(126, 243);
             fuzzControl.Name = "fuzzControl";
             fuzzControl.Size = new Size(120, 23);
             fuzzControl.TabIndex = 8;
