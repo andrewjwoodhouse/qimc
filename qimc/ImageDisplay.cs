@@ -1,4 +1,5 @@
 ﻿using ImageMagick;
+using ImageMagick.Drawing;
 using InfoBox;
 using System.Drawing.Imaging;
 using System.Drawing.Text;
@@ -702,10 +703,10 @@ namespace qimc
                                     Globals.myImage.Composite(watermark, Gravity.Center, CompositeOperator.Over);
                                     break;
                             }
-                            
 
-                                // Update the PictureBox to display the new image
-                                this.imageDisplayBox.Image = Globals.myImage.ToBitmap();
+
+                            // Update the PictureBox to display the new image
+                            this.imageDisplayBox.Image = Globals.myImage.ToBitmap();
                             MessageBox.Show("Watermark applied successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
                         }
                     }
@@ -716,20 +717,58 @@ namespace qimc
                 }
             }
         }
+        
+
+            private void textWatermarkToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            // Prompt user for text input
+            string watermarkText = Microsoft.VisualBasic.Interaction.InputBox("Enter the watermark text:", "Watermark Text", "Sample Watermark");
+
+            if (!string.IsNullOrWhiteSpace(watermarkText))
+            {
+                // Set up drawing settings
+                var drawables = new Drawables()
+                    .FontPointSize(64)
+                    .Font("Arial")
+                    .FillColor(new MagickColor(255, 255, 255, (ushort)(65535 * (1.0 - Globals.waterMarkTransparency / 100.0)))) // White with transparency
+                    .StrokeColor(MagickColors.Red)
+                    .TextAlignment(TextAlignment.Center);
+
+                // Determine gravity based on Globals.waterMarkLocation
+                Gravity gravity = Gravity.Southeast; // Default
+                switch (Globals.waterMarkLocation)
+                {
+                    case 0: gravity = Gravity.North; break;
+                    case 1: gravity = Gravity.Northwest; break;
+                    case 2: gravity = Gravity.Northeast; break;
+                    case 3: gravity = Gravity.Southwest; break;
+                    case 4: gravity = Gravity.Southeast; break;
+                    case 5: gravity = Gravity.Center; break;
+                }
+
+                // Draw the text
+                drawables.Gravity(gravity)
+                         .Text(0, 0, watermarkText);
+
+                // Apply to image
+                drawables.Draw(Globals.myImage);
+
+                // Update the PictureBox to display the new image
+                this.imageDisplayBox.Image = Globals.myImage.ToBitmap();
+                MessageBox.Show("Text watermark applied successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
+
+
+
     }
-
-
-
-    //private void resetZoomToolStripMenuItem_Click(object sender, EventArgs e)
-    //{
-    //    imageDisplayBox.Width = originalWidth;
-    //    imageDisplayBox.Height = originalHeight;
-    //}
 
 
 }
 
 
+
+   
 
 
 

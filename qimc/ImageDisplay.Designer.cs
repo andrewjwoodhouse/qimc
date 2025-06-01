@@ -65,6 +65,7 @@
             deSkewToolStripMenuItem = new ToolStripMenuItem();
             resizeToolStripMenuItem = new ToolStripMenuItem();
             settingsToolStripMenuItem = new ToolStripMenuItem();
+            watermarkToolStripMenuItem = new ToolStripMenuItem();
             viewToolStripMenuItem = new ToolStripMenuItem();
             imageDataToolStripMenuItem = new ToolStripMenuItem();
             eXIFDataToolStripMenuItem = new ToolStripMenuItem();
@@ -75,7 +76,7 @@
             saveFileDialog1 = new SaveFileDialog();
             panel1 = new Panel();
             lRgbLabel = new Label();
-            watermarkToolStripMenuItem = new ToolStripMenuItem();
+            textWatermarkToolStripMenuItem = new ToolStripMenuItem();
             ((System.ComponentModel.ISupportInitialize)imageDisplayBox).BeginInit();
             menuStrip1.SuspendLayout();
             panel1.SuspendLayout();
@@ -177,7 +178,7 @@
             // 
             // editToolStripMenuItem
             // 
-            editToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { toolStripMenuItem2, rotate90ToolStripMenuItem, settingToolStripMenuItem, convertToGreyscaleToolStripMenuItem, adaptiveBlurToolStripMenuItem, adaptiveSharpenToolStripMenuItem, quantizeToolStripMenuItem, negateToolStripMenuItem, despeckleToolStripMenuItem, embossToolStripMenuItem, oilPaintToolStripMenuItem, solarizeToolStripMenuItem, toolStripMenuItem1, autoLevelToolStripMenuItem, colorSpaceCMYKToolStripMenuItem, sepiaToneToolStripMenuItem, deSkewToolStripMenuItem, resizeToolStripMenuItem, settingsToolStripMenuItem, watermarkToolStripMenuItem });
+            editToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { toolStripMenuItem2, rotate90ToolStripMenuItem, settingToolStripMenuItem, convertToGreyscaleToolStripMenuItem, adaptiveBlurToolStripMenuItem, adaptiveSharpenToolStripMenuItem, quantizeToolStripMenuItem, negateToolStripMenuItem, despeckleToolStripMenuItem, embossToolStripMenuItem, oilPaintToolStripMenuItem, solarizeToolStripMenuItem, toolStripMenuItem1, autoLevelToolStripMenuItem, colorSpaceCMYKToolStripMenuItem, sepiaToneToolStripMenuItem, deSkewToolStripMenuItem, resizeToolStripMenuItem, settingsToolStripMenuItem, watermarkToolStripMenuItem, textWatermarkToolStripMenuItem });
             editToolStripMenuItem.Name = "editToolStripMenuItem";
             editToolStripMenuItem.Size = new Size(39, 20);
             editToolStripMenuItem.Text = "Edit";
@@ -343,6 +344,13 @@
             settingsToolStripMenuItem.Text = "Settings...";
             settingsToolStripMenuItem.Click += settingsToolStripMenuItem_Click;
             // 
+            // watermarkToolStripMenuItem
+            // 
+            watermarkToolStripMenuItem.Name = "watermarkToolStripMenuItem";
+            watermarkToolStripMenuItem.Size = new Size(191, 22);
+            watermarkToolStripMenuItem.Text = "Image Watermark";
+            watermarkToolStripMenuItem.Click += watermarkToolStripMenuItem_Click;
+            // 
             // viewToolStripMenuItem
             // 
             viewToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { imageDataToolStripMenuItem, eXIFDataToolStripMenuItem, zoomInToolStripMenuItem, zoomOutToolStripMenuItem, resetZoomToolStripMenuItem, fitToWindowToolStripMenuItem });
@@ -429,12 +437,12 @@
             lRgbLabel.Text = "-";
             lRgbLabel.Visible = false;
             // 
-            // watermarkToolStripMenuItem
+            // textWatermarkToolStripMenuItem
             // 
-            watermarkToolStripMenuItem.Name = "watermarkToolStripMenuItem";
-            watermarkToolStripMenuItem.Size = new Size(191, 22);
-            watermarkToolStripMenuItem.Text = "Watermark";
-            watermarkToolStripMenuItem.Click += watermarkToolStripMenuItem_Click;
+            textWatermarkToolStripMenuItem.Name = "textWatermarkToolStripMenuItem";
+            textWatermarkToolStripMenuItem.Size = new Size(191, 22);
+            textWatermarkToolStripMenuItem.Text = "Text Watermark";
+            textWatermarkToolStripMenuItem.Click += textWatermarkToolStripMenuItem_Click;
             // 
             // ImageDisplay
             // 
@@ -510,5 +518,6 @@
         private ToolStripMenuItem fitToWindowToolStripMenuItem;
         internal Label lRgbLabel;
         private ToolStripMenuItem watermarkToolStripMenuItem;
+        private ToolStripMenuItem textWatermarkToolStripMenuItem;
     }
 }
