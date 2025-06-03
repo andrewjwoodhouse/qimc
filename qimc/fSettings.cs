@@ -235,5 +235,10 @@ namespace qimc
                 bCaptionColor.BackColor = colorDialog1.Color; // update button background to show selected color
             }
         }
+
+        private void fSettings_Load_1(object sender, EventArgs e)
+        {
+
+        }
     }
 }

@@ -66,6 +66,7 @@
             resizeToolStripMenuItem = new ToolStripMenuItem();
             settingsToolStripMenuItem = new ToolStripMenuItem();
             watermarkToolStripMenuItem = new ToolStripMenuItem();
+            textWatermarkToolStripMenuItem = new ToolStripMenuItem();
             viewToolStripMenuItem = new ToolStripMenuItem();
             imageDataToolStripMenuItem = new ToolStripMenuItem();
             eXIFDataToolStripMenuItem = new ToolStripMenuItem();
@@ -76,7 +77,6 @@
             saveFileDialog1 = new SaveFileDialog();
             panel1 = new Panel();
             lRgbLabel = new Label();
-            textWatermarkToolStripMenuItem = new ToolStripMenuItem();
             ((System.ComponentModel.ISupportInitialize)imageDisplayBox).BeginInit();
             menuStrip1.SuspendLayout();
             panel1.SuspendLayout();
@@ -351,6 +351,13 @@
             watermarkToolStripMenuItem.Text = "Image Watermark";
             watermarkToolStripMenuItem.Click += watermarkToolStripMenuItem_Click;
             // 
+            // textWatermarkToolStripMenuItem
+            // 
+            textWatermarkToolStripMenuItem.Name = "textWatermarkToolStripMenuItem";
+            textWatermarkToolStripMenuItem.Size = new Size(191, 22);
+            textWatermarkToolStripMenuItem.Text = "Add Caption";
+            textWatermarkToolStripMenuItem.Click += textWatermarkToolStripMenuItem_Click;
+            // 
             // viewToolStripMenuItem
             // 
             viewToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { imageDataToolStripMenuItem, eXIFDataToolStripMenuItem, zoomInToolStripMenuItem, zoomOutToolStripMenuItem, resetZoomToolStripMenuItem, fitToWindowToolStripMenuItem });
@@ -436,13 +443,6 @@
             lRgbLabel.TabIndex = 2;
             lRgbLabel.Text = "-";
             lRgbLabel.Visible = false;
-            // 
-            // textWatermarkToolStripMenuItem
-            // 
-            textWatermarkToolStripMenuItem.Name = "textWatermarkToolStripMenuItem";
-            textWatermarkToolStripMenuItem.Size = new Size(191, 22);
-            textWatermarkToolStripMenuItem.Text = "Text Watermark";
-            textWatermarkToolStripMenuItem.Click += textWatermarkToolStripMenuItem_Click;
             // 
             // ImageDisplay
             // 
