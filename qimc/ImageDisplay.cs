@@ -731,7 +731,8 @@ namespace qimc
                     Font = Globals.waterMarkFont.Name, // Use the font name from Globals
                     FontPointsize = Globals.waterMarkFont.Size, // Use the font size from Globals
                     FontWeight = Globals.waterMarkFont.Bold ? FontWeight.Bold : FontWeight.Normal,                    
-                    FillColor = Globals.captionColor,                   
+                    FillColor = Globals.captionColor,  
+                    StrokeColor = Globals.captionColor, // Set stroke color to the same as fill color   
                     BackgroundColor = MagickColors.Transparent,                                       
                 };
                 

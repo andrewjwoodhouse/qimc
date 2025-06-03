@@ -36,11 +36,29 @@ namespace qimc
 
             settingMaxMemoryAssigned.Text = maxAssignedMemVal.ToString("GiB");
 
-            comboBoxWatermarkLoc.SelectedIndex = 0;
+            // watermark settings
+            int watermarkLoc = Properties.Settings.Default.WatermarkLocation; // get from properties
+            Globals.waterMarkLocation = watermarkLoc; // set value in globals
+            comboBoxWatermarkLoc.SelectedIndex = watermarkLoc; // set value on form
+            int watermarkTransparencyValue = Properties.Settings.Default.WatermarkTransparency; // get from properties
+            Globals.waterMarkTransparency = watermarkTransparencyValue; // set value in globals
             watermarkTransparency.Value = Globals.waterMarkTransparency; // set value on form
+
+            uint maxWatermarkHeight = Properties.Settings.Default.WatermarkHeight; // max height for watermark in pixels
+            uint maxWatermarkWidth = Properties.Settings.Default.WatermarkWidth; // max width for watermark in pixels
+            Globals.waterMarkHeight = (uint)maxWatermarkHeight; // set value in globals
+            Globals.waterMarkWidth = (uint)maxWatermarkWidth; // set value in globals
+
             tbWatermarkHeight.Text = Globals.waterMarkHeight.ToString(); // set value on form
             tbWatermarkWidth.Text = Globals.waterMarkWidth.ToString(); // set value on form
 
+            Font myWatermarkFont = Properties.Settings.Default.WatermarkFont; // get from properties
+            Globals.waterMarkFont = myWatermarkFont; // set value in globals
+            bCaptionFont.Text = myWatermarkFont.Name + " " + myWatermarkFont.Size.ToString("F1") + "pt"; // set value on form
+
+            Color captionColor = (Color)Properties.Settings.Default.CaptionColor; // get from properties
+            Globals.captionColor = new MagickColor(captionColor.R, captionColor.G, captionColor.B); // set value in globals
+            bCaptionColor.BackColor = Color.FromArgb(captionColor.R, captionColor.G, captionColor.B); // set value on form
 
 
 
@@ -96,6 +114,15 @@ namespace qimc
             Globals.myQuantizeColors = ((uint)numericQuantizeColours.Value);
             Globals.mySkewPct = ((uint)settingSkewPct.Value);
             Properties.Settings.Default.SkewPct = ((uint)settingSkewPct.Value);
+            Properties.Settings.Default.WatermarkTransparency = (int)watermarkTransparency.Value; // save watermark transparency to properties
+            Properties.Settings.Default.WatermarkLocation = comboBoxWatermarkLoc.SelectedIndex; // save watermark location to properties
+            Properties.Settings.Default.WatermarkWidth = Convert.ToUInt32(tbWatermarkWidth.Text); // save watermark width to properties
+            Properties.Settings.Default.WatermarkHeight = Convert.ToUInt32(tbWatermarkHeight.Text); // save watermark height to properties
+            Properties.Settings.Default.WatermarkFont = Globals.waterMarkFont; // save watermark font to properties
+            Properties.Settings.Default.CaptionColor = Color.FromArgb(Globals.captionColor.R, Globals.captionColor.G, Globals.captionColor.B); // save caption color to properties
+            Globals.captionColor = new MagickColor(Globals.captionColor.R, Globals.captionColor.G, Globals.captionColor.B); // ensure caption color is in MagickColor format
+
+
             // allocate memory once OK is hit
             long totalMem = (long)new Microsoft.VisualBasic.Devices.ComputerInfo().TotalPhysicalMemory;
             string userMaxMemPct = settingMaxMem.Text;

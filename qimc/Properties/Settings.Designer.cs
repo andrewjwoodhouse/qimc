@@ -12,7 +12,7 @@ namespace qimc.Properties {
     
     
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.VisualStudio.Editors.SettingsDesigner.SettingsSingleFileGenerator", "17.11.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.VisualStudio.Editors.SettingsDesigner.SettingsSingleFileGenerator", "17.14.0.0")]
     internal sealed partial class Settings : global::System.Configuration.ApplicationSettingsBase {
         
         private static Settings defaultInstance = ((Settings)(global::System.Configuration.ApplicationSettingsBase.Synchronized(new Settings())));
@@ -80,6 +80,78 @@ namespace qimc.Properties {
             }
             set {
                 this["MaxMemPct"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public int WatermarkTransparency {
+            get {
+                return ((int)(this["WatermarkTransparency"]));
+            }
+            set {
+                this["WatermarkTransparency"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("200")]
+        public uint WatermarkWidth {
+            get {
+                return ((uint)(this["WatermarkWidth"]));
+            }
+            set {
+                this["WatermarkWidth"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("200")]
+        public uint WatermarkHeight {
+            get {
+                return ((uint)(this["WatermarkHeight"]));
+            }
+            set {
+                this["WatermarkHeight"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public int WatermarkLocation {
+            get {
+                return ((int)(this["WatermarkLocation"]));
+            }
+            set {
+                this["WatermarkLocation"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("Arial, 8.25pt")]
+        public global::System.Drawing.Font WatermarkFont {
+            get {
+                return ((global::System.Drawing.Font)(this["WatermarkFont"]));
+            }
+            set {
+                this["WatermarkFont"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("Red")]
+        public global::System.Drawing.Color CaptionColor {
+            get {
+                return ((global::System.Drawing.Color)(this["CaptionColor"]));
+            }
+            set {
+                this["CaptionColor"] = value;
             }
         }
     }
