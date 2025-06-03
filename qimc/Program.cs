@@ -14,11 +14,24 @@ namespace qimc
             // we need to support HighDPI devices
             if (Environment.OSVersion.Version.Major >= 6)
                 SetProcessDPIAware();
-            Application.EnableVisualStyles();
-            Application.SetCompatibleTextRenderingDefault(false);
-            // To customize application configuration such as set high DPI settings or default font,
-            // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
+
+
+            // Check if this is the first run
+            if (Properties.Settings.Default.FirstRun == true)
+            {
+                // Show the settings form
+                using (var settingsForm = new fSettings())
+                {
+                    settingsForm.ShowDialog();
+                }
+
+                // Set FirstRun to true and save
+                Properties.Settings.Default.FirstRun = false;
+                Properties.Settings.Default.Save();
+            }
+
+            
 
             // handle memory allocation
             float myMaxMemPct = Properties.Settings.Default.MaxMemPct;
