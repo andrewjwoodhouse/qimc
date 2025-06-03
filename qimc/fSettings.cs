@@ -190,6 +190,23 @@ namespace qimc
             Globals.waterMarkLocation = comboBoxWatermarkLoc.SelectedIndex;
         }
 
-        
+        private void bCaptionFont_Click(object sender, EventArgs e)
+        {
+            // fontDialog1.ShowDialog(this);            
+            if (fontDialog1.ShowDialog() == DialogResult.OK)
+            {
+                Globals.waterMarkFont = fontDialog1.Font; // set the font in globals
+                bCaptionFont.Text = fontDialog1.Font.Name + " " + fontDialog1.Font.Size.ToString("F1") + "pt"; // update button text to show selected font
+            }
+        }
+
+        private void button2_Click(object sender, EventArgs e)
+        {
+            if (colorDialog1.ShowDialog() == DialogResult.OK)
+            {
+                Globals.captionColor = new MagickColor(colorDialog1.Color.R, colorDialog1.Color.G, colorDialog1.Color.B); // set the color in globals
+                bCaptionColor.BackColor = colorDialog1.Color; // update button background to show selected color
+            }
+        }
     }
 }

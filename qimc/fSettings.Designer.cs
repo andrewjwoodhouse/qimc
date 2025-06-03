@@ -64,6 +64,11 @@
             label17 = new Label();
             tbWatermarkWidth = new TextBox();
             tbWatermarkHeight = new TextBox();
+            fontDialog1 = new FontDialog();
+            bCaptionFont = new Button();
+            label18 = new Label();
+            colorDialog1 = new ColorDialog();
+            bCaptionColor = new Button();
             groupBox1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)settingSkewPct).BeginInit();
             ((System.ComponentModel.ISupportInitialize)numericQuantizeColours).BeginInit();
@@ -73,7 +78,7 @@
             // 
             // bOK
             // 
-            bOK.Location = new Point(756, 500);
+            bOK.Location = new Point(874, 661);
             bOK.Name = "bOK";
             bOK.Size = new Size(85, 36);
             bOK.TabIndex = 0;
@@ -83,7 +88,7 @@
             // 
             // bCancel
             // 
-            bCancel.Location = new Point(618, 500);
+            bCancel.Location = new Point(754, 661);
             bCancel.Name = "bCancel";
             bCancel.Size = new Size(84, 36);
             bCancel.TabIndex = 1;
@@ -394,13 +399,44 @@
             tbWatermarkHeight.Size = new Size(100, 23);
             tbWatermarkHeight.TabIndex = 36;
             tbWatermarkHeight.Text = "100";
-            
+            // 
+            // bCaptionFont
+            // 
+            bCaptionFont.Location = new Point(613, 455);
+            bCaptionFont.Name = "bCaptionFont";
+            bCaptionFont.Size = new Size(177, 53);
+            bCaptionFont.TabIndex = 37;
+            bCaptionFont.Text = "Set Caption Font";
+            bCaptionFont.UseVisualStyleBackColor = true;
+            bCaptionFont.Click += bCaptionFont_Click;
+            // 
+            // label18
+            // 
+            label18.AutoSize = true;
+            label18.Location = new Point(500, 464);
+            label18.Name = "label18";
+            label18.Size = new Size(76, 15);
+            label18.TabIndex = 38;
+            label18.Text = "Caption Font";
+            // 
+            // bCaptionColor
+            // 
+            bCaptionColor.Location = new Point(612, 538);
+            bCaptionColor.Name = "bCaptionColor";
+            bCaptionColor.Size = new Size(178, 57);
+            bCaptionColor.TabIndex = 39;
+            bCaptionColor.Text = "Caption Color";
+            bCaptionColor.UseVisualStyleBackColor = true;
+            bCaptionColor.Click += button2_Click;
             // 
             // fSettings
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(877, 582);
+            ClientSize = new Size(1040, 744);
+            Controls.Add(bCaptionColor);
+            Controls.Add(label18);
+            Controls.Add(bCaptionFont);
             Controls.Add(tbWatermarkHeight);
             Controls.Add(tbWatermarkWidth);
             Controls.Add(label17);
@@ -471,5 +507,10 @@
         private Label label17;
         private TextBox tbWatermarkWidth;
         private TextBox tbWatermarkHeight;
+        private FontDialog fontDialog1;
+        private Button bCaptionFont;
+        private Label label18;
+        private ColorDialog colorDialog1;
+        private Button bCaptionColor;
     }
 }

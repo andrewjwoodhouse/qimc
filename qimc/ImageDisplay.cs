@@ -726,36 +726,56 @@ namespace qimc
 
             if (!string.IsNullOrWhiteSpace(watermarkText))
             {
-                // Set up drawing settings
-                var drawables = new Drawables()
-                    .FontPointSize(64)
-                    .Font("Arial")
-                    .FillColor(new MagickColor(255, 255, 255, (ushort)(65535 * (1.0 - Globals.waterMarkTransparency / 100.0)))) // White with transparency
-                    .StrokeColor(MagickColors.Red)
-                    .TextAlignment(TextAlignment.Center);
-
-                // Determine gravity based on Globals.waterMarkLocation
-                Gravity gravity = Gravity.Southeast; // Default
+                var settings = new MagickReadSettings
+                {
+                    Font = Globals.waterMarkFont.Name, // Use the font name from Globals
+                    FontPointsize = Globals.waterMarkFont.Size, // Use the font size from Globals
+                    FontWeight = Globals.waterMarkFont.Bold ? FontWeight.Bold : FontWeight.Normal,                    
+                    FillColor = Globals.captionColor,                   
+                    BackgroundColor = MagickColors.Transparent,                                       
+                };
+                
+                using var caption = new MagickImage($"caption:{watermarkText}", settings);
+                if (!caption.HasAlpha)
+                {
+                    caption.Alpha(AlphaOption.Set); // Add alpha channel if it doesn't exist
+                }
+                // Set the transparency of the text watermark
+                int transparency = Globals.waterMarkTransparency; // Value between 0 (fully transparent) and 100 (fully opaque)
+                double alphaValue = 1.0 - (transparency / 100.0); // Convert to alpha value (0.0 to 1.0)
+                caption.Evaluate(Channels.Alpha, EvaluateOperator.Multiply, alphaValue);
+                // Resize the caption
+                caption.Resize(new MagickGeometry(Globals.waterMarkWidth, Globals.waterMarkHeight));
                 switch (Globals.waterMarkLocation)
                 {
-                    case 0: gravity = Gravity.North; break;
-                    case 1: gravity = Gravity.Northwest; break;
-                    case 2: gravity = Gravity.Northeast; break;
-                    case 3: gravity = Gravity.Southwest; break;
-                    case 4: gravity = Gravity.Southeast; break;
-                    case 5: gravity = Gravity.Center; break;
+                    case 0: // Top
+                        Globals.myImage.Composite(caption, Gravity.North, CompositeOperator.Over);
+                        break;
+                    case 1: // Top Left
+                        Globals.myImage.Composite(caption, Gravity.Northwest, CompositeOperator.Over);
+                        break;
+                    case 2: // Top Right
+                        Globals.myImage.Composite(caption, Gravity.Northeast, CompositeOperator.Over);
+                        break;
+                    case 3: // Bottom Left
+                        Globals.myImage.Composite(caption, Gravity.Southwest, CompositeOperator.Over);
+                        break;
+                    case 4: // Bottom Right
+                        Globals.myImage.Composite(caption, Gravity.Southeast, CompositeOperator.Over);
+                        break;
+                    case 5: // Center
+                        Globals.myImage.Composite(caption, Gravity.Center, CompositeOperator.Over);
+                        break;
                 }
 
-                // Draw the text
-                drawables.Gravity(gravity)
-                         .Text(0, 0, watermarkText);
 
-                // Apply to image
-                drawables.Draw(Globals.myImage);
+
 
                 // Update the PictureBox to display the new image
                 this.imageDisplayBox.Image = Globals.myImage.ToBitmap();
-                MessageBox.Show("Text watermark applied successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+
+
             }
         }
 
