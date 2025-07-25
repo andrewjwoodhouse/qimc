@@ -22,6 +22,27 @@
             <setting name="MaxMemPct" serializeAs="String">
                 <value>0</value>
             </setting>
+            <setting name="WatermarkTransparency" serializeAs="String">
+                <value>0</value>
+            </setting>
+            <setting name="WatermarkWidth" serializeAs="String">
+                <value>200</value>
+            </setting>
+            <setting name="WatermarkHeight" serializeAs="String">
+                <value>200</value>
+            </setting>
+            <setting name="WatermarkLocation" serializeAs="String">
+                <value>0</value>
+            </setting>
+            <setting name="WatermarkFont" serializeAs="String">
+                <value>Arial, 8.25pt</value>
+            </setting>
+            <setting name="CaptionColor" serializeAs="String">
+                <value>Red</value>
+            </setting>
+            <setting name="FirstRun" serializeAs="String">
+                <value>True</value>
+            </setting>
         </qimc.Properties.Settings>
     </userSettings>
 </configuration>

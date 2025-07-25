@@ -87,9 +87,9 @@
             label3.Font = new Font("Segoe UI", 15.75F, FontStyle.Regular, GraphicsUnit.Point, 0);
             label3.Location = new Point(241, 119);
             label3.Name = "label3";
-            label3.Size = new Size(279, 30);
+            label3.Size = new Size(331, 30);
             label3.TabIndex = 4;
-            label3.Text = "(c) Andrew Woodhouse 2024";
+            label3.Text = "(c) Andrew Woodhouse 2024-2025";
             // 
             // textBox1
             // 
@@ -144,7 +144,7 @@
             lVerTxt.Name = "lVerTxt";
             lVerTxt.Size = new Size(51, 21);
             lVerTxt.TabIndex = 9;
-            lVerTxt.Text = "v4.0.2";
+            lVerTxt.Text = "v4.1.0";
             // 
             // AboutBox1
             // 

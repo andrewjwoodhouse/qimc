@@ -10,7 +10,7 @@
         /// <summary>
         /// Clean up any resources being used.
         /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+        /// <param name="disposing">true if managed resources should be disposed; otherwise false.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -29,7 +29,7 @@
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(ImageDisplay));
-            imageDisplayBox = new PictureBox();
+            imageDisplayBox = new CustomPictureBox();
             menuStrip1 = new MenuStrip();
             convertToolStripMenuItem = new ToolStripMenuItem();
             jPEGToolStripMenuItem = new ToolStripMenuItem();

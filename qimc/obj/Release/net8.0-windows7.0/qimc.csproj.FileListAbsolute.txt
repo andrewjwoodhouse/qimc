@@ -47,3 +47,4 @@ C:\Users\andrew\code\qimc\qimc\obj\Release\net8.0-windows7.0\qimc.csproj.Up2Date
 C:\Users\andrew\code\qimc\qimc\bin\Release\net8.0-windows7.0\System.Drawing.Common.dll
 C:\Users\andrew\code\qimc\qimc\obj\Release\net8.0-windows7.0\qimc.exifViewer.resources
 C:\Users\andrew\code\qimc\qimc\obj\Release\net8.0-windows7.0\qimc.sourcelink.json
+C:\Users\andrew\code\qimc\qimc\bin\Release\net8.0-windows7.0\es\InfoBox.resources.dll

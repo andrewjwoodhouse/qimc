@@ -45,3 +45,4 @@ C:\Users\andrew\code\qimc\qimc\obj\Release\net8.0-windows7.0\win-x64\qimc.csproj
 C:\Users\andrew\code\qimc\qimc\bin\Release\net8.0-windows7.0\win-x64\System.Drawing.Common.dll
 C:\Users\andrew\code\qimc\qimc\obj\Release\net8.0-windows7.0\win-x64\qimc.exifViewer.resources
 C:\Users\andrew\code\qimc\qimc\obj\Release\net8.0-windows7.0\win-x64\qimc.sourcelink.json
+C:\Users\andrew\code\qimc\qimc\bin\Release\net8.0-windows7.0\win-x64\es\InfoBox.resources.dll

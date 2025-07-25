@@ -385,25 +385,28 @@
             // 
             // bCaptionColor
             // 
-            bCaptionColor.Location = new Point(712, 578);
+            bCaptionColor.Location = new Point(240, 306);
             bCaptionColor.Name = "bCaptionColor";
             bCaptionColor.Size = new Size(214, 35);
             bCaptionColor.TabIndex = 39;
             bCaptionColor.Text = "Caption Color";
             bCaptionColor.UseVisualStyleBackColor = true;
+            bCaptionColor.Visible = false;
             bCaptionColor.Click += button2_Click;
             // 
             // label19
             // 
             label19.AutoSize = true;
-            label19.Location = new Point(118, 344);
+            label19.Location = new Point(118, 316);
             label19.Name = "label19";
             label19.Size = new Size(81, 15);
             label19.TabIndex = 40;
             label19.Text = "Caption Color";
+            label19.Visible = false;
             // 
             // groupBox2
             // 
+            groupBox2.Controls.Add(bCaptionColor);
             groupBox2.Controls.Add(label19);
             groupBox2.Controls.Add(bCaptionFont);
             groupBox2.Controls.Add(label18);
@@ -434,7 +437,6 @@
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1040, 744);
-            Controls.Add(bCaptionColor);
             Controls.Add(tbWatermarkHeight);
             Controls.Add(tbWatermarkWidth);
             Controls.Add(label17);
