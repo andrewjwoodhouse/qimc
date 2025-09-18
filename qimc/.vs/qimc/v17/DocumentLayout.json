@@ -3,12 +3,28 @@
   "WorkspaceRootPath": "C:\\Users\\andrew\\code\\qimc\\qimc\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|c:\\users\\andrew\\code\\qimc\\qimc\\qimc.csproj||{04B8AB82-A572-4FEF-95CE-5222444B6B64}|",
-      "RelativeMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|solutionrelative:qimc.csproj||{04B8AB82-A572-4FEF-95CE-5222444B6B64}|"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|c:\\users\\andrew\\code\\qimc\\qimc\\imagedisplay.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|solutionrelative:imagedisplay.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|C:\\Users\\andrew\\code\\qimc\\qimc\\exifviewer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|solutionrelative:exifviewer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|c:\\users\\andrew\\code\\qimc\\qimc\\exifviewer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|solutionrelative:exifviewer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|c:\\users\\andrew\\code\\qimc\\qimc\\imageadjustments.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|solutionrelative:imageadjustments.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|c:\\users\\andrew\\code\\qimc\\qimc\\globals.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|solutionrelative:globals.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|c:\\users\\andrew\\code\\qimc\\qimc\\custompicturebox.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|solutionrelative:custompicturebox.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|C:\\Users\\andrew\\code\\qimc\\qimc\\imagedisplay.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
@@ -17,13 +33,6 @@
     {
       "AbsoluteMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|c:\\users\\andrew\\code\\qimc\\qimc\\imagedisplay.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|solutionrelative:imagedisplay.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\andrew\\AppData\\Local\\Temp\\tmp39EB.tmp.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|c:\\users\\andrew\\code\\qimc\\qimc\\custompicturebox.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|solutionrelative:custompicturebox.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|c:\\users\\andrew\\code\\qimc\\qimc\\fsettings.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
@@ -38,19 +47,8 @@
       "RelativeMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|solutionrelative:fsettings.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|C:\\Users\\andrew\\code\\qimc\\qimc\\properties\\settings.settings||{6D2695F9-5365-4A78-89ED-F205C045BFE6}",
-      "RelativeMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|solutionrelative:properties\\settings.settings||{6D2695F9-5365-4A78-89ED-F205C045BFE6}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|c:\\users\\andrew\\code\\qimc\\qimc\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|solutionrelative:program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\andrew\\AppData\\Local\\Temp\\.vsdbgsrc\\e5e5cbf9ab609ad4fcd21f878e66a03fbb9e8af4\\ApplicationConfiguration.g.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|c:\\users\\andrew\\code\\qimc\\qimc\\globals.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|solutionrelative:globals.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|C:\\Users\\andrew\\code\\qimc\\qimc\\imageadjustments.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
@@ -59,10 +57,6 @@
     {
       "AbsoluteMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|c:\\users\\andrew\\code\\qimc\\qimc\\fsettings.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|solutionrelative:fsettings.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|c:\\users\\andrew\\code\\qimc\\qimc\\imageadjustments.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|solutionrelative:imageadjustments.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|c:\\users\\andrew\\code\\qimc\\qimc\\imageadjustments.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
@@ -97,10 +91,6 @@
       "RelativeMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|solutionrelative:resizeform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|C:\\Users\\andrew\\code\\qimc\\qimc\\exifviewer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
-      "RelativeMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|solutionrelative:exifviewer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|c:\\users\\andrew\\code\\qimc\\qimc\\folderconvert.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|solutionrelative:folderconvert.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
@@ -120,72 +110,19 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 0,
+          "SelectedChildIndex": 6,
           "Children": [
             {
-              "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "qimc",
-              "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\qimc.csproj",
-              "RelativeDocumentMoniker": "qimc.csproj",
-              "ToolTip": "C:\\Users\\andrew\\code\\qimc\\qimc\\qimc.csproj",
-              "RelativeToolTip": "qimc.csproj",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
-              "WhenOpened": "2025-07-03T17:47:41.51Z",
-              "EditorCaption": ""
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{aa2115a1-9712-457b-9047-dbb71ca2cdd2}"
             },
             {
-              "$type": "Document",
-              "DocumentIndex": 4,
-              "Title": "tmp39EB.tmp.cs",
-              "DocumentMoniker": "C:\\Users\\andrew\\AppData\\Local\\Temp\\tmp39EB.tmp.cs",
-              "RelativeDocumentMoniker": "..\\..\\..\\AppData\\Local\\Temp\\tmp39EB.tmp.cs",
-              "ToolTip": "C:\\Users\\andrew\\AppData\\Local\\Temp\\tmp39EB.tmp.cs",
-              "RelativeToolTip": "..\\..\\..\\AppData\\Local\\Temp\\tmp39EB.tmp.cs",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-06-26T21:34:42.677Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 5,
-              "Title": "CustomPictureBox.cs",
-              "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\CustomPictureBox.cs",
-              "RelativeDocumentMoniker": "CustomPictureBox.cs",
-              "ToolTip": "C:\\Users\\andrew\\code\\qimc\\qimc\\CustomPictureBox.cs",
-              "RelativeToolTip": "CustomPictureBox.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAABAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-06-26T21:21:56.397Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 15,
-              "Title": "ImageAdjustments.cs",
-              "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\ImageAdjustments.cs",
-              "RelativeDocumentMoniker": "ImageAdjustments.cs",
-              "ToolTip": "C:\\Users\\andrew\\code\\qimc\\qimc\\ImageAdjustments.cs",
-              "RelativeToolTip": "ImageAdjustments.cs",
-              "ViewState": "AgIAAAoAAAAAAAAAAAAgwCMAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-04-04T16:25:21.527Z",
-              "EditorCaption": ""
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{40ea2e6b-2121-4bb8-a43e-c83c04b51041}"
             },
             {
               "$type": "Document",
               "DocumentIndex": 17,
-              "Title": "Resources.resx",
-              "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\Properties\\Resources.resx",
-              "RelativeDocumentMoniker": "Properties\\Resources.resx",
-              "ToolTip": "C:\\Users\\andrew\\code\\qimc\\qimc\\Properties\\Resources.resx",
-              "RelativeToolTip": "Properties\\Resources.resx",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001005|",
-              "WhenOpened": "2025-04-10T10:14:30.45Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 19,
               "Title": "AboutBox1.Designer.cs",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\AboutBox1.Designer.cs",
               "RelativeDocumentMoniker": "AboutBox1.Designer.cs",
@@ -193,12 +130,11 @@
               "RelativeToolTip": "AboutBox1.Designer.cs",
               "ViewState": "AgIAABYAAAAAAAAAAAAtwBYAAAAIAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2024-10-31T09:18:29.739Z",
-              "EditorCaption": ""
+              "WhenOpened": "2024-10-31T09:18:29.739Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 25,
+              "DocumentIndex": 22,
               "Title": "FolderConvert.cs",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\FolderConvert.cs",
               "RelativeDocumentMoniker": "FolderConvert.cs",
@@ -211,7 +147,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 10,
+              "DocumentIndex": 11,
               "Title": "Program.cs",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\Program.cs",
               "RelativeDocumentMoniker": "Program.cs",
@@ -219,12 +155,11 @@
               "RelativeToolTip": "Program.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAA8AAAAlAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2024-02-11T13:41:49.128Z",
-              "EditorCaption": ""
+              "WhenOpened": "2024-02-11T13:41:49.128Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 7,
               "Title": "ImageDisplay.Designer.cs",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\ImageDisplay.Designer.cs",
               "RelativeDocumentMoniker": "ImageDisplay.Designer.cs",
@@ -232,50 +167,24 @@
               "RelativeToolTip": "ImageDisplay.Designer.cs",
               "ViewState": "AgIAAAUAAAAAAAAAAAAQwB8AAAAyAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2024-02-15T20:03:15.732Z",
-              "EditorCaption": ""
+              "WhenOpened": "2024-02-15T20:03:15.732Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 11,
-              "Title": "ApplicationConfiguration.g.cs",
-              "DocumentMoniker": "C:\\Users\\andrew\\AppData\\Local\\Temp\\.vsdbgsrc\\e5e5cbf9ab609ad4fcd21f878e66a03fbb9e8af4\\ApplicationConfiguration.g.cs",
-              "RelativeDocumentMoniker": "..\\..\\..\\AppData\\Local\\Temp\\.vsdbgsrc\\e5e5cbf9ab609ad4fcd21f878e66a03fbb9e8af4\\ApplicationConfiguration.g.cs",
-              "ToolTip": "C:\\Users\\andrew\\AppData\\Local\\Temp\\.vsdbgsrc\\e5e5cbf9ab609ad4fcd21f878e66a03fbb9e8af4\\ApplicationConfiguration.g.cs",
-              "RelativeToolTip": "..\\..\\..\\AppData\\Local\\Temp\\.vsdbgsrc\\e5e5cbf9ab609ad4fcd21f878e66a03fbb9e8af4\\ApplicationConfiguration.g.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABkAAAAMAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-06-03T21:24:23.286Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 2,
-              "Title": "ImageDisplay.cs [Design]",
-              "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\ImageDisplay.cs",
-              "RelativeDocumentMoniker": "ImageDisplay.cs",
-              "ToolTip": "C:\\Users\\andrew\\code\\qimc\\qimc\\ImageDisplay.cs [Design]",
-              "RelativeToolTip": "ImageDisplay.cs [Design]",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2023-11-30T20:21:19.733Z",
-              "EditorCaption": " [Design]"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 0,
               "Title": "ImageDisplay.cs",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\ImageDisplay.cs",
               "RelativeDocumentMoniker": "ImageDisplay.cs",
               "ToolTip": "C:\\Users\\andrew\\code\\qimc\\qimc\\ImageDisplay.cs",
               "RelativeToolTip": "ImageDisplay.cs",
-              "ViewState": "AgIAAFACAAAAAAAAAAAwwHoCAABDAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAACoAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2023-11-30T19:54:29.871Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 22,
+              "DocumentIndex": 20,
               "Title": "AboutBox1.cs",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\AboutBox1.cs",
               "RelativeDocumentMoniker": "AboutBox1.cs",
@@ -288,7 +197,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 6,
+              "DocumentIndex": 8,
               "Title": "fSettings.cs",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\fSettings.cs",
               "RelativeDocumentMoniker": "fSettings.cs",
@@ -301,7 +210,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 16,
+              "DocumentIndex": 14,
               "Title": "ImageAdjustments.Designer.cs",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\ImageAdjustments.Designer.cs",
               "RelativeDocumentMoniker": "ImageAdjustments.Designer.cs",
@@ -309,12 +218,11 @@
               "RelativeToolTip": "ImageAdjustments.Designer.cs",
               "ViewState": "AgIAABYAAAAAAAAAAAAvwBYAAAAIAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-04-04T16:47:07.184Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-04-04T16:47:07.184Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 12,
+              "DocumentIndex": 4,
               "Title": "Globals.cs",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\Globals.cs",
               "RelativeDocumentMoniker": "Globals.cs",
@@ -322,12 +230,23 @@
               "RelativeToolTip": "Globals.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAABEAAAAsAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-06-01T11:48:47.427Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-06-01T11:48:47.427Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 14,
+              "DocumentIndex": 5,
+              "Title": "CustomPictureBox.cs",
+              "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\CustomPictureBox.cs",
+              "RelativeDocumentMoniker": "CustomPictureBox.cs",
+              "ToolTip": "C:\\Users\\andrew\\code\\qimc\\qimc\\CustomPictureBox.cs",
+              "RelativeToolTip": "CustomPictureBox.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-06-26T21:21:56.397Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 13,
               "Title": "fSettings.Designer.cs",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\fSettings.Designer.cs",
               "RelativeDocumentMoniker": "fSettings.Designer.cs",
@@ -335,12 +254,47 @@
               "RelativeToolTip": "fSettings.Designer.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAABYAAAAIAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-04-10T13:42:45.529Z",
+              "WhenOpened": "2025-04-10T13:42:45.529Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "exifViewer.cs [Design]",
+              "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\exifViewer.cs",
+              "RelativeDocumentMoniker": "exifViewer.cs",
+              "ToolTip": "C:\\Users\\andrew\\code\\qimc\\qimc\\exifViewer.cs [Design]",
+              "RelativeToolTip": "exifViewer.cs [Design]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2024-10-31T10:37:27.087Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "exifViewer.cs",
+              "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\exifViewer.cs",
+              "RelativeDocumentMoniker": "exifViewer.cs",
+              "ToolTip": "C:\\Users\\andrew\\code\\qimc\\qimc\\exifViewer.cs",
+              "RelativeToolTip": "exifViewer.cs",
+              "ViewState": "AgIAACMAAAAAAAAAAIAwwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-09-18T20:28:38.276Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "ImageAdjustments.cs",
+              "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\ImageAdjustments.cs",
+              "RelativeDocumentMoniker": "ImageAdjustments.cs",
+              "ToolTip": "C:\\Users\\andrew\\code\\qimc\\qimc\\ImageAdjustments.cs",
+              "RelativeToolTip": "ImageAdjustments.cs",
+              "ViewState": "AgIAAAoAAAAAAAAAAAAgwCMAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-04-04T16:25:21.527Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 21,
+              "DocumentIndex": 19,
               "Title": "App.config",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\App.config",
               "RelativeDocumentMoniker": "App.config",
@@ -348,12 +302,22 @@
               "RelativeToolTip": "App.config",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAC8AAAAQAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000601|",
-              "WhenOpened": "2025-04-01T16:58:08.565Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-04-01T16:58:08.565Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 20,
+              "DocumentIndex": 15,
+              "Title": "Resources.resx",
+              "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\Properties\\Resources.resx",
+              "RelativeDocumentMoniker": "Properties\\Resources.resx",
+              "ToolTip": "C:\\Users\\andrew\\code\\qimc\\qimc\\Properties\\Resources.resx",
+              "RelativeToolTip": "Properties\\Resources.resx",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001005|",
+              "WhenOpened": "2025-04-10T10:14:30.45Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 18,
               "Title": "app.manifest",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\app.manifest",
               "RelativeDocumentMoniker": "app.manifest",
@@ -361,12 +325,11 @@
               "RelativeToolTip": "app.manifest",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAA4AAABVAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001793|",
-              "WhenOpened": "2024-02-11T17:53:23.39Z",
-              "EditorCaption": ""
+              "WhenOpened": "2024-02-11T17:53:23.39Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 23,
+              "DocumentIndex": 21,
               "Title": "ResizeForm.cs",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\ResizeForm.cs",
               "RelativeDocumentMoniker": "ResizeForm.cs",
@@ -374,12 +337,11 @@
               "RelativeToolTip": "ResizeForm.cs",
               "ViewState": "AgIAABkAAAAAAAAAAAAAwDAAAAAqAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2024-10-31T09:30:06.177Z",
-              "EditorCaption": ""
+              "WhenOpened": "2024-10-31T09:30:06.177Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 26,
+              "DocumentIndex": 23,
               "Title": "Form1.cs",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\Form1.cs",
               "RelativeDocumentMoniker": "Form1.cs",
@@ -392,87 +354,69 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 8,
+              "DocumentIndex": 6,
+              "Title": "ImageDisplay.cs [Design]",
+              "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\ImageDisplay.cs",
+              "RelativeDocumentMoniker": "ImageDisplay.cs",
+              "ToolTip": "C:\\Users\\andrew\\code\\qimc\\qimc\\ImageDisplay.cs [Design]",
+              "RelativeToolTip": "ImageDisplay.cs [Design]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2023-11-30T20:21:19.733Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
               "Title": "fSettings.cs [Design]",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\fSettings.cs",
               "RelativeDocumentMoniker": "fSettings.cs",
               "ToolTip": "C:\\Users\\andrew\\code\\qimc\\qimc\\fSettings.cs [Design]",
               "RelativeToolTip": "fSettings.cs [Design]",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-04-10T12:37:10.265Z",
-              "EditorCaption": " [Design]"
+              "WhenOpened": "2025-04-10T12:37:10.265Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 7,
+              "DocumentIndex": 9,
               "Title": "AboutBox1.cs [Design]",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\AboutBox1.cs",
               "RelativeDocumentMoniker": "AboutBox1.cs",
               "ToolTip": "C:\\Users\\andrew\\code\\qimc\\qimc\\AboutBox1.cs [Design]",
               "RelativeToolTip": "AboutBox1.cs [Design]",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-03-29T12:00:44.438Z",
-              "EditorCaption": " [Design]"
+              "WhenOpened": "2025-03-29T12:00:44.438Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 9,
-              "Title": "Settings.settings",
-              "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\Properties\\Settings.settings",
-              "RelativeDocumentMoniker": "Properties\\Settings.settings",
-              "ToolTip": "C:\\Users\\andrew\\code\\qimc\\qimc\\Properties\\Settings.settings",
-              "RelativeToolTip": "Properties\\Settings.settings",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.002767|",
-              "WhenOpened": "2025-06-03T20:56:47.433Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 13,
+              "DocumentIndex": 12,
               "Title": "ImageAdjustments.cs [Design]",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\ImageAdjustments.cs",
               "RelativeDocumentMoniker": "ImageAdjustments.cs",
               "ToolTip": "C:\\Users\\andrew\\code\\qimc\\qimc\\ImageAdjustments.cs [Design]",
               "RelativeToolTip": "ImageAdjustments.cs [Design]",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2024-05-25T19:07:57.999Z",
-              "EditorCaption": " [Design]"
+              "WhenOpened": "2024-05-25T19:07:57.999Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 18,
+              "DocumentIndex": 16,
               "Title": "Form1.cs [Design]",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\Form1.cs",
               "RelativeDocumentMoniker": "Form1.cs",
               "ToolTip": "C:\\Users\\andrew\\code\\qimc\\qimc\\Form1.cs [Design]",
               "RelativeToolTip": "Form1.cs [Design]",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2023-11-23T18:24:04.582Z",
-              "EditorCaption": " [Design]"
+              "WhenOpened": "2023-11-23T18:24:04.582Z"
             },
             {
               "$type": "Document",
               "DocumentIndex": 24,
-              "Title": "exifViewer.cs [Design]",
-              "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\exifViewer.cs",
-              "RelativeDocumentMoniker": "exifViewer.cs",
-              "ToolTip": "C:\\Users\\andrew\\code\\qimc\\qimc\\exifViewer.cs [Design]",
-              "RelativeToolTip": "exifViewer.cs [Design]",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2024-10-31T10:37:27.087Z",
-              "EditorCaption": " [Design]"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 27,
               "Title": "FolderConvert.cs [Design]",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\FolderConvert.cs",
               "RelativeDocumentMoniker": "FolderConvert.cs",
               "ToolTip": "C:\\Users\\andrew\\code\\qimc\\qimc\\FolderConvert.cs [Design]",
               "RelativeToolTip": "FolderConvert.cs [Design]",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2023-12-01T17:19:47.885Z",
-              "EditorCaption": " [Design]"
+              "WhenOpened": "2023-12-01T17:19:47.885Z"
             }
           ]
         }

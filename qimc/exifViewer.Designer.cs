@@ -28,27 +28,16 @@
         /// </summary>
         private void InitializeComponent()
         {
-            button1 = new Button();
             dataGridView0 = new DataGridView();
             ((System.ComponentModel.ISupportInitialize)dataGridView0).BeginInit();
             SuspendLayout();
             // 
-            // button1
-            // 
-            button1.Location = new Point(693, 398);
-            button1.Name = "button1";
-            button1.Size = new Size(75, 23);
-            button1.TabIndex = 1;
-            button1.Text = "OK";
-            button1.UseVisualStyleBackColor = true;
-            button1.Click += button1_Click;
-            // 
             // dataGridView0
             // 
             dataGridView0.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dataGridView0.Location = new Point(303, 145);
+            dataGridView0.Location = new Point(29, 28);
             dataGridView0.Name = "dataGridView0";
-            dataGridView0.Size = new Size(240, 150);
+            dataGridView0.Size = new Size(739, 355);
             dataGridView0.TabIndex = 2;
             dataGridView0.Visible = false;
             // 
@@ -58,7 +47,6 @@
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 450);
             Controls.Add(dataGridView0);
-            Controls.Add(button1);
             Name = "exifViewer";
             Text = "exifViewer";
             ((System.ComponentModel.ISupportInitialize)dataGridView0).EndInit();
@@ -66,7 +54,6 @@
         }
 
         #endregion
-        private Button button1;
         private DataGridView dataGridView0;
     }
 }

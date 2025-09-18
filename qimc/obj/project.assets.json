@@ -47,10 +47,10 @@
           }
         }
       },
-      "Magick.NET-Q16-AnyCPU/14.7.0": {
+      "Magick.NET-Q16-AnyCPU/14.8.2": {
         "type": "package",
         "dependencies": {
-          "Magick.NET.Core": "14.7.0"
+          "Magick.NET.Core": "14.8.2"
         },
         "compile": {
           "lib/net8.0/Magick.NET-Q16-AnyCPU.dll": {
@@ -100,7 +100,7 @@
           }
         }
       },
-      "Magick.NET.Core/14.7.0": {
+      "Magick.NET.Core/14.8.2": {
         "type": "package",
         "compile": {
           "lib/net8.0/Magick.NET.Core.dll": {
@@ -113,11 +113,11 @@
           }
         }
       },
-      "Magick.NET.SystemDrawing/8.0.7": {
+      "Magick.NET.SystemDrawing/8.0.10": {
         "type": "package",
         "dependencies": {
-          "Magick.NET.Core": "14.7.0",
-          "System.Drawing.Common": "8.0.14"
+          "Magick.NET.Core": "14.8.2",
+          "System.Drawing.Common": "8.0.19"
         },
         "compile": {
           "lib/net8.0/Magick.NET.SystemDrawing.dll": {
@@ -130,10 +130,10 @@
           }
         }
       },
-      "Magick.NET.SystemWindowsMedia/8.0.7": {
+      "Magick.NET.SystemWindowsMedia/8.0.10": {
         "type": "package",
         "dependencies": {
-          "Magick.NET.Core": "14.7.0"
+          "Magick.NET.Core": "14.8.2"
         },
         "compile": {
           "lib/net8.0/Magick.NET.SystemWindowsMedia.dll": {
@@ -171,7 +171,7 @@
           }
         }
       },
-      "System.Drawing.Common/8.0.14": {
+      "System.Drawing.Common/8.0.19": {
         "type": "package",
         "dependencies": {
           "Microsoft.Win32.SystemEvents": "8.0.0"
@@ -259,18 +259,15 @@
         "lib/net9.0-windows7.0/pt/InfoBox.resources.dll"
       ]
     },
-    "Magick.NET-Q16-AnyCPU/14.7.0": {
-      "sha512": "uriLW6a9r6bS4bKRTap88vTY2WqxDhNlYBGgb/tbEkn6He65/Uo3Tut4KTeEAHhI9Tr+hku62g0YgVeKtTNgkQ==",
+    "Magick.NET-Q16-AnyCPU/14.8.2": {
+      "sha512": "yvPWZQcBTCwM3I0Z9SWDu6aS9SMMLgSQY3yBFNFeDw+ZURuF3mPZ3iv4t4JxPlcax5xfmeFgCziW4qqDz+tESQ==",
       "type": "package",
-      "path": "magick.net-q16-anycpu/14.7.0",
+      "path": "magick.net-q16-anycpu/14.8.2",
       "files": [
         ".nupkg.metadata",
         ".signature.p7s",
         "Magick.NET.icon.png",
-        "Notice.linux-musl.txt",
-        "Notice.linux.txt",
-        "Notice.osx.txt",
-        "Notice.win.txt",
+        "Notice.txt",
         "build/netstandard20/Magick.NET-Q16-AnyCPU.targets",
         "buildTransitive/netstandard20/Magick.NET-Q16-AnyCPU.targets",
         "docs/Readme.md",
@@ -278,7 +275,7 @@
         "lib/net8.0/Magick.NET-Q16-AnyCPU.xml",
         "lib/netstandard20/Magick.NET-Q16-AnyCPU.dll",
         "lib/netstandard20/Magick.NET-Q16-AnyCPU.xml",
-        "magick.net-q16-anycpu.14.7.0.nupkg.sha512",
+        "magick.net-q16-anycpu.14.8.2.nupkg.sha512",
         "magick.net-q16-anycpu.nuspec",
         "runtimes/linux-arm64/native/Magick.Native-Q16-arm64.dll.so",
         "runtimes/linux-musl-x64/native/Magick.Native-Q16-x64.dll.so",
@@ -290,10 +287,10 @@
         "runtimes/win-x86/native/Magick.Native-Q16-x86.dll"
       ]
     },
-    "Magick.NET.Core/14.7.0": {
-      "sha512": "eXNEgZwUQ+QerJgIoAe9BlFolm3RzQ0k677AK5PLiLh701XQX1p878mt+jEQYJD58Jwcayto1UtFvtvnChyGyg==",
+    "Magick.NET.Core/14.8.2": {
+      "sha512": "jGOTUTjMbTpOUCHj1IFlAlEl6bJdp+2tWi7q2CYhJx/ZahuqKMMzLfTOOyMX9rlSB4CYWX+FApIjmdb9OievIA==",
       "type": "package",
-      "path": "magick.net.core/14.7.0",
+      "path": "magick.net.core/14.8.2",
       "files": [
         ".nupkg.metadata",
         ".signature.p7s",
@@ -304,14 +301,14 @@
         "lib/net8.0/Magick.NET.Core.xml",
         "lib/netstandard20/Magick.NET.Core.dll",
         "lib/netstandard20/Magick.NET.Core.xml",
-        "magick.net.core.14.7.0.nupkg.sha512",
+        "magick.net.core.14.8.2.nupkg.sha512",
         "magick.net.core.nuspec"
       ]
     },
-    "Magick.NET.SystemDrawing/8.0.7": {
-      "sha512": "Gt2K0xNC792yUuqzjIo+8/Ppteqs0i07pM/VMCJIrKGgEE9D13++zKieHbQxUb2ToKj26JRMftT5W94zlYDzEA==",
+    "Magick.NET.SystemDrawing/8.0.10": {
+      "sha512": "7FIv9rxTH2irp0E8ixLgbEAI0z6gOpGGhx4NYD1yK9DQqtyDLvpbguwrpAWgKatKAfU3Z1UY83yVuPzOWeoLeQ==",
       "type": "package",
-      "path": "magick.net.systemdrawing/8.0.7",
+      "path": "magick.net.systemdrawing/8.0.10",
       "files": [
         ".nupkg.metadata",
         ".signature.p7s",
@@ -324,14 +321,14 @@
         "lib/net8.0/Magick.NET.SystemDrawing.xml",
         "lib/netstandard20/Magick.NET.SystemDrawing.dll",
         "lib/netstandard20/Magick.NET.SystemDrawing.xml",
-        "magick.net.systemdrawing.8.0.7.nupkg.sha512",
+        "magick.net.systemdrawing.8.0.10.nupkg.sha512",
         "magick.net.systemdrawing.nuspec"
       ]
     },
-    "Magick.NET.SystemWindowsMedia/8.0.7": {
-      "sha512": "K6a3fg3eVHxnSLtjklSulwZkXVS1x/owYmo6et/qpxIkNzEeNojzBWLbwkYTWlLfqMQXQMT9+RE9cLPtR7H+zQ==",
+    "Magick.NET.SystemWindowsMedia/8.0.10": {
+      "sha512": "72C75YFajyMcZ88LAGrptGD+wgnIwMng5ed5JExIsmiGdg+J+up+FuIBsA3zxDUhL2tKZ31umKtufwIOKm5O2w==",
       "type": "package",
-      "path": "magick.net.systemwindowsmedia/8.0.7",
+      "path": "magick.net.systemwindowsmedia/8.0.10",
       "files": [
         ".nupkg.metadata",
         ".signature.p7s",
@@ -342,7 +339,7 @@
         "lib/net462/Magick.NET.SystemWindowsMedia.xml",
         "lib/net8.0/Magick.NET.SystemWindowsMedia.dll",
         "lib/net8.0/Magick.NET.SystemWindowsMedia.xml",
-        "magick.net.systemwindowsmedia.8.0.7.nupkg.sha512",
+        "magick.net.systemwindowsmedia.8.0.10.nupkg.sha512",
         "magick.net.systemwindowsmedia.nuspec"
       ]
     },
@@ -381,10 +378,10 @@
         "useSharedDesignerContext.txt"
       ]
     },
-    "System.Drawing.Common/8.0.14": {
-      "sha512": "whZN2v7udKBlZ0h3OVPozq/JJQAmbwoaje4TU0DSt/zMLAn6UgHSOqeVgkcthhrYmbYU+0eBriYQRI6WiH+w5Q==",
+    "System.Drawing.Common/8.0.19": {
+      "sha512": "UWMINQeKPH2+t/4oNySDVPf7URFMYCRdkAG1s+2nLyHauu4GiyIoBjSHxN3aNULCNmyHB+ByU1TQ1jtMi7G6wQ==",
       "type": "package",
-      "path": "system.drawing.common/8.0.14",
+      "path": "system.drawing.common/8.0.19",
       "files": [
         ".nupkg.metadata",
         ".signature.p7s",
@@ -416,7 +413,7 @@
         "lib/xamarinmac20/_._",
         "lib/xamarintvos10/_._",
         "lib/xamarinwatchos10/_._",
-        "system.drawing.common.8.0.14.nupkg.sha512",
+        "system.drawing.common.8.0.19.nupkg.sha512",
         "system.drawing.common.nuspec",
         "useSharedDesignerContext.txt"
       ]
@@ -426,9 +423,9 @@
     "net8.0-windows7.0": [
       "ByteSize >= 2.1.2",
       "InformationBox >= 1.3.0.162",
-      "Magick.NET-Q16-AnyCPU >= 14.7.0",
-      "Magick.NET.SystemDrawing >= 8.0.7",
-      "Magick.NET.SystemWindowsMedia >= 8.0.7"
+      "Magick.NET-Q16-AnyCPU >= 14.8.2",
+      "Magick.NET.SystemDrawing >= 8.0.10",
+      "Magick.NET.SystemWindowsMedia >= 8.0.10"
     ]
   },
   "packageFolders": {
@@ -491,15 +488,15 @@
           },
           "Magick.NET-Q16-AnyCPU": {
             "target": "Package",
-            "version": "[14.7.0, )"
+            "version": "[14.8.2, )"
           },
           "Magick.NET.SystemDrawing": {
             "target": "Package",
-            "version": "[8.0.7, )"
+            "version": "[8.0.10, )"
           },
           "Magick.NET.SystemWindowsMedia": {
             "target": "Package",
-            "version": "[8.0.7, )"
+            "version": "[8.0.10, )"
           }
         },
         "imports": [
@@ -521,7 +518,7 @@
             "privateAssets": "none"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.302/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.305/PortableRuntimeIdentifierGraph.json"
       }
     }
   }
