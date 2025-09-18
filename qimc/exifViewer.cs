@@ -54,7 +54,51 @@ namespace qimc
             {
                 foreach (var value in exifProfile.Values)
                 {
-                    string[] row = new string[] { value.Tag.ToString(), value.ToString() };
+                    string displayValue;
+                    var raw = value.GetValue();
+                    if (raw is ushort[] shorts)
+                    {
+                        displayValue = string.Join(", ", shorts);
+                    }
+                    else if (raw is uint[] uints)
+                    {
+                        displayValue = string.Join(", ", uints);
+                    }
+                    else if (raw is byte[] bytes)
+                    {
+                        // Show as hex string (first 32 bytes for preview)
+                        displayValue = BitConverter.ToString(bytes.Take(32).ToArray()) +
+                            (bytes.Length > 32 ? $" ... ({bytes.Length} bytes)" : "");
+                    }
+                    else if (raw is int[] ints)
+                    {
+                        displayValue = string.Join(", ", ints);
+                    }
+                    else if (raw is short[] sshorts)
+                    {
+                        displayValue = string.Join(", ", sshorts);
+                    }
+                    else if (raw is long[] longs)
+                    {
+                        displayValue = string.Join(", ", longs);
+                    }
+                    else if (raw is double[] doubles)
+                    {
+                        displayValue = string.Join(", ", doubles);
+                    }
+                    else if (raw is float[] floats)
+                    {
+                        displayValue = string.Join(", ", floats);
+                    }
+                    else if (raw is ImageMagick.Rational[] rationals)
+                    {
+                        displayValue = string.Join(", ", rationals.Select(r => $"{r.Numerator}/{r.Denominator}"));
+                    }
+                    else
+                    {
+                        displayValue = value.ToString();
+                    }
+                    string[] row = new string[] { value.Tag.ToString(), displayValue };
                     dataGridView0.Rows.Add(row);
                 }
             }
@@ -74,6 +118,45 @@ namespace qimc
         private void button1_Click(object sender, EventArgs e)
         {
             this.Close();
+        }
+
+        private void closeToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Close();
+        }
+
+        private void exportToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            // Export EXIF data to CSV
+            SaveFileDialog saveFileDialog = new SaveFileDialog
+            {
+                Filter = "CSV files (*.csv)|*.csv|All files (*.*)|*.*",
+                Title = "Save EXIF Data"
+            };
+            if (saveFileDialog.ShowDialog() == DialogResult.OK)
+            {
+                if (dataGridView0.Rows.Count > 0)
+                {
+                    using (var writer = new System.IO.StreamWriter(saveFileDialog.FileName))
+                    {
+                        writer.WriteLine("Tag,Value");
+                        foreach (DataGridViewRow row in dataGridView0.Rows)
+                        {
+                            if (!row.IsNewRow)
+                            {
+                                string tag = row.Cells[0].Value?.ToString()?.Replace("\"", "\"\"") ?? "";
+                                string value = row.Cells[1].Value?.ToString()?.Replace("\"", "\"\"") ?? "";
+                                writer.WriteLine($"\"{tag}\",\"{value}\"");
+                            }
+                        }
+                    }
+                    MessageBox.Show("EXIF data exported successfully.", "Export Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                else
+                {
+                    MessageBox.Show("No EXIF data found to export.", "Export Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            }
         }
     }
 }
