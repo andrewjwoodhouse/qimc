@@ -692,7 +692,7 @@ namespace qimc
         imageDisplayBox.Image = Globals.myImage.ToBitmap();
 
         // maximize the form to fill the screen
-        this.WindowState = FormWindowState.Maximized;
+        this.WindowState = FormWindowState.Normal;
 
             }
         }
