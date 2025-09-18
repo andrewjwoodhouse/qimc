@@ -62,29 +62,40 @@ namespace qimc
             originalHeight = Globals.myImage.ToBitmap().Height;
             originalWidth = Globals.myImage.ToBitmap().Width;
 
-            // Set PictureBox to AutoSize so it matches the image exactly
-            imageDisplayBox.SizeMode = PictureBoxSizeMode.AutoSize;
+            // Check if fit to window is checked
+            if (fitToWindowToolStripMenuItem.Checked)
+            {
+                imageDisplayBox.SizeMode = PictureBoxSizeMode.Zoom;
+                // Resize the form to fit the screen or parent container
+                this.FormBorderStyle = FormBorderStyle.FixedSingle;
+                this.SizeGripStyle = SizeGripStyle.Hide;
+                // Optionally, set the form size to a reasonable default or maximize
+                this.WindowState = FormWindowState.Maximized;
+                imageDisplayBox.Dock = DockStyle.Fill;
+                imageDisplayBox.Anchor = AnchorStyles.None;
+            }
+            else
+            {
+                // Set PictureBox to AutoSize so it matches the image exactly
+                imageDisplayBox.SizeMode = PictureBoxSizeMode.AutoSize;
 
-            // Dock the PictureBox to fill the form
-            imageDisplayBox.Dock = DockStyle.None;
+                // Resize the form's client area to match the image size
+                int imgWidth = imageDisplayBox.Image.Width;
+                int imgHeight = imageDisplayBox.Image.Height;
 
-            // Resize the form's client area to match the image size
-            int imgWidth = imageDisplayBox.Image.Width;
-            int imgHeight = imageDisplayBox.Image.Height;
+                // Calculate the difference between form size and client size (borders, title bar)
+                int widthDiff = this.Width - this.ClientSize.Width;
+                int heightDiff = this.Height - this.ClientSize.Height;
 
-            // Calculate the difference between form size and client size (borders, title bar)
-            int widthDiff = this.Width - this.ClientSize.Width;
-            int heightDiff = this.Height - this.ClientSize.Height;
+                // Set the form size so the image fits exactly, no black borders
+                this.Width = imgWidth + widthDiff;
+                this.Height = imgHeight + heightDiff;
 
-            // Set the form size so the image fits exactly, no black borders
-            this.Width = imgWidth + widthDiff;
-            this.Height = imgHeight + heightDiff;
+                // Optionally, center the form on the screen
+                this.CenterToScreen();
+            }
 
-            // Optionally, center the form on the screen
-            this.CenterToScreen();
 
-            // Set Fit to Window as default (if you want to allow toggling)
-            fitToWindowToolStripMenuItem.Checked = false;
             this.SizeGripStyle = SizeGripStyle.Show;
         }
 
