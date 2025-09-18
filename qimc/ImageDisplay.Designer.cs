@@ -88,9 +88,9 @@
             imageDisplayBox.ErrorImage = Properties.Resources.OIP;
             imageDisplayBox.Image = Properties.Resources.imageBoxDefault1300851;
             imageDisplayBox.InitialImage = Properties.Resources.imageBoxDefault1300851;
-            imageDisplayBox.Location = new Point(11, 36);
+            imageDisplayBox.Location = new Point(11, 28);
             imageDisplayBox.Name = "imageDisplayBox";
-            imageDisplayBox.Size = new Size(1348, 845);
+            imageDisplayBox.Size = new Size(1348, 851);
             imageDisplayBox.SizeMode = PictureBoxSizeMode.Zoom;
             imageDisplayBox.TabIndex = 0;
             imageDisplayBox.TabStop = false;
@@ -102,7 +102,7 @@
             menuStrip1.Items.AddRange(new ToolStripItem[] { convertToolStripMenuItem, editToolStripMenuItem, viewToolStripMenuItem });
             menuStrip1.Location = new Point(0, 0);
             menuStrip1.Name = "menuStrip1";
-            menuStrip1.Size = new Size(1399, 24);
+            menuStrip1.Size = new Size(1372, 24);
             menuStrip1.TabIndex = 4;
             menuStrip1.Text = "menuStrip1";
             // 
@@ -429,7 +429,7 @@
             panel1.Location = new Point(0, 0);
             panel1.MinimumSize = new Size(1200, 800);
             panel1.Name = "panel1";
-            panel1.Size = new Size(1399, 982);
+            panel1.Size = new Size(1372, 892);
             panel1.TabIndex = 5;
             panel1.Paint += panel1_Paint;
             // 
@@ -449,16 +449,15 @@
             AutoScaleDimensions = new SizeF(96F, 96F);
             AutoScaleMode = AutoScaleMode.Dpi;
             AutoScroll = true;
+            AutoSize = true;
             AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            ClientSize = new Size(1399, 982);
+            ClientSize = new Size(1372, 892);
             Controls.Add(menuStrip1);
             Controls.Add(panel1);
             DoubleBuffered = true;
             Icon = (Icon)resources.GetObject("$this.Icon");
             MainMenuStrip = menuStrip1;
-            MaximizeBox = false;
             Name = "ImageDisplay";
-            SizeGripStyle = SizeGripStyle.Hide;
             Text = "Image Display";
             ((System.ComponentModel.ISupportInitialize)imageDisplayBox).EndInit();
             menuStrip1.ResumeLayout(false);
@@ -470,8 +469,6 @@
         }
 
         #endregion
-
-        public PictureBox imageDisplayBox;
         private MenuStrip menuStrip1;
         private ToolStripMenuItem convertToolStripMenuItem;
         private ToolStripMenuItem jPEGToolStripMenuItem;
@@ -519,5 +516,6 @@
         internal Label lRgbLabel;
         private ToolStripMenuItem watermarkToolStripMenuItem;
         private ToolStripMenuItem textWatermarkToolStripMenuItem;
+        public CustomPictureBox imageDisplayBox;
     }
 }
