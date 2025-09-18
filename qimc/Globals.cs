@@ -6,7 +6,7 @@ namespace qimc
     public static class Globals
     {
         public static uint JPEGQuality = Properties.Settings.Default.JpegQuality;
-        public static MagickImage myImage = null; // the image we'll be working with
+        public static MagickImage myImage = new MagickImage(); // now supports multiple images
         public static MagickImage waterMarkImg = null; // the image we'll be using for adding a watermark
         public static int waterMarkLocation = 0; // location of watermark
         public static int waterMarkTransparency = 50; // transparency of watermark (100 - fully opaque, 0 - fully transparent

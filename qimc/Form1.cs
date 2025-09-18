@@ -75,7 +75,7 @@ namespace qimc
         {
             // open a file
             DialogResult fileOpen = openFileDialog1.ShowDialog();
-
+            
 
             if (fileOpen == DialogResult.OK)
             {
@@ -84,7 +84,8 @@ namespace qimc
                 Cursor = Cursors.WaitCursor;
                 Globals.myImage = new MagickImage(fileNameToOpen); // read image specified in filename into myImage (defined in globals)
 
-
+                // Disable the Open button after loading an image
+                bOpen.Enabled = false;
             }
             else
             {
@@ -93,12 +94,15 @@ namespace qimc
 
             // now we need to display the image
             ImageDisplay myImageDisplay = new ImageDisplay();
+            myImageDisplay.FormClosed += (s, args) => { bOpen.Enabled = true; };
+            myImageDisplay.Show(); 
+
             try
             {
                 myImageDisplay.imageDisplayBox.Image = Globals.myImage.ToBitmap();
                 Cursor = Cursors.Default;
 
-                myImageDisplay.ShowDialog();
+                myImageDisplay.Show();
 
             }
             catch { MessageBox.Show("Error loading image file. Likely format unsupported."); }
