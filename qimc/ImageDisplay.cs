@@ -672,7 +672,10 @@ namespace qimc
         this.Width = imgWidth + widthDiff;
         this.Height = imgHeight + heightDiff;
         this.CenterToScreen();
-    }
+        // maximize the form to fill the screen
+        this.WindowState = FormWindowState.Maximized;
+
+            }
     else
     {
         // Switch to fit-to-window mode
@@ -687,8 +690,12 @@ namespace qimc
 
         // Restore the original image (removes any zoomed bitmap)
         imageDisplayBox.Image = Globals.myImage.ToBitmap();
-    }
-}
+
+        // maximize the form to fill the screen
+        this.WindowState = FormWindowState.Maximized;
+
+            }
+        }
 
         private void imageDisplayBox_MouseDown(object sender, MouseEventArgs e)
         {
