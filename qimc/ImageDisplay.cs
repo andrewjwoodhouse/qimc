@@ -806,14 +806,20 @@ namespace qimc
 
             if (!string.IsNullOrWhiteSpace(watermarkText))
             {
+                // Build the caption: string with explicit font and size
+                string fontName = Globals.waterMarkFont.Name;
+                float fontSize = Globals.waterMarkFont.Size;
+                string captionString = $"caption:{{font-family:{fontName}; font-size:{fontSize}px;}}{watermarkText}";
+
                 var settings = new MagickReadSettings
                 {
-                    Font = Globals.waterMarkFont.Name, // Use the font name from Globals
-                    FontPointsize = Globals.waterMarkFont.Size, // Use the font size from Globals
-                    FontWeight = Globals.waterMarkFont.Bold ? FontWeight.Bold : FontWeight.Normal,                    
-                    FillColor = Globals.captionColor,  
-                    StrokeColor = Globals.captionColor, // Set stroke color to the same as fill color   
-                    BackgroundColor = MagickColors.Transparent,                                       
+                    Font = fontName, // Use the font name from Globals
+                    FontPointsize = fontSize, // Use the font size from Globals
+                    FontWeight = Globals.waterMarkFont.Bold ? FontWeight.Bold : FontWeight.Normal,
+                    FillColor = Globals.captionColor,
+                    StrokeColor = Globals.captionColor,
+                    BackgroundColor = MagickColors.Transparent,
+
                 };
                 
                 using var caption = new MagickImage($"caption:{watermarkText}", settings);
