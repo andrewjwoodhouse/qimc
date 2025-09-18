@@ -132,7 +132,7 @@
             // 
             // panel1
             // 
-            panel1.BackColor = SystemColors.WindowFrame;
+            panel1.BackColor = Color.Black;
             panel1.Controls.Add(label5);
             panel1.Controls.Add(label3);
             panel1.Controls.Add(label4);
@@ -148,7 +148,7 @@
             // label5
             // 
             label5.AutoSize = true;
-            label5.BackColor = SystemColors.ControlDarkDark;
+            label5.BackColor = Color.Black;
             label5.ForeColor = SystemColors.ButtonFace;
             label5.Location = new Point(261, 88);
             label5.Name = "label5";
@@ -159,7 +159,7 @@
             // label3
             // 
             label3.AutoSize = true;
-            label3.BackColor = SystemColors.ControlDarkDark;
+            label3.BackColor = Color.Black;
             label3.ForeColor = SystemColors.ButtonFace;
             label3.Location = new Point(261, 73);
             label3.Name = "label3";
@@ -180,7 +180,7 @@
             // label2
             // 
             label2.AutoSize = true;
-            label2.BackColor = SystemColors.ControlDarkDark;
+            label2.BackColor = Color.Black;
             label2.ForeColor = SystemColors.ButtonFace;
             label2.Location = new Point(13, 73);
             label2.Name = "label2";
@@ -247,7 +247,7 @@
             // 
             AutoScaleDimensions = new SizeF(96F, 96F);
             AutoScaleMode = AutoScaleMode.Dpi;
-            BackColor = SystemColors.ControlDarkDark;
+            BackColor = Color.Black;
             BackgroundImageLayout = ImageLayout.None;
             ClientSize = new Size(650, 199);
             Controls.Add(label1);
