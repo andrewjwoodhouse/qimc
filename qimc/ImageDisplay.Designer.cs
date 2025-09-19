@@ -368,14 +368,14 @@
             // imageDataToolStripMenuItem
             // 
             imageDataToolStripMenuItem.Name = "imageDataToolStripMenuItem";
-            imageDataToolStripMenuItem.Size = new Size(148, 22);
+            imageDataToolStripMenuItem.Size = new Size(180, 22);
             imageDataToolStripMenuItem.Text = "Image Info";
             imageDataToolStripMenuItem.Click += imageDataToolStripMenuItem_Click;
             // 
             // eXIFDataToolStripMenuItem
             // 
             eXIFDataToolStripMenuItem.Name = "eXIFDataToolStripMenuItem";
-            eXIFDataToolStripMenuItem.Size = new Size(148, 22);
+            eXIFDataToolStripMenuItem.Size = new Size(180, 22);
             eXIFDataToolStripMenuItem.Text = "EXIF Data";
             eXIFDataToolStripMenuItem.Click += eXIFDataToolStripMenuItem_Click;
             // 
@@ -383,7 +383,7 @@
             // 
             zoomInToolStripMenuItem.Enabled = false;
             zoomInToolStripMenuItem.Name = "zoomInToolStripMenuItem";
-            zoomInToolStripMenuItem.Size = new Size(148, 22);
+            zoomInToolStripMenuItem.Size = new Size(180, 22);
             zoomInToolStripMenuItem.Text = "Zoom In";
             zoomInToolStripMenuItem.Click += zoomInToolStripMenuItem_Click;
             // 
@@ -391,7 +391,7 @@
             // 
             zoomOutToolStripMenuItem.Enabled = false;
             zoomOutToolStripMenuItem.Name = "zoomOutToolStripMenuItem";
-            zoomOutToolStripMenuItem.Size = new Size(148, 22);
+            zoomOutToolStripMenuItem.Size = new Size(180, 22);
             zoomOutToolStripMenuItem.Text = "Zoom Out";
             zoomOutToolStripMenuItem.Click += zoomOutToolStripMenuItem_Click;
             // 
@@ -399,7 +399,7 @@
             // 
             resetZoomToolStripMenuItem.Enabled = false;
             resetZoomToolStripMenuItem.Name = "resetZoomToolStripMenuItem";
-            resetZoomToolStripMenuItem.Size = new Size(148, 22);
+            resetZoomToolStripMenuItem.Size = new Size(180, 22);
             resetZoomToolStripMenuItem.Text = "Reset Zoom";
             resetZoomToolStripMenuItem.Click += resetZoomToolStripMenuItem_Click;
             // 
@@ -408,7 +408,7 @@
             fitToWindowToolStripMenuItem.Checked = true;
             fitToWindowToolStripMenuItem.CheckState = CheckState.Checked;
             fitToWindowToolStripMenuItem.Name = "fitToWindowToolStripMenuItem";
-            fitToWindowToolStripMenuItem.Size = new Size(148, 22);
+            fitToWindowToolStripMenuItem.Size = new Size(180, 22);
             fitToWindowToolStripMenuItem.Text = "Fit to Window";
             fitToWindowToolStripMenuItem.Click += fitToWindowToolStripMenuItem_Click;
             // 
@@ -449,7 +449,6 @@
             AutoScaleDimensions = new SizeF(96F, 96F);
             AutoScaleMode = AutoScaleMode.Dpi;
             AutoScroll = true;
-            AutoSize = true;
             AutoSizeMode = AutoSizeMode.GrowAndShrink;
             ClientSize = new Size(1372, 892);
             Controls.Add(menuStrip1);

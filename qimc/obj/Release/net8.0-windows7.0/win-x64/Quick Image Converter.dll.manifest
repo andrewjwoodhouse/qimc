@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <asmv1:assembly xsi:schemaLocation="urn:schemas-microsoft-com:asm.v1 assembly.adaptive.xsd" manifestVersion="1.0" xmlns:asmv1="urn:schemas-microsoft-com:asm.v1" xmlns="urn:schemas-microsoft-com:asm.v2" xmlns:asmv2="urn:schemas-microsoft-com:asm.v2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:co.v1="urn:schemas-microsoft-com:clickonce.v1" xmlns:asmv3="urn:schemas-microsoft-com:asm.v3" xmlns:dsig="http://www.w3.org/2000/09/xmldsig#" xmlns:co.v2="urn:schemas-microsoft-com:clickonce.v2">
-  <asmv1:assemblyIdentity name="Quick Image Converter.exe" version="4.0.2.3" publicKeyToken="0000000000000000" language="neutral" processorArchitecture="msil" type="win32" />
+  <asmv1:assemblyIdentity name="Quick Image Converter.exe" version="4.0.2.4" publicKeyToken="0000000000000000" language="neutral" processorArchitecture="msil" type="win32" />
   <description asmv2:iconFile="qimc_icon.ico" xmlns="urn:schemas-microsoft-com:asm.v1">Quick Image Convertor</description>
   <application />
   <entryPoint>
@@ -54,13 +54,13 @@
       </hash>
     </dependentAssembly>
   </dependency>
-  <file name="Magick.Native-Q16-x64.dll" size="23728056">
+  <file name="Magick.Native-Q16-x64.dll" size="23028008">
     <hash>
       <dsig:Transforms>
         <dsig:Transform Algorithm="urn:schemas-microsoft-com:HashTransforms.Identity" />
       </dsig:Transforms>
       <dsig:DigestMethod Algorithm="http://www.w3.org/2000/09/xmldsig#sha256" />
-      <dsig:DigestValue>CLT4dWPdDND/BCVWrQi3pcDZBIlhu1RFfn/4MCD7LrM=</dsig:DigestValue>
+      <dsig:DigestValue>f3yOv32FiyNEhthWOxUK+LLs8i590QIgxweR1kRz54E=</dsig:DigestValue>
     </hash>
   </file>
   <file name="qimc_icon.ico" size="270398">
@@ -81,13 +81,13 @@
       <dsig:DigestValue>GIgEASwXbKY/VdGbDVNd14xSQ2aoQh6GF2vgDL/RIQk=</dsig:DigestValue>
     </hash>
   </file>
-  <file name="Quick Image Converter.exe" size="6812088">
+  <file name="Quick Image Converter.exe" size="6996424">
     <hash>
       <dsig:Transforms>
         <dsig:Transform Algorithm="urn:schemas-microsoft-com:HashTransforms.Identity" />
       </dsig:Transforms>
       <dsig:DigestMethod Algorithm="http://www.w3.org/2000/09/xmldsig#sha256" />
-      <dsig:DigestValue>i2vlfaPge/w754IMGjB99O/vBqz0E+pOSoJsrE9rEX0=</dsig:DigestValue>
+      <dsig:DigestValue>jTPxZ+J5/InDEDXgnQrVTR8OZ8EO5mKoAMwr0QtaT3U=</dsig:DigestValue>
     </hash>
   </file>
   <compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1">

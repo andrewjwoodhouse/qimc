@@ -11,10 +11,10 @@
         "dependencies": {
           "ByteSize": "2.1.2",
           "InformationBox": "1.3.0.162",
-          "Magick.NET-Q16-AnyCPU": "14.6.0",
-          "Magick.NET.SystemDrawing": "8.0.6",
-          "Magick.NET.SystemWindowsMedia": "8.0.6",
-          "Microsoft.NET.ILLink.Tasks": "8.0.16"
+          "Magick.NET-Q16-AnyCPU": "14.8.2",
+          "Magick.NET.SystemDrawing": "8.0.10",
+          "Magick.NET.SystemWindowsMedia": "8.0.10",
+          "Microsoft.NET.ILLink.Tasks": "8.0.20"
         },
         "runtime": {
           "Quick Image Converter.dll": {}
@@ -59,63 +59,63 @@
           }
         }
       },
-      "Magick.NET-Q16-AnyCPU/14.6.0": {
+      "Magick.NET-Q16-AnyCPU/14.8.2": {
         "dependencies": {
-          "Magick.NET.Core": "14.6.0"
+          "Magick.NET.Core": "14.8.2"
         },
         "runtime": {
           "lib/net8.0/Magick.NET-Q16-AnyCPU.dll": {
-            "assemblyVersion": "14.6.0.0",
-            "fileVersion": "14.6.0.0"
+            "assemblyVersion": "14.8.0.0",
+            "fileVersion": "14.8.2.0"
           }
         },
         "native": {
           "runtimes/win-x64/native/Magick.Native-Q16-x64.dll": {
-            "fileVersion": "7.1.1.46"
+            "fileVersion": "10.2.0.0"
           }
         }
       },
-      "Magick.NET.Core/14.6.0": {
+      "Magick.NET.Core/14.8.2": {
         "runtime": {
           "lib/net8.0/Magick.NET.Core.dll": {
-            "assemblyVersion": "14.6.0.0",
-            "fileVersion": "14.6.0.0"
+            "assemblyVersion": "14.8.0.0",
+            "fileVersion": "14.8.2.0"
           }
         }
       },
-      "Magick.NET.SystemDrawing/8.0.6": {
+      "Magick.NET.SystemDrawing/8.0.10": {
         "dependencies": {
-          "Magick.NET.Core": "14.6.0",
-          "System.Drawing.Common": "8.0.14"
+          "Magick.NET.Core": "14.8.2",
+          "System.Drawing.Common": "8.0.19"
         },
         "runtime": {
           "lib/net8.0/Magick.NET.SystemDrawing.dll": {
             "assemblyVersion": "8.0.0.0",
-            "fileVersion": "8.0.6.0"
+            "fileVersion": "8.0.10.0"
           }
         }
       },
-      "Magick.NET.SystemWindowsMedia/8.0.6": {
+      "Magick.NET.SystemWindowsMedia/8.0.10": {
         "dependencies": {
-          "Magick.NET.Core": "14.6.0"
+          "Magick.NET.Core": "14.8.2"
         },
         "runtime": {
           "lib/net8.0/Magick.NET.SystemWindowsMedia.dll": {
             "assemblyVersion": "8.0.0.0",
-            "fileVersion": "8.0.6.0"
+            "fileVersion": "8.0.10.0"
           }
         }
       },
-      "Microsoft.NET.ILLink.Tasks/8.0.16": {},
+      "Microsoft.NET.ILLink.Tasks/8.0.20": {},
       "Microsoft.Win32.SystemEvents/8.0.0": {},
-      "System.Drawing.Common/8.0.14": {
+      "System.Drawing.Common/8.0.19": {
         "dependencies": {
           "Microsoft.Win32.SystemEvents": "8.0.0"
         },
         "runtime": {
           "lib/net8.0/System.Drawing.Common.dll": {
             "assemblyVersion": "8.0.0.0",
-            "fileVersion": "8.0.1425.11209"
+            "fileVersion": "8.0.1925.36703"
           }
         }
       }
@@ -141,40 +141,40 @@
       "path": "informationbox/1.3.0.162",
       "hashPath": "informationbox.1.3.0.162.nupkg.sha512"
     },
-    "Magick.NET-Q16-AnyCPU/14.6.0": {
+    "Magick.NET-Q16-AnyCPU/14.8.2": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-9WtyCbErWij7MEOYDEPHRUaCdJs0rZ2COeVc7SOlG239UdNoep1QPsRE1UNd2PmncFWJ/G2N7g7c3V2rn3Yy3w==",
-      "path": "magick.net-q16-anycpu/14.6.0",
-      "hashPath": "magick.net-q16-anycpu.14.6.0.nupkg.sha512"
+      "sha512": "sha512-yvPWZQcBTCwM3I0Z9SWDu6aS9SMMLgSQY3yBFNFeDw+ZURuF3mPZ3iv4t4JxPlcax5xfmeFgCziW4qqDz+tESQ==",
+      "path": "magick.net-q16-anycpu/14.8.2",
+      "hashPath": "magick.net-q16-anycpu.14.8.2.nupkg.sha512"
     },
-    "Magick.NET.Core/14.6.0": {
+    "Magick.NET.Core/14.8.2": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-hyXMoLiq6iHooL54iTYzKtiWOAQOiwrwVMeoglGifwYAduAzVfeG+/BxgIz1SaxfczBfQFlcWKTrRU0RNBucUw==",
-      "path": "magick.net.core/14.6.0",
-      "hashPath": "magick.net.core.14.6.0.nupkg.sha512"
+      "sha512": "sha512-jGOTUTjMbTpOUCHj1IFlAlEl6bJdp+2tWi7q2CYhJx/ZahuqKMMzLfTOOyMX9rlSB4CYWX+FApIjmdb9OievIA==",
+      "path": "magick.net.core/14.8.2",
+      "hashPath": "magick.net.core.14.8.2.nupkg.sha512"
     },
-    "Magick.NET.SystemDrawing/8.0.6": {
+    "Magick.NET.SystemDrawing/8.0.10": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-0srTQn3x7kUQbF2jT5pREs7hl8l51asCeuWQBWJ+u0W/ayzlcS+IMzodxElOCpFw5/DM8icsPwdyB/PfC/mbnQ==",
-      "path": "magick.net.systemdrawing/8.0.6",
-      "hashPath": "magick.net.systemdrawing.8.0.6.nupkg.sha512"
+      "sha512": "sha512-7FIv9rxTH2irp0E8ixLgbEAI0z6gOpGGhx4NYD1yK9DQqtyDLvpbguwrpAWgKatKAfU3Z1UY83yVuPzOWeoLeQ==",
+      "path": "magick.net.systemdrawing/8.0.10",
+      "hashPath": "magick.net.systemdrawing.8.0.10.nupkg.sha512"
     },
-    "Magick.NET.SystemWindowsMedia/8.0.6": {
+    "Magick.NET.SystemWindowsMedia/8.0.10": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-YcbG/FHqdVZwsJpUf6cweqmdKNYJPblmfZSLqFwnuOVzjmh9WA6cy3tD8qa8AahXRi09Reg5e43nrGAOYsD1Bg==",
-      "path": "magick.net.systemwindowsmedia/8.0.6",
-      "hashPath": "magick.net.systemwindowsmedia.8.0.6.nupkg.sha512"
+      "sha512": "sha512-72C75YFajyMcZ88LAGrptGD+wgnIwMng5ed5JExIsmiGdg+J+up+FuIBsA3zxDUhL2tKZ31umKtufwIOKm5O2w==",
+      "path": "magick.net.systemwindowsmedia/8.0.10",
+      "hashPath": "magick.net.systemwindowsmedia.8.0.10.nupkg.sha512"
     },
-    "Microsoft.NET.ILLink.Tasks/8.0.16": {
+    "Microsoft.NET.ILLink.Tasks/8.0.20": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-0H1QaKpVibe++Zx6EYJQGhrpfz2bBPGiQ7Rpsmx8I3+oKv+ZRRIfVfmcj50KuZlhhRE6V02y5bUjP+V2oPM2ng==",
-      "path": "microsoft.net.illink.tasks/8.0.16",
-      "hashPath": "microsoft.net.illink.tasks.8.0.16.nupkg.sha512"
+      "sha512": "sha512-Rhcto2AjGvTO62+/VTmBpumBOmqIGp7nYEbTbmEXkCq4yPGxV8whju3/HsIA/bKyo2+DggaYk5+/8sxb1AbPTw==",
+      "path": "microsoft.net.illink.tasks/8.0.20",
+      "hashPath": "microsoft.net.illink.tasks.8.0.20.nupkg.sha512"
     },
     "Microsoft.Win32.SystemEvents/8.0.0": {
       "type": "package",
@@ -183,12 +183,12 @@
       "path": "microsoft.win32.systemevents/8.0.0",
       "hashPath": "microsoft.win32.systemevents.8.0.0.nupkg.sha512"
     },
-    "System.Drawing.Common/8.0.14": {
+    "System.Drawing.Common/8.0.19": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-whZN2v7udKBlZ0h3OVPozq/JJQAmbwoaje4TU0DSt/zMLAn6UgHSOqeVgkcthhrYmbYU+0eBriYQRI6WiH+w5Q==",
-      "path": "system.drawing.common/8.0.14",
-      "hashPath": "system.drawing.common.8.0.14.nupkg.sha512"
+      "sha512": "sha512-UWMINQeKPH2+t/4oNySDVPf7URFMYCRdkAG1s+2nLyHauu4GiyIoBjSHxN3aNULCNmyHB+ByU1TQ1jtMi7G6wQ==",
+      "path": "system.drawing.common/8.0.19",
+      "hashPath": "system.drawing.common.8.0.19.nupkg.sha512"
     }
   }
 }

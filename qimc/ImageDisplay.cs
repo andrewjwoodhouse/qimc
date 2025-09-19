@@ -516,6 +516,7 @@ namespace qimc
 
         private void fitToWindowToolStripMenuItem_Click(object sender, EventArgs e)
         {
+            var screen = Screen.FromControl(this).WorkingArea;
             if (fitToWindowToolStripMenuItem.Checked)
             {
                 imageDisplayBox.SizeMode = PictureBoxSizeMode.AutoSize;
@@ -529,23 +530,28 @@ namespace qimc
                 imageDisplayBox.Image = Globals.myImage.ToBitmap();
                 int widthDiff = Width - ClientSize.Width;
                 int heightDiff = Height - ClientSize.Height;
-                Width = imageDisplayBox.Image.Width + widthDiff;
-                Height = imageDisplayBox.Image.Height + heightDiff;
+                int maxClientWidth = screen.Width;
+                int maxClientHeight = screen.Height;
+                int newClientWidth = Math.Min(imageDisplayBox.Image.Width, maxClientWidth);
+                int newClientHeight = Math.Min(imageDisplayBox.Image.Height, maxClientHeight);
+                int newWindowWidth = newClientWidth + widthDiff;
+                int newWindowHeight = newClientHeight + heightDiff;
+                Width = newWindowWidth;
+                Height = newWindowHeight;
                 CenterToScreen();
-                WindowState = FormWindowState.Maximized;
             }
             else
             {
+                WindowState = FormWindowState.Normal;
                 imageDisplayBox.SizeMode = PictureBoxSizeMode.Zoom;
                 imageDisplayBox.Dock = DockStyle.Fill;
                 fitToWindowToolStripMenuItem.Checked = true;
-                FormBorderStyle = FormBorderStyle.FixedSingle;
-                SizeGripStyle = SizeGripStyle.Hide;
+                FormBorderStyle = FormBorderStyle.Sizable;
+                SizeGripStyle = SizeGripStyle.Show;
                 zoomInToolStripMenuItem.Enabled = false;
                 zoomOutToolStripMenuItem.Enabled = false;
                 resetZoomToolStripMenuItem.Enabled = false;
                 imageDisplayBox.Image = Globals.myImage.ToBitmap();
-                WindowState = FormWindowState.Normal;
             }
         }
 
