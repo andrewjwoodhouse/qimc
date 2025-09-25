@@ -11,8 +11,8 @@ namespace qimc
         [STAThread]
         static void Main()
         {
-            // Set high DPI mode for .NET 8 WinForms
-            Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
+            // Set high DPI mode for .NET 8 WinForms (more compatible)
+            Application.SetHighDpiMode(HighDpiMode.SystemAware);
             ApplicationConfiguration.Initialize();
 
             // Check if this is the first run
