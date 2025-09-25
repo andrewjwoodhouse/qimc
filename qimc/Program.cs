@@ -11,11 +11,9 @@ namespace qimc
         [STAThread]
         static void Main()
         {
-            // we need to support HighDPI devices
-            if (Environment.OSVersion.Version.Major >= 6)
-                SetProcessDPIAware();
+            // Set high DPI mode for .NET 8 WinForms
+            Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
             ApplicationConfiguration.Initialize();
-
 
             // Check if this is the first run
             if (Properties.Settings.Default.FirstRun == true)
@@ -30,8 +28,6 @@ namespace qimc
                 Properties.Settings.Default.FirstRun = false;
                 Properties.Settings.Default.Save();
             }
-
-            
 
             // handle memory allocation
             float myMaxMemPct = Properties.Settings.Default.MaxMemPct;
@@ -49,12 +45,7 @@ namespace qimc
                 MessageBox.Show(errMsg);
             }
             Application.Run(new fMain());
-
         }
-
-        //  dllimport of SetProcessDPIAware() function 
-        [System.Runtime.InteropServices.DllImport("user32.dll")]
-        private static extern bool SetProcessDPIAware();
     }
 }
 
