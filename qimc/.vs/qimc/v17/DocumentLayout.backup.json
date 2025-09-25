@@ -3,6 +3,18 @@
   "WorkspaceRootPath": "C:\\Users\\andrew\\code\\qimc\\qimc\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|c:\\users\\andrew\\code\\qimc\\qimc\\aboutbox1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|solutionrelative:aboutbox1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|C:\\Users\\andrew\\code\\qimc\\qimc\\imagedisplay.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|solutionrelative:imagedisplay.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|c:\\users\\andrew\\code\\qimc\\qimc\\imagedisplay.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|solutionrelative:imagedisplay.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|c:\\users\\andrew\\code\\qimc\\qimc\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|solutionrelative:program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
@@ -11,24 +23,12 @@
       "RelativeMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|solutionrelative:exifviewer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|c:\\users\\andrew\\code\\qimc\\qimc\\imagedisplay.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|solutionrelative:imagedisplay.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|C:\\Users\\andrew\\code\\qimc\\qimc\\imagedisplay.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
-      "RelativeMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|solutionrelative:imagedisplay.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|c:\\users\\andrew\\code\\qimc\\qimc\\form1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|solutionrelative:form1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|C:\\Users\\andrew\\code\\qimc\\qimc\\form1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
       "RelativeMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|solutionrelative:form1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|c:\\users\\andrew\\code\\qimc\\qimc\\aboutbox1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
-      "RelativeMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|solutionrelative:aboutbox1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
     },
     {
       "AbsoluteMoniker": "D:0:0:{D1F1B1E0-DB94-4920-9579-6D5A1902D25C}|qimc.csproj|c:\\users\\andrew\\code\\qimc\\qimc\\qimc.csproj||{04B8AB82-A572-4FEF-95CE-5222444B6B64}|",
@@ -114,7 +114,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 8,
+          "SelectedChildIndex": 6,
           "Children": [
             {
               "$type": "Bookmark",
@@ -173,7 +173,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 6,
+              "DocumentIndex": 0,
               "Title": "AboutBox1.cs [Design]",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\AboutBox1.cs",
               "RelativeDocumentMoniker": "AboutBox1.cs",
@@ -197,7 +197,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 3,
               "Title": "Program.cs",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\Program.cs",
               "RelativeDocumentMoniker": "Program.cs",
@@ -221,7 +221,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 1,
               "Title": "ImageDisplay.cs [Design]",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\ImageDisplay.cs",
               "RelativeDocumentMoniker": "ImageDisplay.cs",
@@ -233,7 +233,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 4,
+              "DocumentIndex": 5,
               "Title": "Form1.cs",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\Form1.cs",
               "RelativeDocumentMoniker": "Form1.cs",
@@ -246,7 +246,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 6,
               "Title": "Form1.cs [Design]",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\Form1.cs",
               "RelativeDocumentMoniker": "Form1.cs",
@@ -258,7 +258,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 4,
               "Title": "exifViewer.cs",
               "DocumentMoniker": "C:\\Users\\andrew\\code\\qimc\\qimc\\exifViewer.cs",
               "RelativeDocumentMoniker": "exifViewer.cs",
@@ -378,7 +378,8 @@
               "RelativeToolTip": "AboutBox1.Designer.cs",
               "ViewState": "AgIAABYAAAAAAAAAAAAtwBYAAAAIAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2024-10-31T09:18:29.739Z"
+              "WhenOpened": "2024-10-31T09:18:29.739Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",

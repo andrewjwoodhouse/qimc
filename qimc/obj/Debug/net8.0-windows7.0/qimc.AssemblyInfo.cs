@@ -16,7 +16,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCopyrightAttribute("(c) 2025 Andrew Woodhouse")]
 [assembly: System.Reflection.AssemblyDescriptionAttribute("Quick Image Convertor")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("4.3.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+68702ad7f4b7cff44e028c28172f2db9ad412f59")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+40171cbbea4f646a33310cbd2e155219dc49d503")]
 [assembly: System.Reflection.AssemblyProductAttribute("Quick Image Converter (qimc)")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Quick Image Converter")]
 [assembly: System.Reflection.AssemblyVersionAttribute("4.0.2")]
