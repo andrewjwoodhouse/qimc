@@ -10,15 +10,38 @@ namespace qimc
     {
         private int originalWidth;
         private int originalHeight;
+        private int initialWindowWidth;
+        private int initialWindowHeight;
+        private bool isPanning = false;
+        private Point panStartPoint;
+        private Point panStartScroll;
+        private Point lastPanScreenPoint;
 
         public ImageDisplay()
         {
             InitializeComponent();
+            fitToWindowToolStripMenuItem.CheckOnClick = true;
             Globals.myImage.AutoOrient();
             imageDisplayBox.MouseDown += imageDisplayBox_MouseDown;
-            imageDisplayBox.MouseEnter += (s, e) => imageDisplayBox.Focus();
+            imageDisplayBox.MouseEnter += imageDisplayBox_MouseEnter;
+            imageDisplayBox.MouseLeave += imageDisplayBox_MouseLeave;
             imageDisplayBox.MouseWheel += ImageDisplayBox_MouseWheelZoom;
+            imageDisplayBox.MouseMove += imageDisplayBox_MouseMove;
+            imageDisplayBox.MouseUp += imageDisplayBox_MouseUp;
             imageDisplayBox.Focus();
+        }
+
+        private void imageDisplayBox_MouseEnter(object sender, EventArgs e)
+        {
+            if (!fitToWindowToolStripMenuItem.Checked)
+                imageDisplayBox.Cursor = Cursors.Cross;
+            else
+                imageDisplayBox.Cursor = Cursors.Default;
+        }
+
+        private void imageDisplayBox_MouseLeave(object sender, EventArgs e)
+        {
+            imageDisplayBox.Cursor = Cursors.Default;
         }
 
         private void ResetImageToOriginalSize()
@@ -66,6 +89,9 @@ namespace qimc
                 Height = bmp.Height + heightDiff;
                 CenterToScreen();
             }
+            // Store the initial window size after first layout
+            initialWindowWidth = Width;
+            initialWindowHeight = Height;
             SizeGripStyle = SizeGripStyle.Show;
         }
 
@@ -274,7 +300,18 @@ namespace qimc
         private void imageDataToolStripMenuItem_Click(object sender, EventArgs e)
         {
             var img = Globals.myImage;
-            InformationBox.Show($"Width:{img.Width}\nHeight: {img.Height}\nColour Space: {img.ColorSpace}\nFormat: {img.Format}");
+            string filePath = Globals.originalFilename;
+            string fileSizeStr = "Unknown";
+            if (!string.IsNullOrEmpty(filePath) && File.Exists(filePath))
+            {
+                var fileInfo = new FileInfo(filePath);
+                double sizeKB = fileInfo.Length / 1024.0;
+                if (sizeKB > 1024)
+                    fileSizeStr = $"{sizeKB / 1024.0:F2} MB";
+                else
+                    fileSizeStr = $"{sizeKB:F2} KB";
+            }
+            InformationBox.Show($"Width: {img.Width}\nHeight: {img.Height}\nColour Space: {img.ColorSpace}\nFormat: {img.Format}\nFile Size: {fileSizeStr}", InformationBoxSound.None);
         }
 
         private void gammaToolStripMenuItem_Click(object sender, EventArgs e)
@@ -384,7 +421,6 @@ namespace qimc
             imageDisplayBox.SizeMode = PictureBoxSizeMode.AutoSize;
             FormBorderStyle = FormBorderStyle.Sizable;
             SizeGripStyle = SizeGripStyle.Show;
-            fitToWindowToolStripMenuItem.Checked = false;
             zoomInToolStripMenuItem.Enabled = true;
             zoomOutToolStripMenuItem.Enabled = true;
             new ImageAdjustments().Show();
@@ -516,56 +552,90 @@ namespace qimc
 
         private void fitToWindowToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            var screen = Screen.FromControl(this).WorkingArea;
+            WindowState = FormWindowState.Normal;
+            Width = 1388;
+            Height = 931;
+            CenterToScreen();
             if (fitToWindowToolStripMenuItem.Checked)
             {
-                imageDisplayBox.SizeMode = PictureBoxSizeMode.AutoSize;
+                // Fit to window: dock, zoom, not resizable
+                imageDisplayBox.Dock = DockStyle.Fill;
+                imageDisplayBox.SizeMode = PictureBoxSizeMode.Zoom;
+                FormBorderStyle = FormBorderStyle.FixedSingle;
+                MaximizeBox = false;
+                SizeGripStyle = SizeGripStyle.Hide;
+                zoomInToolStripMenuItem.Enabled = false;
+                zoomOutToolStripMenuItem.Enabled = false;
+                resetZoomToolStripMenuItem.Enabled = false;
+                imageDisplayBox.Image = Globals.myImage.ToBitmap();
+            }
+            else
+            {
+                // User can resize window, canvas does not scale image automatically
                 imageDisplayBox.Dock = DockStyle.None;
-                fitToWindowToolStripMenuItem.Checked = false;
+                imageDisplayBox.SizeMode = PictureBoxSizeMode.AutoSize;
                 FormBorderStyle = FormBorderStyle.Sizable;
+                MaximizeBox = true;
                 SizeGripStyle = SizeGripStyle.Show;
                 zoomInToolStripMenuItem.Enabled = true;
                 zoomOutToolStripMenuItem.Enabled = true;
                 resetZoomToolStripMenuItem.Enabled = true;
-                imageDisplayBox.Image = Globals.myImage.ToBitmap();
-                int widthDiff = Width - ClientSize.Width;
-                int heightDiff = Height - ClientSize.Height;
-                int maxClientWidth = screen.Width;
-                int maxClientHeight = screen.Height;
-                int newClientWidth = Math.Min(imageDisplayBox.Image.Width, maxClientWidth);
-                int newClientHeight = Math.Min(imageDisplayBox.Image.Height, maxClientHeight);
-                int newWindowWidth = newClientWidth + widthDiff;
-                int newWindowHeight = newClientHeight + heightDiff;
-                Width = newWindowWidth;
-                Height = newWindowHeight;
-                CenterToScreen();
-            }
-            else
-            {
-                WindowState = FormWindowState.Normal;
-                imageDisplayBox.SizeMode = PictureBoxSizeMode.Zoom;
-                imageDisplayBox.Dock = DockStyle.Fill;
-                fitToWindowToolStripMenuItem.Checked = true;
-                FormBorderStyle = FormBorderStyle.Sizable;
-                SizeGripStyle = SizeGripStyle.Show;
-                zoomInToolStripMenuItem.Enabled = false;
-                zoomOutToolStripMenuItem.Enabled = false;
-                resetZoomToolStripMenuItem.Enabled = false;
                 imageDisplayBox.Image = Globals.myImage.ToBitmap();
             }
         }
 
         private void imageDisplayBox_MouseDown(object sender, MouseEventArgs e)
         {
-            if (e.Button != MouseButtons.Right || imageDisplayBox.Image == null) return;
-            using var bitmap = new Bitmap(imageDisplayBox.Image);
-            if (e.X < bitmap.Width && e.Y < bitmap.Height)
+            if (e.Button == MouseButtons.Left && !fitToWindowToolStripMenuItem.Checked && imageDisplayBox.SizeMode == PictureBoxSizeMode.AutoSize)
             {
-                Color pixelColor = bitmap.GetPixel(e.X, e.Y);
-                if (Application.OpenForms["ImageAdjustments"] is ImageAdjustments imageAdjustments)
+                var container = imageDisplayBox.Parent;
+                if (container is ScrollableControl scrollable && (imageDisplayBox.Width > container.Width || imageDisplayBox.Height > container.Height))
                 {
-                    imageAdjustments.SetSourceColor(pixelColor);
+                    isPanning = true;
+                    panStartPoint = e.Location;
+                    panStartScroll = new Point(-scrollable.AutoScrollPosition.X, -scrollable.AutoScrollPosition.Y);
+                    lastPanScreenPoint = imageDisplayBox.PointToScreen(e.Location);
+                    imageDisplayBox.Cursor = Cursors.Cross;
                 }
+            }
+            else if (e.Button == MouseButtons.Right && imageDisplayBox.Image != null)
+            {
+                using var bitmap = new Bitmap(imageDisplayBox.Image);
+                if (e.X < bitmap.Width && e.Y < bitmap.Height)
+                {
+                    Color pixelColor = bitmap.GetPixel(e.X, e.Y);
+                    if (Application.OpenForms["ImageAdjustments"] is ImageAdjustments imageAdjustments)
+                    {
+                        imageAdjustments.SetSourceColor(pixelColor);
+                    }
+                }
+            }
+        }
+
+        private void imageDisplayBox_MouseMove(object sender, MouseEventArgs e)
+        {
+            if (isPanning && imageDisplayBox.Parent is ScrollableControl scrollable)
+            {
+                Point currentScreenPoint = imageDisplayBox.PointToScreen(e.Location);
+                int dx = currentScreenPoint.X - lastPanScreenPoint.X;
+                int dy = currentScreenPoint.Y - lastPanScreenPoint.Y;
+                int newScrollX = -scrollable.AutoScrollPosition.X - dx;
+                int newScrollY = -scrollable.AutoScrollPosition.Y - dy;
+                lastPanScreenPoint = currentScreenPoint;
+                // Use BeginInvoke for smoother UI update
+                scrollable.BeginInvoke(new Action(() =>
+                {
+                    scrollable.AutoScrollPosition = new Point(newScrollX, newScrollY);
+                }));
+            }
+        }
+
+        private void imageDisplayBox_MouseUp(object sender, MouseEventArgs e)
+        {
+            if (isPanning && e.Button == MouseButtons.Left)
+            {
+                isPanning = false;
+                imageDisplayBox.Cursor = Cursors.Default;
             }
         }
 

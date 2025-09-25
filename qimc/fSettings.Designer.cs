@@ -79,7 +79,7 @@
             // 
             // bOK
             // 
-            bOK.Location = new Point(487, 696);
+            bOK.Location = new Point(943, 671);
             bOK.Name = "bOK";
             bOK.Size = new Size(85, 36);
             bOK.TabIndex = 0;
@@ -89,7 +89,7 @@
             // 
             // bCancel
             // 
-            bCancel.Location = new Point(367, 696);
+            bCancel.Location = new Point(851, 671);
             bCancel.Name = "bCancel";
             bCancel.Size = new Size(84, 36);
             bCancel.TabIndex = 1;
@@ -436,7 +436,7 @@
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1040, 744);
+            ClientSize = new Size(1041, 717);
             Controls.Add(tbWatermarkHeight);
             Controls.Add(tbWatermarkWidth);
             Controls.Add(label17);

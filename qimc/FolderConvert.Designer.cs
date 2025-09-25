@@ -41,6 +41,7 @@
             txtFolderPath = new Label();
             cbFileAppend = new CheckBox();
             txtAppend = new TextBox();
+            progressBar1 = new ProgressBar();
             SuspendLayout();
             // 
             // bCancel
@@ -76,7 +77,7 @@
             label8.AutoSize = true;
             label8.Location = new Point(28, 92);
             label8.Name = "label8";
-            label8.Size = new Size(78, 15);
+            label8.Size = new Size(79, 15);
             label8.TabIndex = 16;
             label8.Text = "Target format";
             // 
@@ -128,7 +129,7 @@
             // txtFolderPath
             // 
             txtFolderPath.AutoSize = true;
-            txtFolderPath.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point);
+            txtFolderPath.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             txtFolderPath.Location = new Point(205, 223);
             txtFolderPath.Name = "txtFolderPath";
             txtFolderPath.Size = new Size(78, 15);
@@ -153,9 +154,18 @@
             txtAppend.TabIndex = 23;
             txtAppend.Text = "_converted";
             // 
+            // progressBar1
+            // 
+            progressBar1.Location = new Point(38, 273);
+            progressBar1.Name = "progressBar1";
+            progressBar1.Size = new Size(296, 23);
+            progressBar1.TabIndex = 24;
+            progressBar1.Visible = false;
+            // 
             // FolderConvert
             // 
             ClientSize = new Size(644, 322);
+            Controls.Add(progressBar1);
             Controls.Add(txtAppend);
             Controls.Add(cbFileAppend);
             Controls.Add(txtFolderPath);
@@ -190,5 +200,6 @@
         private Label txtFolderPath;
         private CheckBox cbFileAppend;
         private TextBox txtAppend;
+        private ProgressBar progressBar1;
     }
 }

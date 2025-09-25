@@ -144,7 +144,7 @@
             lVerTxt.Name = "lVerTxt";
             lVerTxt.Size = new Size(51, 21);
             lVerTxt.TabIndex = 9;
-            lVerTxt.Text = "v4.1.0";
+            lVerTxt.Text = "v4.3.0";
             // 
             // AboutBox1
             // 

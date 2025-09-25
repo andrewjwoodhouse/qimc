@@ -150,11 +150,11 @@ namespace qimc
                             }
                         }
                     }
-                    MessageBox.Show("EXIF data exported successfully.", "Export Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show("EXIF data exported successfully.", "Export Complete", MessageBoxButtons.OK, MessageBoxIcon.None);
                 }
                 else
                 {
-                    MessageBox.Show("No EXIF data found to export.", "Export Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("No EXIF data found to export.", "Export Failed", MessageBoxButtons.OK, MessageBoxIcon.None);
                 }
             }
         }

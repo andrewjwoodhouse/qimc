@@ -23,8 +23,8 @@ namespace qimc
         public static string originalFilename = null;
         public static uint mySkewPct = 40;
         public static float myMaxMemPct = 0.25F;
-        public static string folderConvExt = "jpg"; // source extension for folder conversion
-        public static string folderConvExtTarget = "jpg"; // target format for folder conversion
+        public static string folderConvExt = "Jpeg"; // source extension for folder conversion
+        public static string folderConvExtTarget = "Jpeg"; // target format for folder conversion
         public static string folderPath = "";
         
 

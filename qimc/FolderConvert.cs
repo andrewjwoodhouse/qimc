@@ -5,6 +5,8 @@ namespace qimc
 {
     public partial class FolderConvert : Form
     {
+        private System.Threading.CancellationTokenSource _cts;
+
         public FolderConvert()
         {
             InitializeComponent();
@@ -41,6 +43,7 @@ namespace qimc
 
         private void bCancel_Click(object sender, EventArgs e)
         {
+            _cts?.Cancel();
             this.Close();
         }
 
@@ -60,72 +63,101 @@ namespace qimc
 
 
 
-        private void bOK_Click(object sender, EventArgs e)
+        private async void bOK_Click(object sender, EventArgs e)
         {
-
             if (txtFolderPath.Text == "Not selected")
             {
                 MessageBox.Show("Please select folder and format");
                 return;
             }
 
-
             string folderFileExt = cbFolderExtSel.SelectedItem.ToString(); // source format
             Globals.folderConvExt = folderFileExt;
-
             string folderFileExtTgt = cbFolderExtSelTarget.SelectedItem.ToString(); // target format
             Globals.folderConvExtTarget = folderFileExtTgt;
-            string imgFormat = string.Empty;
-            string fileToWrite = string.Empty;
-            string newFile = string.Empty;
 
             string[] extensions = { ".jpeg", ".jpg", ".JPEG", ".JPG", ".TIF", ".TIFF", ".tif", ".tiff", ".BMP", ".bmp", ".PNG", ".png", ".HEIC", ".heic", ".heif", ".HEIF", ".webp", ".WEBP", ".WebP", ".PSD", ".psd", ".PCX", ".pcx" };
             var files = Directory.EnumerateFiles(Globals.folderPath)
                                  .Where(file => extensions.Any(x => file.EndsWith(x, StringComparison.OrdinalIgnoreCase)))
                                  .ToList();
 
-
-            string confirmTxt = "Convert all " + Globals.folderConvExt + " images to " + Globals.folderConvExtTarget + " images in folder: " + Globals.folderPath + "?";
-            DialogResult userConfirmChoice = MessageBox.Show(confirmTxt, "Confirm", MessageBoxButtons.YesNo);
-            switch (userConfirmChoice)
+            if (files.Count == 0)
             {
-                case DialogResult.Yes:
+                MessageBox.Show("No supported image files found in the selected folder.");
+                return;
+            }
 
-                    // this code will look at each file in the directory and extract the image file type
-                    // it doesn't rely on the file extension - this is a good thing
+            string confirmTxt = $"Convert all {Globals.folderConvExt} images to {Globals.folderConvExtTarget} images in folder: {Globals.folderPath}?";
+            DialogResult userConfirmChoice = MessageBox.Show(confirmTxt, "Confirm", MessageBoxButtons.YesNo);
+            if (userConfirmChoice == DialogResult.No)
+            {
+                this.Close();
+                return;
+            }
 
-                    foreach (string file in files)
+            progressBar1.Minimum = 0;
+            progressBar1.Maximum = files.Count;
+            progressBar1.Value = 0;
+            progressBar1.Visible = true;
+
+            int successCount = 0, failCount = 0;
+            var errors = new List<string>();
+
+            _cts = new System.Threading.CancellationTokenSource();
+            var token = _cts.Token;
+            var progress = new Progress<int>(value =>
+            {
+                progressBar1.Value = value;
+            });
+
+            Cursor = Cursors.WaitCursor;
+            try
+            {
+                await Task.Run(() =>
+                {
+                    int processed = 0;
+                    foreach (var file in files)
                     {
-                        Cursor = Cursors.WaitCursor;
-                        // get file format
-                        MagickImage tmpImg = new MagickImage(file);
-                        imgFormat = tmpImg.Format.ToString();
-                        // we only want to convert images of the specified format - that is where imgFormat = Globals.folderConvExt                        
-
-                        if (imgFormat == Globals.folderConvExt)
+                        if (token.IsCancellationRequested)
+                            break;
+                        try
                         {
-                            tmpImg.Format = (MagickFormat)Enum.Parse(typeof(MagickFormat), Globals.folderConvExtTarget, true);
-                            if (cbFileAppend.Checked == true)
+                            using var tmpImg = new MagickImage(file);
+                            var imgFormat = tmpImg.Format.ToString();
+                            if (imgFormat.Equals(Globals.folderConvExt, StringComparison.OrdinalIgnoreCase))
                             {
-                                newFile = file + txtAppend.Text + "." + Globals.folderConvExtTarget;
-                                Debug.WriteLine("new filename: ", newFile);
+                                tmpImg.Format = (MagickFormat)Enum.Parse(typeof(MagickFormat), Globals.folderConvExtTarget, true);
+                                string newFile = file + (cbFileAppend.InvokeRequired ? (string)cbFileAppend.Invoke(new Func<string>(() => cbFileAppend.Checked ? txtAppend.Text : string.Empty)) : (cbFileAppend.Checked ? txtAppend.Text : string.Empty)) + "." + Globals.folderConvExtTarget;
+                                tmpImg.Write(newFile);
+                                System.Threading.Interlocked.Increment(ref successCount);
                             }
-                            else
-                            {
-                                newFile = file + "." + Globals.folderConvExtTarget;
-                                Debug.WriteLine("new filename: ", newFile);
-                            }
-                            tmpImg.Write(newFile);
                         }
+                        catch (Exception ex)
+                        {
+                            System.Threading.Interlocked.Increment(ref failCount);
+                            lock (errors) { errors.Add($"{file}: {ex.Message}"); }
+                        }
+                        processed++;
+                        ((IProgress<int>)progress).Report(processed);
                     }
-                    // end user choice dialog switch switch
-                    break;
-                case DialogResult.No:
-                    this.Close();
-                    break;
+                }, token);
+            }
+            catch (OperationCanceledException)
+            {
+                MessageBox.Show("Image conversion canceled.");
+                progressBar1.Visible = false;
+                Cursor = Cursors.Default;
+                this.Close();
+                return;
             }
             Cursor = Cursors.Default;
-            MessageBox.Show("Image conversion done.");
+            progressBar1.Visible = false;
+
+            string resultMsg = $"Image conversion done.\nSuccess: {successCount}, Failed: {failCount}";
+            if (failCount > 0)
+                resultMsg += "\n\nErrors:\n" + string.Join("\n", errors);
+            MessageBox.Show(resultMsg);
+
             // open explorer window into Globals.folderPath so user can see....
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo()
             {
@@ -135,7 +167,6 @@ namespace qimc
             });
 
             this.Close();
-
         }
 
 
