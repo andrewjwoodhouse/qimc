@@ -57,7 +57,7 @@
             // bSelectFolder
             // 
             bSelectFolder.Image = Properties.Resources.icons8_pictures_folder_40;
-            bSelectFolder.Location = new Point(228, 142);
+            bSelectFolder.Location = new Point(118, 142);
             bSelectFolder.Name = "bSelectFolder";
             bSelectFolder.Size = new Size(50, 50);
             bSelectFolder.TabIndex = 1;
@@ -101,7 +101,7 @@
             // label1
             // 
             label1.AutoSize = true;
-            label1.Location = new Point(133, 160);
+            label1.Location = new Point(38, 160);
             label1.Name = "label1";
             label1.Size = new Size(40, 15);
             label1.TabIndex = 18;

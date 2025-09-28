@@ -68,6 +68,12 @@
             label19 = new Label();
             groupBox2 = new GroupBox();
             groupBox3 = new GroupBox();
+            label9 = new Label();
+            button2 = new Button();
+            cbEnableOCR = new CheckBox();
+            folderBrowserDialogOCRPath = new FolderBrowserDialog();
+            txtOCRDataPath = new Label();
+            groupBox4 = new GroupBox();
             groupBox1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)settingSkewPct).BeginInit();
             ((System.ComponentModel.ISupportInitialize)numericQuantizeColours).BeginInit();
@@ -75,6 +81,7 @@
             ((System.ComponentModel.ISupportInitialize)watermarkTransparency).BeginInit();
             groupBox2.SuspendLayout();
             groupBox3.SuspendLayout();
+            groupBox4.SuspendLayout();
             SuspendLayout();
             // 
             // bOK
@@ -427,10 +434,61 @@
             groupBox3.Controls.Add(settingSkewPct);
             groupBox3.Location = new Point(12, 244);
             groupBox3.Name = "groupBox3";
-            groupBox3.Size = new Size(439, 406);
+            groupBox3.Size = new Size(439, 210);
             groupBox3.TabIndex = 42;
             groupBox3.TabStop = false;
             groupBox3.Text = "Image Processing Settings";
+            // 
+            // label9
+            // 
+            label9.AutoSize = true;
+            label9.Location = new Point(17, 75);
+            label9.Name = "label9";
+            label9.Size = new Size(155, 15);
+            label9.TabIndex = 43;
+            label9.Text = "Tesseract OCR Training Data";
+            // 
+            // button2
+            // 
+            button2.Location = new Point(17, 104);
+            button2.Name = "button2";
+            button2.Size = new Size(75, 23);
+            button2.TabIndex = 44;
+            button2.Text = "Select";
+            button2.UseVisualStyleBackColor = true;
+            button2.Click += button2_Click_1;
+            // 
+            // cbEnableOCR
+            // 
+            cbEnableOCR.AutoSize = true;
+            cbEnableOCR.Location = new Point(23, 35);
+            cbEnableOCR.Name = "cbEnableOCR";
+            cbEnableOCR.Size = new Size(88, 19);
+            cbEnableOCR.TabIndex = 45;
+            cbEnableOCR.Text = "Enable OCR";
+            cbEnableOCR.UseVisualStyleBackColor = true;
+            // 
+            // txtOCRDataPath
+            // 
+            txtOCRDataPath.AutoSize = true;
+            txtOCRDataPath.Location = new Point(191, 75);
+            txtOCRDataPath.Name = "txtOCRDataPath";
+            txtOCRDataPath.Size = new Size(12, 15);
+            txtOCRDataPath.TabIndex = 46;
+            txtOCRDataPath.Text = "-";
+            // 
+            // groupBox4
+            // 
+            groupBox4.Controls.Add(txtOCRDataPath);
+            groupBox4.Controls.Add(cbEnableOCR);
+            groupBox4.Controls.Add(button2);
+            groupBox4.Controls.Add(label9);
+            groupBox4.Location = new Point(12, 485);
+            groupBox4.Name = "groupBox4";
+            groupBox4.Size = new Size(439, 165);
+            groupBox4.TabIndex = 47;
+            groupBox4.TabStop = false;
+            groupBox4.Text = "OCR (Experimental)";
             // 
             // fSettings
             // 
@@ -450,6 +508,7 @@
             Controls.Add(groupBox1);
             Controls.Add(groupBox2);
             Controls.Add(groupBox3);
+            Controls.Add(groupBox4);
             Name = "fSettings";
             Text = "Settings";
             Load += fSettings_Load_1;
@@ -463,6 +522,8 @@
             groupBox2.PerformLayout();
             groupBox3.ResumeLayout(false);
             groupBox3.PerformLayout();
+            groupBox4.ResumeLayout(false);
+            groupBox4.PerformLayout();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -508,5 +569,11 @@
         private Label label19;
         private GroupBox groupBox2;
         private GroupBox groupBox3;
+        private Label label9;
+        private Button button2;
+        private CheckBox cbEnableOCR;
+        private FolderBrowserDialog folderBrowserDialogOCRPath;
+        private Label txtOCRDataPath;
+        private GroupBox groupBox4;
     }
 }

@@ -166,5 +166,29 @@ namespace qimc.Properties {
                 this["FirstRun"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string OCRDataPath {
+            get {
+                return ((string)(this["OCRDataPath"]));
+            }
+            set {
+                this["OCRDataPath"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool OCREnabled {
+            get {
+                return ((bool)(this["OCREnabled"]));
+            }
+            set {
+                this["OCREnabled"] = value;
+            }
+        }
     }
 }

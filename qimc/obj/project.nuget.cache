@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "fw968EI/SUk=",
+  "dgSpecHash": "EbIrkNayGgQ=",
   "success": true,
   "projectFilePath": "C:\\Users\\andrew\\code\\qimc\\qimc\\qimc.csproj",
   "expectedPackageFiles": [
@@ -11,7 +11,9 @@
     "C:\\Users\\andrew\\.nuget\\packages\\magick.net.systemdrawing\\8.0.10\\magick.net.systemdrawing.8.0.10.nupkg.sha512",
     "C:\\Users\\andrew\\.nuget\\packages\\magick.net.systemwindowsmedia\\8.0.10\\magick.net.systemwindowsmedia.8.0.10.nupkg.sha512",
     "C:\\Users\\andrew\\.nuget\\packages\\microsoft.win32.systemevents\\8.0.0\\microsoft.win32.systemevents.8.0.0.nupkg.sha512",
-    "C:\\Users\\andrew\\.nuget\\packages\\system.drawing.common\\8.0.19\\system.drawing.common.8.0.19.nupkg.sha512"
+    "C:\\Users\\andrew\\.nuget\\packages\\system.drawing.common\\8.0.19\\system.drawing.common.8.0.19.nupkg.sha512",
+    "C:\\Users\\andrew\\.nuget\\packages\\system.reflection.emit\\4.7.0\\system.reflection.emit.4.7.0.nupkg.sha512",
+    "C:\\Users\\andrew\\.nuget\\packages\\tesseract\\5.2.0\\tesseract.5.2.0.nupkg.sha512"
   ],
   "logs": []
 }

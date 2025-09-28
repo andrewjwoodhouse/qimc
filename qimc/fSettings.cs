@@ -88,6 +88,14 @@ namespace qimc
             Globals.mySkewPct = mySettingSkewPct;
             settingSkewPct.Value = mySettingSkewPct;
 
+            // OCR settings
+            string mySettingOCRDataPath = Properties.Settings.Default.OCRDataPath; // get from properties
+            Globals.ocrDataPath = mySettingOCRDataPath; // set value in globals
+            txtOCRDataPath.Text = mySettingOCRDataPath; // set value on form
+            bool mySettingOCREnabled = Properties.Settings.Default.OCREnabled; // get from properties
+            Globals.OCREnabled = mySettingOCREnabled; // set value in globals
+            cbEnableOCR.Checked = mySettingOCREnabled; // set value on form
+
         }
 
         private void fSettings_Load(object sender, EventArgs e)
@@ -137,6 +145,13 @@ namespace qimc
             Globals.waterMarkHeight = Convert.ToUInt32(tbWatermarkHeight.Text);
             Globals.waterMarkTransparency = (int)watermarkTransparency.Value;
             Globals.waterMarkLocation = comboBoxWatermarkLoc.SelectedIndex;
+
+            // OCR enabled
+            Properties.Settings.Default.OCREnabled = cbEnableOCR.Checked;   
+            Globals.OCREnabled = cbEnableOCR.Checked;
+            // OCR data path
+            Properties.Settings.Default.OCRDataPath = txtOCRDataPath.Text;
+            Globals.ocrDataPath = txtOCRDataPath.Text;
 
             // write a debug line on how much memory we are allocating
             // convert to GB by dividing by 1024^3
@@ -239,6 +254,29 @@ namespace qimc
         private void fSettings_Load_1(object sender, EventArgs e)
         {
 
+        }
+
+        private void button2_Click_1(object sender, EventArgs e)
+        {
+            // display folderBrowserDialogOCRPath
+            folderBrowserDialogOCRPath.ShowDialog(this);
+            string ocrFolder = folderBrowserDialogOCRPath.SelectedPath;
+            Globals.ocrDataPath = ocrFolder;
+            txtOCRDataPath.Text = ocrFolder; 
+            Properties.Settings.Default.OCRDataPath = ocrFolder;
+
+        }
+
+        private void cbEnableOCR_CheckedChanged(object sender, EventArgs e)
+        {
+        Globals.OCREnabled = cbEnableOCR.Checked;
+        Properties.Settings.Default.OCREnabled = cbEnableOCR.Checked;
+
+            // Update the OCR menu item in the ImageDisplay form
+            if (Application.OpenForms["ImageDisplay"] is ImageDisplay imageDisplay)
+            {
+                imageDisplay.SetOCRMenuItemState(cbEnableOCR.Checked);
+            }
         }
     }
 }

@@ -3,6 +3,7 @@ using ImageMagick.Drawing;
 using InfoBox;
 using System.Drawing.Imaging;
 using System.Drawing.Text;
+using Tesseract;
 
 namespace qimc
 {
@@ -21,6 +22,14 @@ namespace qimc
         {
             InitializeComponent();
             fitToWindowToolStripMenuItem.CheckOnClick = true;
+
+            // Initialize OCR settings
+            Globals.ocrDataPath = Properties.Settings.Default.OCRDataPath;
+            Globals.OCREnabled = Properties.Settings.Default.OCREnabled;
+
+            // Ensure OCR menu item state matches the settings
+            SetOCRMenuItemState(Globals.OCREnabled);
+
             Globals.myImage.AutoOrient();
             imageDisplayBox.MouseDown += imageDisplayBox_MouseDown;
             imageDisplayBox.MouseEnter += imageDisplayBox_MouseEnter;
@@ -695,6 +704,145 @@ namespace qimc
             if (Globals.waterMarkLocation >= 0 && Globals.waterMarkLocation < gravities.Length)
                 Globals.myImage.Composite(caption, gravities[Globals.waterMarkLocation], CompositeOperator.Over);
             imageDisplayBox.Image = Globals.myImage.ToBitmap();
+        }
+
+        private void vignetteToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            // Apply vignette effect
+            Cursor.Current = Cursors.WaitCursor;
+            Globals.myImage.Vignette();
+            imageDisplayBox.Image = Globals.myImage.ToBitmap();
+            Cursor.Current = Cursors.Default;
+
+        }
+
+        private void cartoonifyToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            // Apply cartoonify effect (simulate with edge detection + posterize)
+            Cursor.Current = Cursors.WaitCursor;
+            // Clone the image to avoid destructive changes if needed
+            using (var temp = Globals.myImage.Clone())
+            {
+                // Apply edge detection (e.g., Canny edge)
+                temp.CannyEdge();
+                // Posterize to reduce color count (cartoon effect)
+                temp.Posterize(8);
+                // Optionally blend edges with original for a cartoon look
+                Globals.myImage.Composite(temp, CompositeOperator.Over);
+            }
+            imageDisplayBox.Image = Globals.myImage.ToBitmap();
+            Cursor.Current = Cursors.Default;
+        }
+
+        private void cropToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Cursor.Current = Cursors.WaitCursor;
+            new CropForm().ShowDialog();
+            Cursor.Current = Cursors.Default;
+
+        }
+
+        public void UpdateImage(MagickImage newImage)
+        {
+            if (imageDisplayBox != null)
+            {
+                imageDisplayBox.Image = newImage.ToBitmap();
+            }
+        }
+
+        // Add this method to handle resizing when the window is maximized
+        protected override void OnResize(EventArgs e)
+        {
+            base.OnResize(e);
+
+            if (fitToWindowToolStripMenuItem.Checked && imageDisplayBox != null)
+            {
+                imageDisplayBox.Dock = DockStyle.Fill;
+                imageDisplayBox.SizeMode = PictureBoxSizeMode.Zoom;
+            }
+        }
+
+        private void oCRToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                Cursor.Current = Cursors.WaitCursor;
+
+                // Clone the image to avoid modifying the original
+                using var ocrImage = Globals.myImage.Clone();
+
+                // Preprocess the image
+                ocrImage.Grayscale(); // Convert to grayscale
+                ocrImage.Format = MagickFormat.Png; // Ensure compatibility with Tesseract
+                ocrImage.Resize(ocrImage.Width * 4, ocrImage.Height * 4); // Upscale for better text clarity
+                ocrImage.Deskew(new Percentage(40)); // Deskew the image                
+                ocrImage.Sharpen(); // Sharpen the image                
+                ocrImage.Despeckle(); // Remove noise
+                ocrImage.ContrastStretch(new Percentage(5), new Percentage(95)); // Enhance contrast
+                ocrImage.Normalize(); // Normalize brightness and contrast
+
+                // Write the preprocessed image to a memory stream
+                using var ms = new MemoryStream();
+                ocrImage.Write(ms);
+                ms.Position = 0;
+
+                // Initialize Tesseract engine with configuration
+                using var engine = new Tesseract.TesseractEngine(Globals.ocrDataPath, "eng", Tesseract.EngineMode.LstmOnly);
+                engine.SetVariable("tessedit_char_whitelist", "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ .,&-'/"); // Limit recognized characters
+                engine.SetVariable("preserve_interword_spaces", "1"); // Preserve spaces between words
+                engine.SetVariable("user_defined_dpi", "300"); // Set DPI for better accuracy
+                engine.DefaultPageSegMode = Tesseract.PageSegMode.Auto; 
+                
+
+                // Perform OCR
+                using var img = Tesseract.Pix.LoadFromMemory(ms.ToArray());
+                using var page = engine.Process(img);
+                string text = page.GetText();
+
+                // Handle empty OCR output
+                if (string.IsNullOrWhiteSpace(text))
+                {
+                    MessageBox.Show("No text was detected in the image. Please check the image quality or preprocessing steps.", "OCR Result", MessageBoxButtons.OK, MessageBoxIcon.None);
+                    return;
+                }
+
+                // Display the OCR results in a new form
+                var textForm = new Form
+                {
+                    Text = "OCR Result",
+                    Size = new Size(600, 400),
+                    StartPosition = FormStartPosition.CenterParent
+                };
+                var textBox = new TextBox
+                {
+                    Multiline = true,
+                    ReadOnly = true,
+                    Dock = DockStyle.Fill,
+                    ScrollBars = ScrollBars.Both,
+                    Text = text,
+                    Font = new Font("Consolas", 10),
+                    BackColor = Color.White,
+                    ForeColor = Color.Black
+                };
+                textForm.Controls.Add(textBox);
+                textForm.ShowDialog();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error during OCR: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                Cursor.Current = Cursors.Default;
+            }
+        }
+
+        public void SetOCRMenuItemState(bool isEnabled)
+        {
+            if (oCRToolStripMenuItem != null)
+            {
+                oCRToolStripMenuItem.Enabled = isEnabled;
+            }
         }
     }
 }

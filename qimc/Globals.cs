@@ -26,7 +26,11 @@ namespace qimc
         public static string folderConvExt = "Jpeg"; // source extension for folder conversion
         public static string folderConvExtTarget = "Jpeg"; // target format for folder conversion
         public static string folderPath = "";
-        
+        public static string ocrDataPath = "";
+        public static string ocrLang = "eng";   // future use
+        public static bool OCREnabled = false; 
+
+
 
     }
 }

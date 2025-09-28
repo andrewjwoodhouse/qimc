@@ -69,6 +69,10 @@
             "Magick.NET.SystemWindowsMedia": {
               "target": "Package",
               "version": "[8.0.10, )"
+            },
+            "Tesseract": {
+              "target": "Package",
+              "version": "[5.2.0, )"
             }
           },
           "imports": [
