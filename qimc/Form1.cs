@@ -1,4 +1,5 @@
 using ImageMagick;
+using System;
 using System.Diagnostics;
 
 namespace qimc
@@ -13,6 +14,8 @@ namespace qimc
             Globals.myTempPath = tempPath;
             Properties.Settings.Default.TempDirectory = tempPath;
             Debug.WriteLine(tempPath);
+
+            CheckGhostscriptInstallation();
         }
 
         private void exitToolStripMenuItem_Click(object sender, EventArgs e)
@@ -73,9 +76,12 @@ namespace qimc
 
         private void button1_Click(object sender, EventArgs e)
         {
-            // open a file
+            // Configure the OpenFileDialog to show only supported image file types
+            openFileDialog1.Filter = "Image Files (*.jpg;*.jpeg;*.png;*.bmp;*.gif;*.tiff;*.tif;*.webp;*.heic;*.heif; *.tga; *.avif)|*.jpg;*.jpeg;*.png;*.bmp;*.gif;*.tiff;*.tif;*.webp;*.heic;*.heif; *.tga; *.avif";
+            openFileDialog1.Title = "Open Image File";
+
+            // Open a file
             DialogResult fileOpen = openFileDialog1.ShowDialog();
-            
 
             if (fileOpen == DialogResult.OK)
             {
@@ -92,10 +98,10 @@ namespace qimc
                 return;
             }
 
-            // now we need to display the image
+            // Now we need to display the image
             ImageDisplay myImageDisplay = new ImageDisplay();
             myImageDisplay.FormClosed += (s, args) => { bOpen.Enabled = true; };
-            myImageDisplay.Show(); 
+            myImageDisplay.Show();
 
             try
             {
@@ -103,12 +109,11 @@ namespace qimc
                 Cursor = Cursors.Default;
 
                 myImageDisplay.Show();
-
             }
-            catch { MessageBox.Show("Error loading image file. Likely format unsupported."); }
-
-
-
+            catch
+            {
+                MessageBox.Show("Error loading image file. Unsupported format.");
+            }
         }
 
         private void bSettings_Click(object sender, EventArgs e)
@@ -123,6 +128,45 @@ namespace qimc
             folderConvert.ShowDialog();
         }
 
+        private void CheckGhostscriptInstallation()
+        {
+            if (GhostscriptChecker.IsGhostscriptInstalled())
+            {
+                Console.WriteLine("Ghostscript is installed.");
+            }
+            else
+            {
+                Console.WriteLine("Ghostscript is not installed or not in PATH.");
+            }
+        }
+    }
 
+    public static class GhostscriptChecker
+    {
+        public static bool IsGhostscriptInstalled()
+        {
+            try
+            {
+                // Create a process to check for Ghostscript
+                Process process = new Process();
+                process.StartInfo.FileName = "gswin64c.exe"; // Ghostscript executable
+                process.StartInfo.Arguments = "-version"; // Check version
+                process.StartInfo.RedirectStandardOutput = true;
+                process.StartInfo.UseShellExecute = false;
+                process.StartInfo.CreateNoWindow = true;
+
+                process.Start();
+                string output = process.StandardOutput.ReadToEnd();
+                process.WaitForExit();
+
+                // If the process exits successfully, Ghostscript is installed
+                return process.ExitCode == 0 && !string.IsNullOrEmpty(output);
+            }
+            catch
+            {
+                // If an exception occurs, Ghostscript is not installed or not in PATH
+                return false;
+            }
+        }
     }
 }

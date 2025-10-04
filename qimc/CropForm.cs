@@ -17,12 +17,11 @@ namespace qimc
         public CropForm()
         {
             Text = "Crop Image";
-            Width = 800;
-            Height = 600;
+            WindowState = FormWindowState.Maximized; // Maximize the window
 
             pictureBox = new PictureBox
             {
-                Dock = DockStyle.Fill,
+                Dock = DockStyle.Fill, // Make the PictureBox fill the entire window
                 Image = MagickImageToBitmap(Globals.myImage),
                 SizeMode = PictureBoxSizeMode.Zoom
             };
@@ -147,8 +146,8 @@ namespace qimc
                     }
                 }
 
-                MessageBox.Show("Image cropped successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.None);
-                cropButton.Enabled = false;
+                //MessageBox.Show("Image cropped successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.None);
+                //cropButton.Enabled = false;
                 // close this window
                 this.Close();
 
