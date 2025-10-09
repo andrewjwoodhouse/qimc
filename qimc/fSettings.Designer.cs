@@ -74,6 +74,7 @@
             folderBrowserDialogOCRPath = new FolderBrowserDialog();
             txtOCRDataPath = new Label();
             groupBox4 = new GroupBox();
+            bDlTestData = new Button();
             groupBox1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)settingSkewPct).BeginInit();
             ((System.ComponentModel.ISupportInitialize)numericQuantizeColours).BeginInit();
@@ -479,6 +480,7 @@
             // 
             // groupBox4
             // 
+            groupBox4.Controls.Add(bDlTestData);
             groupBox4.Controls.Add(txtOCRDataPath);
             groupBox4.Controls.Add(cbEnableOCR);
             groupBox4.Controls.Add(button2);
@@ -489,6 +491,16 @@
             groupBox4.TabIndex = 47;
             groupBox4.TabStop = false;
             groupBox4.Text = "OCR (Experimental)";
+            // 
+            // bDlTestData
+            // 
+            bDlTestData.Location = new Point(224, 31);
+            bDlTestData.Name = "bDlTestData";
+            bDlTestData.Size = new Size(159, 23);
+            bDlTestData.TabIndex = 47;
+            bDlTestData.Text = "Download Training Data";
+            bDlTestData.UseVisualStyleBackColor = true;
+            bDlTestData.Click += bDlTestData_Click;
             // 
             // fSettings
             // 
@@ -575,5 +587,6 @@
         private FolderBrowserDialog folderBrowserDialogOCRPath;
         private Label txtOCRDataPath;
         private GroupBox groupBox4;
+        private Button bDlTestData;
     }
 }

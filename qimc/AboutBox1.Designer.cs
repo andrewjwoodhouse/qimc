@@ -39,6 +39,7 @@
             linkLabel1 = new LinkLabel();
             textBox2 = new TextBox();
             lVerTxt = new Label();
+            label5 = new Label();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             ((System.ComponentModel.ISupportInitialize)pictureBox2).BeginInit();
             SuspendLayout();
@@ -96,7 +97,7 @@
             textBox1.BackColor = SystemColors.Control;
             textBox1.BorderStyle = BorderStyle.None;
             textBox1.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            textBox1.Location = new Point(30, 218);
+            textBox1.Location = new Point(95, 185);
             textBox1.Multiline = true;
             textBox1.Name = "textBox1";
             textBox1.Size = new Size(643, 77);
@@ -106,16 +107,17 @@
             // label4
             // 
             label4.AutoSize = true;
-            label4.Location = new Point(299, 407);
+            label4.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            label4.Location = new Point(301, 334);
             label4.Name = "label4";
-            label4.Size = new Size(136, 15);
+            label4.Size = new Size(129, 13);
             label4.TabIndex = 6;
             label4.Text = "Powered by Magick.NET";
             // 
             // pictureBox2
             // 
             pictureBox2.Image = Properties.Resources.Magick_NET_icon;
-            pictureBox2.Location = new Point(255, 396);
+            pictureBox2.Location = new Point(257, 323);
             pictureBox2.Name = "pictureBox2";
             pictureBox2.Size = new Size(38, 34);
             pictureBox2.SizeMode = PictureBoxSizeMode.StretchImage;
@@ -144,13 +146,24 @@
             lVerTxt.Name = "lVerTxt";
             lVerTxt.Size = new Size(51, 21);
             lVerTxt.TabIndex = 9;
-            lVerTxt.Text = "v4.4.0";
+            lVerTxt.Text = "v4.5.1";
+            // 
+            // label5
+            // 
+            label5.AutoSize = true;
+            label5.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            label5.Location = new Point(257, 371);
+            label5.Name = "label5";
+            label5.Size = new Size(210, 13);
+            label5.TabIndex = 10;
+            label5.Text = "OCR functionality powered by Tesseract";
             // 
             // AboutBox1
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 450);
+            Controls.Add(label5);
             Controls.Add(lVerTxt);
             Controls.Add(textBox2);
             Controls.Add(pictureBox2);
@@ -182,5 +195,6 @@
         private LinkLabel linkLabel1;
         private TextBox textBox2;
         private Label lVerTxt;
+        private Label label5;
     }
 }

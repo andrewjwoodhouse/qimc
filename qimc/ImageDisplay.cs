@@ -17,7 +17,7 @@ namespace qimc
         private Point panStartPoint;
         private Point panStartScroll;
         private Point lastPanScreenPoint;
-
+        
         public ImageDisplay()
         {
             InitializeComponent();
@@ -788,7 +788,7 @@ namespace qimc
 
                 // Initialize Tesseract engine with configuration
                 using var engine = new Tesseract.TesseractEngine(Globals.ocrDataPath, "eng", Tesseract.EngineMode.LstmOnly);
-                engine.SetVariable("tessedit_char_whitelist", "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ .,&-'/"); // Limit recognized characters
+                engine.SetVariable("tessedit_char_whitelist", "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ .,&-'/\"()/;"); // Limit recognized characters                                                                                                                                              
                 engine.SetVariable("preserve_interword_spaces", "1"); // Preserve spaces between words
                 engine.SetVariable("user_defined_dpi", "300"); // Set DPI for better accuracy
                 engine.DefaultPageSegMode = Tesseract.PageSegMode.Auto; 
@@ -802,7 +802,7 @@ namespace qimc
                 // Handle empty OCR output
                 if (string.IsNullOrWhiteSpace(text))
                 {
-                    MessageBox.Show("No text was detected in the image. Please check the image quality or preprocessing steps.", "OCR Result", MessageBoxButtons.OK, MessageBoxIcon.None);
+                    MessageBox.Show("No text was detected in the image.", "OCR Result", MessageBoxButtons.OK, MessageBoxIcon.None);
                     return;
                 }
 
@@ -825,6 +825,20 @@ namespace qimc
                     ForeColor = Color.Black
                 };
                 textForm.Controls.Add(textBox);
+                // add a button to copy text to clipboard
+                var copyButton = new Button
+                {
+                    Text = "Copy to Clipboard",
+                    Dock = DockStyle.Bottom,
+                    Height = 30
+                };
+                copyButton.Click += (s, args) =>
+                {
+                    Clipboard.SetText(textBox.Text);
+                    // MessageBox.Show("Text copied to clipboard.", "Copied", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                };
+                textForm.Controls.Add(copyButton);
+
                 textForm.ShowDialog();
             }
             catch (Exception ex)

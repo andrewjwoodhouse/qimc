@@ -147,7 +147,7 @@ namespace qimc
             Globals.waterMarkLocation = comboBoxWatermarkLoc.SelectedIndex;
 
             // OCR enabled
-            Properties.Settings.Default.OCREnabled = cbEnableOCR.Checked;   
+            Properties.Settings.Default.OCREnabled = cbEnableOCR.Checked;
             Globals.OCREnabled = cbEnableOCR.Checked;
             // OCR data path
             Properties.Settings.Default.OCRDataPath = txtOCRDataPath.Text;
@@ -262,20 +262,37 @@ namespace qimc
             folderBrowserDialogOCRPath.ShowDialog(this);
             string ocrFolder = folderBrowserDialogOCRPath.SelectedPath;
             Globals.ocrDataPath = ocrFolder;
-            txtOCRDataPath.Text = ocrFolder; 
+            txtOCRDataPath.Text = ocrFolder;
             Properties.Settings.Default.OCRDataPath = ocrFolder;
 
         }
 
         private void cbEnableOCR_CheckedChanged(object sender, EventArgs e)
         {
-        Globals.OCREnabled = cbEnableOCR.Checked;
-        Properties.Settings.Default.OCREnabled = cbEnableOCR.Checked;
+            Globals.OCREnabled = cbEnableOCR.Checked;
+            Properties.Settings.Default.OCREnabled = cbEnableOCR.Checked;
 
             // Update the OCR menu item in the ImageDisplay form
             if (Application.OpenForms["ImageDisplay"] is ImageDisplay imageDisplay)
             {
                 imageDisplay.SetOCRMenuItemState(cbEnableOCR.Checked);
+            }
+        }
+
+        private void bDlTestData_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                var psi = new ProcessStartInfo
+                {
+                    FileName = "https://github.com/tesseract-ocr/tessdata",
+                    UseShellExecute = true // Ensures the URL is opened in the default browser
+                };
+                Process.Start(psi);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Failed to open the URL. Error: {ex.Message}");
             }
         }
     }
