@@ -77,8 +77,12 @@ namespace qimc
         private void button1_Click(object sender, EventArgs e)
         {
             // Configure the OpenFileDialog to show only supported image file types
-            openFileDialog1.Filter = "Image Files (*.jpg;*.jpeg;*.png;*.bmp;*.gif;*.tiff;*.tif;*.webp;*.heic;*.heif; *.tga; *.avif)|*.jpg;*.jpeg;*.png;*.bmp;*.gif;*.tiff;*.tif;*.webp;*.heic;*.heif; *.tga; *.avif";
+            openFileDialog1.Filter = "Image Files (*.jpg;*.jpeg;*.png;*.bmp;*.gif;*.tiff;*.tif;*.webp;*.heic;*.heif;*.tga;*.avif)|*.jpg;*.jpeg;*.png;*.bmp;*.gif;*.tiff;*.tif;*.webp;*.heic;*.heif;*.tga;*.avif";
             openFileDialog1.Title = "Open Image File";
+            openFileDialog1.FilterIndex = 1; // Ensure the first filter is selected by default
+            openFileDialog1.CheckFileExists = true; // Ensure only existing files are selectable
+            openFileDialog1.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures); // Set default directory
+            openFileDialog1.FileName = "*.jpg;*.jpeg;*.png;*.bmp;*.gif;*.tiff;*.tif;*.webp;*.heic;*.heif;*.tga;*.avif"; // Match only supported files initially
 
             // Open a file
             DialogResult fileOpen = openFileDialog1.ShowDialog();
@@ -88,7 +92,7 @@ namespace qimc
                 String fileNameToOpen = openFileDialog1.FileName;
                 Globals.originalFilename = fileNameToOpen; // so that we can reload it in the event of needing to revert to it
                 Cursor = Cursors.WaitCursor;
-                Globals.myImage = new MagickImage(fileNameToOpen); // read image specified in filename into myImage (defined in globals)
+                Globals.myImage = new MagickImage(fileNameToOpen); // Read image specified in filename into myImage (defined in globals)
 
                 // Disable the Open button after loading an image
                 bOpen.Enabled = false;

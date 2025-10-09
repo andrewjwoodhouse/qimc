@@ -656,27 +656,165 @@ namespace qimc
                 Filter = "Image Files|*.jpg;*.jpeg;*.png;*.bmp;*.gif|All Files|*.*",
                 InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures)
             };
+
             if (openFileDialog.ShowDialog() == DialogResult.OK)
             {
                 try
                 {
-                    using var watermark = new MagickImage(openFileDialog.FileName);
+                    var watermark = new MagickImage(openFileDialog.FileName);
                     if (!watermark.HasAlpha)
                         watermark.Alpha(AlphaOption.Set);
-                    double alphaValue = 1.0 - (Globals.waterMarkTransparency / 100.0);
-                    watermark.Evaluate(Channels.Alpha, EvaluateOperator.Multiply, alphaValue);
-                    watermark.Resize(new MagickGeometry(Globals.waterMarkWidth, Globals.waterMarkHeight));
-                    Gravity[] gravities = { Gravity.North, Gravity.Northwest, Gravity.Northeast, Gravity.Southwest, Gravity.Southeast, Gravity.Center };
-                    if (Globals.waterMarkLocation >= 0 && Globals.waterMarkLocation < gravities.Length)
-                        Globals.myImage.Composite(watermark, gravities[Globals.waterMarkLocation], CompositeOperator.Over);
-                    imageDisplayBox.Image = Globals.myImage.ToBitmap();
-                    MessageBox.Show("Watermark applied successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                    var watermarkOverlay = new PictureBox
+                    {
+                        Image = watermark.ToBitmap(),
+                        SizeMode = PictureBoxSizeMode.StretchImage,
+                        Size = new Size(150, 150),
+                        BackColor = Color.Transparent,
+                        Cursor = Cursors.SizeAll,
+                        BorderStyle = BorderStyle.FixedSingle
+                    };
+
+                    imageDisplayBox.Controls.Add(watermarkOverlay);
+
+                    var adjustmentsToolbar = new ToolStrip
+                    {
+                        Dock = DockStyle.Top,
+                        GripStyle = ToolStripGripStyle.Hidden,
+                        BackColor = Color.LightGray
+                    };
+
+                    // Add Rotate button
+                    var rotateButton = new ToolStripButton("Rotate")
+                    {
+                        ForeColor = Color.Black,
+                        BackColor = Color.White
+                    };
+                    int rotationAngle = 0; // Track the current rotation angle
+                    rotateButton.Click += (s, args) =>
+                    {
+                        rotationAngle = (rotationAngle + 90) % 360; // Increment rotation angle by 90 degrees
+                        using var rotatedBitmap = new Bitmap(watermarkOverlay.Image);
+                        var rotatedImage = RotateImage(rotatedBitmap, rotationAngle);
+                        watermarkOverlay.Image = rotatedImage;
+                    };
+                    adjustmentsToolbar.Items.Add(rotateButton);
+
+                    // Add Apply Watermark button
+                    var applyButton = new ToolStripButton("Apply Watermark")
+                    {
+                        ForeColor = Color.Black,
+                        BackColor = Color.White
+                    };
+                    applyButton.Click += (s, args) =>
+                    {
+                        try
+                        {
+                            var overlayPosition = watermarkOverlay.Location;
+
+                            // Adjust position if "Fit to Window" is checked
+                            if (fitToWindowToolStripMenuItem.Checked && imageDisplayBox.SizeMode == PictureBoxSizeMode.Zoom)
+                            {
+                                var image = imageDisplayBox.Image;
+                                if (image != null)
+                                {
+                                    double scaleX = (double)Globals.myImage.Width / imageDisplayBox.ClientSize.Width;
+                                    double scaleY = (double)Globals.myImage.Height / imageDisplayBox.ClientSize.Height;
+                                    double scale = Math.Min(scaleX, scaleY);
+
+                                    int offsetX = (int)((imageDisplayBox.ClientSize.Width - (Globals.myImage.Width / scale)) / 2);
+                                    int offsetY = (int)((imageDisplayBox.ClientSize.Height - (Globals.myImage.Height / scale)) / 2);
+
+                                    overlayPosition.X = (int)((overlayPosition.X - offsetX) * scale);
+                                    overlayPosition.Y = (int)((overlayPosition.Y - offsetY) * scale);
+                                }
+                            }
+
+                            using var ms = new MemoryStream();
+                            watermark.ToBitmap().Save(ms, System.Drawing.Imaging.ImageFormat.Png);
+                            ms.Position = 0;
+                            using var rotatedWatermark = new MagickImage(ms.ToArray());
+                            rotatedWatermark.Rotate(rotationAngle);
+
+                            double overlayScaleX = (double)Globals.myImage.Width / imageDisplayBox.Image.Width;
+                            double overlayScaleY = (double)Globals.myImage.Height / imageDisplayBox.Image.Height;
+                            rotatedWatermark.Resize(new MagickGeometry(
+                                (uint)(watermarkOverlay.Width * overlayScaleX),
+                                (uint)(watermarkOverlay.Height * overlayScaleY)
+                            ));
+
+                            double alphaValue = 1.0 - (Globals.waterMarkTransparency / 100.0);
+                            rotatedWatermark.Evaluate(Channels.Alpha, EvaluateOperator.Multiply, alphaValue);
+
+                            Globals.myImage.Composite(rotatedWatermark, overlayPosition.X, overlayPosition.Y, CompositeOperator.Over);
+
+                            imageDisplayBox.Controls.Remove(watermarkOverlay);
+                            Controls.Remove(adjustmentsToolbar);
+
+                            imageDisplayBox.Image = Globals.myImage.ToBitmap();
+                            MessageBox.Show("Watermark applied successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        }
+                        catch (Exception ex)
+                        {
+                            MessageBox.Show($"Error applying watermark: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        }
+                    };
+                    adjustmentsToolbar.Items.Add(applyButton);
+
+                    // Add Transparency slider
+                    var transparencyLabel = new ToolStripLabel("Transparency:");
+                    var transparencySlider = new ToolStripControlHost(new TrackBar
+                    {
+                        Minimum = 0,
+                        Maximum = 100,
+                        Value = (int)Globals.waterMarkTransparency,
+                        TickFrequency = 10,
+                        SmallChange = 5,
+                        LargeChange = 10,
+                        Width = 150
+                    });
+                    ((TrackBar)transparencySlider.Control).Scroll += (s, args) =>
+                    {
+                        Globals.waterMarkTransparency = ((TrackBar)transparencySlider.Control).Value;
+
+                        using var ms = new MemoryStream();
+                        watermark.ToBitmap().Save(ms, System.Drawing.Imaging.ImageFormat.Png);
+                        ms.Position = 0;
+                        using var tempWatermark = new MagickImage(ms.ToArray());
+
+                        double alphaValue = 1.0 - (Globals.waterMarkTransparency / 100.0);
+                        tempWatermark.Evaluate(Channels.Alpha, EvaluateOperator.Multiply, alphaValue);
+
+                        watermarkOverlay.Image = tempWatermark.ToBitmap();
+                    };
+                    adjustmentsToolbar.Items.Add(transparencyLabel);
+                    adjustmentsToolbar.Items.Add(transparencySlider);
+
+                    // Add the toolbar to the form's controls
+                    Controls.Add(adjustmentsToolbar);
+
+                    // Ensure the toolbar is brought to the front
+                    adjustmentsToolbar.BringToFront();
                 }
                 catch (Exception ex)
                 {
                     MessageBox.Show($"An error occurred while applying the watermark: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
+        }
+
+        // Helper method to rotate an image
+        private Bitmap RotateImage(Bitmap image, float angle)
+        {
+            var rotatedBitmap = new Bitmap(image.Width, image.Height);
+            using (var g = Graphics.FromImage(rotatedBitmap))
+            {
+                g.TranslateTransform(image.Width / 2, image.Height / 2);
+                g.RotateTransform(angle);
+                g.TranslateTransform(-image.Width / 2, -image.Height / 2);
+                g.DrawImage(image, new Point(0, 0));
+            }
+            return rotatedBitmap;
         }
 
         private void textWatermarkToolStripMenuItem_Click(object sender, EventArgs e)
