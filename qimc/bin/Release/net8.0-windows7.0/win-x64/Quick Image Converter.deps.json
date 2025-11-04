@@ -14,7 +14,8 @@
           "Magick.NET-Q16-AnyCPU": "14.8.2",
           "Magick.NET.SystemDrawing": "8.0.10",
           "Magick.NET.SystemWindowsMedia": "8.0.10",
-          "Microsoft.NET.ILLink.Tasks": "8.0.20"
+          "Microsoft.NET.ILLink.Tasks": "8.0.21",
+          "Tesseract": "5.2.0"
         },
         "runtime": {
           "Quick Image Converter.dll": {}
@@ -106,7 +107,7 @@
           }
         }
       },
-      "Microsoft.NET.ILLink.Tasks/8.0.20": {},
+      "Microsoft.NET.ILLink.Tasks/8.0.21": {},
       "Microsoft.Win32.SystemEvents/8.0.0": {},
       "System.Drawing.Common/8.0.19": {
         "dependencies": {
@@ -116,6 +117,18 @@
           "lib/net8.0/System.Drawing.Common.dll": {
             "assemblyVersion": "8.0.0.0",
             "fileVersion": "8.0.1925.36703"
+          }
+        }
+      },
+      "System.Reflection.Emit/4.7.0": {},
+      "Tesseract/5.2.0": {
+        "dependencies": {
+          "System.Reflection.Emit": "4.7.0"
+        },
+        "runtime": {
+          "lib/netstandard2.0/Tesseract.dll": {
+            "assemblyVersion": "5.2.0.0",
+            "fileVersion": "5.2.0.0"
           }
         }
       }
@@ -169,12 +182,12 @@
       "path": "magick.net.systemwindowsmedia/8.0.10",
       "hashPath": "magick.net.systemwindowsmedia.8.0.10.nupkg.sha512"
     },
-    "Microsoft.NET.ILLink.Tasks/8.0.20": {
+    "Microsoft.NET.ILLink.Tasks/8.0.21": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-Rhcto2AjGvTO62+/VTmBpumBOmqIGp7nYEbTbmEXkCq4yPGxV8whju3/HsIA/bKyo2+DggaYk5+/8sxb1AbPTw==",
-      "path": "microsoft.net.illink.tasks/8.0.20",
-      "hashPath": "microsoft.net.illink.tasks.8.0.20.nupkg.sha512"
+      "sha512": "sha512-s8H5PZQs50OcNkaB6Si54+v3GWM7vzs6vxFRMlD3aXsbM+aPCtod62gmK0BYWou9diGzmo56j8cIf/PziijDqQ==",
+      "path": "microsoft.net.illink.tasks/8.0.21",
+      "hashPath": "microsoft.net.illink.tasks.8.0.21.nupkg.sha512"
     },
     "Microsoft.Win32.SystemEvents/8.0.0": {
       "type": "package",
@@ -189,6 +202,20 @@
       "sha512": "sha512-UWMINQeKPH2+t/4oNySDVPf7URFMYCRdkAG1s+2nLyHauu4GiyIoBjSHxN3aNULCNmyHB+ByU1TQ1jtMi7G6wQ==",
       "path": "system.drawing.common/8.0.19",
       "hashPath": "system.drawing.common.8.0.19.nupkg.sha512"
+    },
+    "System.Reflection.Emit/4.7.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-VR4kk8XLKebQ4MZuKuIni/7oh+QGFmZW3qORd1GvBq/8026OpW501SzT/oypwiQl4TvT8ErnReh/NzY9u+C6wQ==",
+      "path": "system.reflection.emit/4.7.0",
+      "hashPath": "system.reflection.emit.4.7.0.nupkg.sha512"
+    },
+    "Tesseract/5.2.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-YB7feJlrTWSXtK8+WaCcseGSPK/1r2d2FWeKGyndlrPwYClrzTlCoHD4/oQEUjKafmpkWlhTZZ7pxiRJYZgj6w==",
+      "path": "tesseract/5.2.0",
+      "hashPath": "tesseract.5.2.0.nupkg.sha512"
     }
   }
 }

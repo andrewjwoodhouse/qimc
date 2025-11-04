@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "IMpqJLOjzJM=",
+  "dgSpecHash": "CNAFgF9Sa50=",
   "success": true,
   "projectFilePath": "C:\\Users\\andrew\\code\\qimc\\qimc\\qimc.csproj",
   "expectedPackageFiles": [
@@ -10,13 +10,15 @@
     "C:\\Users\\andrew\\.nuget\\packages\\magick.net.core\\14.8.2\\magick.net.core.14.8.2.nupkg.sha512",
     "C:\\Users\\andrew\\.nuget\\packages\\magick.net.systemdrawing\\8.0.10\\magick.net.systemdrawing.8.0.10.nupkg.sha512",
     "C:\\Users\\andrew\\.nuget\\packages\\magick.net.systemwindowsmedia\\8.0.10\\magick.net.systemwindowsmedia.8.0.10.nupkg.sha512",
-    "C:\\Users\\andrew\\.nuget\\packages\\microsoft.net.illink.tasks\\8.0.20\\microsoft.net.illink.tasks.8.0.20.nupkg.sha512",
+    "C:\\Users\\andrew\\.nuget\\packages\\microsoft.net.illink.tasks\\8.0.21\\microsoft.net.illink.tasks.8.0.21.nupkg.sha512",
     "C:\\Users\\andrew\\.nuget\\packages\\microsoft.win32.systemevents\\8.0.0\\microsoft.win32.systemevents.8.0.0.nupkg.sha512",
     "C:\\Users\\andrew\\.nuget\\packages\\system.drawing.common\\8.0.19\\system.drawing.common.8.0.19.nupkg.sha512",
-    "C:\\Users\\andrew\\.nuget\\packages\\microsoft.netcore.app.runtime.win-x64\\8.0.20\\microsoft.netcore.app.runtime.win-x64.8.0.20.nupkg.sha512",
-    "C:\\Users\\andrew\\.nuget\\packages\\microsoft.windowsdesktop.app.runtime.win-x64\\8.0.20\\microsoft.windowsdesktop.app.runtime.win-x64.8.0.20.nupkg.sha512",
-    "C:\\Users\\andrew\\.nuget\\packages\\microsoft.aspnetcore.app.runtime.win-x64\\8.0.20\\microsoft.aspnetcore.app.runtime.win-x64.8.0.20.nupkg.sha512",
-    "C:\\Users\\andrew\\.nuget\\packages\\microsoft.netcore.app.crossgen2.win-x64\\8.0.20\\microsoft.netcore.app.crossgen2.win-x64.8.0.20.nupkg.sha512"
+    "C:\\Users\\andrew\\.nuget\\packages\\system.reflection.emit\\4.7.0\\system.reflection.emit.4.7.0.nupkg.sha512",
+    "C:\\Users\\andrew\\.nuget\\packages\\tesseract\\5.2.0\\tesseract.5.2.0.nupkg.sha512",
+    "C:\\Users\\andrew\\.nuget\\packages\\microsoft.netcore.app.runtime.win-x64\\8.0.21\\microsoft.netcore.app.runtime.win-x64.8.0.21.nupkg.sha512",
+    "C:\\Users\\andrew\\.nuget\\packages\\microsoft.windowsdesktop.app.runtime.win-x64\\8.0.21\\microsoft.windowsdesktop.app.runtime.win-x64.8.0.21.nupkg.sha512",
+    "C:\\Users\\andrew\\.nuget\\packages\\microsoft.aspnetcore.app.runtime.win-x64\\8.0.21\\microsoft.aspnetcore.app.runtime.win-x64.8.0.21.nupkg.sha512",
+    "C:\\Users\\andrew\\.nuget\\packages\\microsoft.netcore.app.crossgen2.win-x64\\8.0.21\\microsoft.netcore.app.crossgen2.win-x64.8.0.21.nupkg.sha512"
   ],
   "logs": []
 }

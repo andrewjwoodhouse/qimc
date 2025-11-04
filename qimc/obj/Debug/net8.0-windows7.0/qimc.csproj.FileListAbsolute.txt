@@ -1,3 +1,7 @@
+C:\Users\andrew\code\qimc\qimc\bin\Debug\net8.0-windows7.0\x86\leptonica-1.82.0.dll
+C:\Users\andrew\code\qimc\qimc\bin\Debug\net8.0-windows7.0\x86\tesseract50.dll
+C:\Users\andrew\code\qimc\qimc\bin\Debug\net8.0-windows7.0\x64\leptonica-1.82.0.dll
+C:\Users\andrew\code\qimc\qimc\bin\Debug\net8.0-windows7.0\x64\tesseract50.dll
 C:\Users\andrew\code\qimc\qimc\bin\Debug\net8.0-windows7.0\Quick Image Converter.exe
 C:\Users\andrew\code\qimc\qimc\bin\Debug\net8.0-windows7.0\Quick Image Converter.dll.config
 C:\Users\andrew\code\qimc\qimc\bin\Debug\net8.0-windows7.0\Quick Image Converter.deps.json
@@ -11,6 +15,7 @@ C:\Users\andrew\code\qimc\qimc\bin\Debug\net8.0-windows7.0\Magick.NET.Core.dll
 C:\Users\andrew\code\qimc\qimc\bin\Debug\net8.0-windows7.0\Magick.NET.SystemDrawing.dll
 C:\Users\andrew\code\qimc\qimc\bin\Debug\net8.0-windows7.0\Magick.NET.SystemWindowsMedia.dll
 C:\Users\andrew\code\qimc\qimc\bin\Debug\net8.0-windows7.0\System.Drawing.Common.dll
+C:\Users\andrew\code\qimc\qimc\bin\Debug\net8.0-windows7.0\Tesseract.dll
 C:\Users\andrew\code\qimc\qimc\bin\Debug\net8.0-windows7.0\ar\InfoBox.resources.dll
 C:\Users\andrew\code\qimc\qimc\bin\Debug\net8.0-windows7.0\de\InfoBox.resources.dll
 C:\Users\andrew\code\qimc\qimc\bin\Debug\net8.0-windows7.0\es\InfoBox.resources.dll
@@ -48,8 +53,3 @@ C:\Users\andrew\code\qimc\qimc\obj\Debug\net8.0-windows7.0\refint\Quick Image Co
 C:\Users\andrew\code\qimc\qimc\obj\Debug\net8.0-windows7.0\Quick Image Converter.pdb
 C:\Users\andrew\code\qimc\qimc\obj\Debug\net8.0-windows7.0\qimc.genruntimeconfig.cache
 C:\Users\andrew\code\qimc\qimc\obj\Debug\net8.0-windows7.0\ref\Quick Image Converter.dll
-C:\Users\andrew\code\qimc\qimc\bin\Debug\net8.0-windows7.0\x86\leptonica-1.82.0.dll
-C:\Users\andrew\code\qimc\qimc\bin\Debug\net8.0-windows7.0\x86\tesseract50.dll
-C:\Users\andrew\code\qimc\qimc\bin\Debug\net8.0-windows7.0\x64\leptonica-1.82.0.dll
-C:\Users\andrew\code\qimc\qimc\bin\Debug\net8.0-windows7.0\x64\tesseract50.dll
-C:\Users\andrew\code\qimc\qimc\bin\Debug\net8.0-windows7.0\Tesseract.dll

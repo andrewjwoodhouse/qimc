@@ -1,4 +1,8 @@
 C:\Users\andrew\code\qimc\qimc\bin\Release\net8.0-windows7.0\win-x64\app.publish\Quick Image Converter.pdb
+C:\Users\andrew\code\qimc\qimc\bin\Release\net8.0-windows7.0\win-x64\app.publish\x86\leptonica-1.82.0.dll
+C:\Users\andrew\code\qimc\qimc\bin\Release\net8.0-windows7.0\win-x64\app.publish\x86\tesseract50.dll
+C:\Users\andrew\code\qimc\qimc\bin\Release\net8.0-windows7.0\win-x64\app.publish\x64\leptonica-1.82.0.dll
+C:\Users\andrew\code\qimc\qimc\bin\Release\net8.0-windows7.0\win-x64\app.publish\x64\tesseract50.dll
 C:\Users\andrew\code\qimc\qimc\bin\Release\net8.0-windows7.0\win-x64\app.publish\Quick Image Converter.dll.config
 C:\Users\andrew\code\qimc\qimc\bin\Release\net8.0-windows7.0\win-x64\app.publish\Magick.Native-Q16-x64.dll
 C:\Users\andrew\code\qimc\qimc\bin\Release\net8.0-windows7.0\win-x64\app.publish\Quick Image Converter.exe

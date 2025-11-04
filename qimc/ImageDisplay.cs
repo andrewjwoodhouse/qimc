@@ -822,26 +822,117 @@ namespace qimc
             string watermarkText = Microsoft.VisualBasic.Interaction.InputBox("Enter the watermark text:", "Watermark Text", "Sample Watermark");
             if (string.IsNullOrWhiteSpace(watermarkText)) return;
 
-            var settings = new MagickReadSettings
+            // Create a draggable label for the caption
+            var captionLabel = new Label
             {
-                Font = Globals.waterMarkFont.Name,
-                FontPointsize = Globals.waterMarkFont.Size,
-                FontWeight = Globals.waterMarkFont.Bold ? FontWeight.Bold : FontWeight.Normal,
-                FillColor = Globals.captionColor,
-                StrokeColor = Globals.captionColor,
-                BackgroundColor = MagickColors.Transparent,
+                Text = watermarkText,
+                Font = new Font(Globals.waterMarkFont.Name, Globals.waterMarkFont.Size, Globals.waterMarkFont.Bold ? FontStyle.Bold : FontStyle.Regular),
+                ForeColor = MagickColorToColor(Globals.captionColor),
+                BackColor = Color.Transparent,
+                AutoSize = true,
+                BorderStyle = BorderStyle.FixedSingle,
+                Cursor = Cursors.SizeAll
             };
 
-            using var caption = new MagickImage($"caption:{watermarkText}", settings);
-            if (!caption.HasAlpha)
-                caption.Alpha(AlphaOption.Set);
-            double alphaValue = 1.0 - (Globals.waterMarkTransparency / 100.0);
-            caption.Evaluate(Channels.Alpha, EvaluateOperator.Multiply, alphaValue);
-            caption.Resize(new MagickGeometry(Globals.waterMarkWidth, Globals.waterMarkHeight));
-            Gravity[] gravities = { Gravity.North, Gravity.Northwest, Gravity.Northeast, Gravity.Southwest, Gravity.Southeast, Gravity.Center };
-            if (Globals.waterMarkLocation >= 0 && Globals.waterMarkLocation < gravities.Length)
-                Globals.myImage.Composite(caption, gravities[Globals.waterMarkLocation], CompositeOperator.Over);
-            imageDisplayBox.Image = Globals.myImage.ToBitmap();
+            // Add the label to the imageDisplayBox
+            imageDisplayBox.Controls.Add(captionLabel);
+
+            // Allow the label to be draggable
+            Point dragStart = Point.Empty;
+            captionLabel.MouseDown += (s, args) =>
+            {
+                if (args.Button == MouseButtons.Left)
+                {
+                    dragStart = args.Location;
+                }
+            };
+            captionLabel.MouseMove += (s, args) =>
+            {
+                if (args.Button == MouseButtons.Left)
+                {
+                    captionLabel.Left += args.X - dragStart.X;
+                    captionLabel.Top += args.Y - dragStart.Y;
+                }
+            };
+
+            // Add a toolbar to finalize the caption
+            var toolbar = new ToolStrip
+            {
+                Dock = DockStyle.Top,
+                GripStyle = ToolStripGripStyle.Hidden,
+                BackColor = Color.LightGray
+            };
+
+            // Add Apply Caption button
+            var applyButton = new ToolStripButton("Apply Caption")
+            {
+                ForeColor = Color.Black,
+                BackColor = Color.White
+            };
+            applyButton.Click += (s, args) =>
+            {
+                try
+                {
+                    // Get the position of the caption on the canvas
+                    var overlayPosition = captionLabel.Location;
+
+                    // Adjust position if "Fit to Window" is checked
+                    if (fitToWindowToolStripMenuItem.Checked && imageDisplayBox.SizeMode == PictureBoxSizeMode.Zoom)
+                    {
+                        var image = imageDisplayBox.Image;
+                        if (image != null)
+                        {
+                            double scaleX = (double)Globals.myImage.Width / imageDisplayBox.ClientSize.Width;
+                            double scaleY = (double)Globals.myImage.Height / imageDisplayBox.ClientSize.Height;
+                            double scale = Math.Min(scaleX, scaleY);
+
+                            int offsetX = (int)((imageDisplayBox.ClientSize.Width - (Globals.myImage.Width / scale)) / 2);
+                            int offsetY = (int)((imageDisplayBox.ClientSize.Height - (Globals.myImage.Height / scale)) / 2);
+
+                            overlayPosition.X = (int)((overlayPosition.X - offsetX) * scale);
+                            overlayPosition.Y = (int)((overlayPosition.Y - offsetY) * scale);
+                        }
+                    }
+
+                    // Create the caption image
+                    var settings = new MagickReadSettings
+                    {
+                        Font = Globals.waterMarkFont.Name,
+                        FontPointsize = Globals.waterMarkFont.Size,
+                        FontWeight = Globals.waterMarkFont.Bold ? FontWeight.Bold : FontWeight.Normal,
+                        FillColor = Globals.captionColor,
+                        StrokeColor = Globals.captionColor,
+                        BackgroundColor = MagickColors.Transparent,
+                    };
+                    using var caption = new MagickImage($"caption:{watermarkText}", settings);
+                    if (!caption.HasAlpha)
+                        caption.Alpha(AlphaOption.Set);
+                    double alphaValue = 1.0 - (Globals.waterMarkTransparency / 100.0);
+                    caption.Evaluate(Channels.Alpha, EvaluateOperator.Multiply, alphaValue);
+
+                    // Composite the caption onto the image
+                    Globals.myImage.Composite(caption, overlayPosition.X, overlayPosition.Y, CompositeOperator.Over);
+
+                    // Remove the label and toolbar
+                    imageDisplayBox.Controls.Remove(captionLabel);
+                    Controls.Remove(toolbar);
+
+                    // Refresh the image display
+                    imageDisplayBox.Image = Globals.myImage.ToBitmap();
+                    MessageBox.Show("Caption applied successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Error applying caption: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            };
+            toolbar.Items.Add(applyButton);
+
+            // Add the toolbar to the form's controls
+            Controls.Add(toolbar);
+
+            // Ensure the toolbar is brought to the front
+            toolbar.BringToFront();
         }
 
         private void vignetteToolStripMenuItem_Click(object sender, EventArgs e)
@@ -995,6 +1086,18 @@ namespace qimc
             {
                 oCRToolStripMenuItem.Enabled = isEnabled;
             }
+        }
+
+        // Add this helper method to convert MagickColor to System.Drawing.Color
+        private Color MagickColorToColor(MagickColor magickColor)
+        {
+            // MagickColor uses ushort for channels, System.Drawing.Color expects byte
+            return Color.FromArgb(
+                (byte)Math.Min((int)magickColor.A, 255),
+                (byte)Math.Min((int)magickColor.R, 255),
+                (byte)Math.Min((int)magickColor.G, 255),
+                (byte)Math.Min((int)magickColor.B, 255)
+            );
         }
     }
 }

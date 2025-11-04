@@ -10,25 +10,33 @@ namespace qimc
     {
         private PictureBox pictureBox;
         private Button cropButton;
+        private Button resetButton; // Add a field for the Reset button
         private Rectangle cropRectangle;
         private bool isSelecting;
         private Point startPoint;
+
+        private double? aspectRatio = null; // Null means no aspect ratio locking
 
         public CropForm()
         {
             Text = "Crop Image";
             WindowState = FormWindowState.Maximized; // Maximize the window
 
+            // Create a scrollable panel
+            var scrollablePanel = new Panel
+            {
+                Dock = DockStyle.Fill,
+                AutoScroll = true // Enable scrolling
+            };
+
             pictureBox = new PictureBox
             {
-                Dock = DockStyle.Fill, // Make the PictureBox fill the entire window
                 Image = MagickImageToBitmap(Globals.myImage),
-                SizeMode = PictureBoxSizeMode.Zoom
+                SizeMode = PictureBoxSizeMode.AutoSize // Display the image at actual size
             };
-            pictureBox.MouseDown += PictureBox_MouseDown;
-            pictureBox.MouseMove += PictureBox_MouseMove;
-            pictureBox.MouseUp += PictureBox_MouseUp;
-            pictureBox.Paint += PictureBox_Paint;
+
+            // Add the PictureBox to the scrollable panel
+            scrollablePanel.Controls.Add(pictureBox);
 
             cropButton = new Button
             {
@@ -38,8 +46,24 @@ namespace qimc
             };
             cropButton.Click += CropButton_Click;
 
-            Controls.Add(pictureBox);
+            resetButton = new Button
+            {
+                Text = "Reset",
+                Dock = DockStyle.Bottom,
+                Enabled = false // Initially disabled until a selection is made
+            };
+            resetButton.Click += ResetButton_Click;
+
+            // Add controls to the form
+            Controls.Add(scrollablePanel);
             Controls.Add(cropButton);
+            Controls.Add(resetButton);
+
+            // Attach event handlers for cropping
+            pictureBox.MouseDown += PictureBox_MouseDown;
+            pictureBox.MouseMove += PictureBox_MouseMove;
+            pictureBox.MouseUp += PictureBox_MouseUp;
+            pictureBox.Paint += PictureBox_Paint;
         }
 
         // Helper method to convert MagickImage to Bitmap
@@ -69,11 +93,27 @@ namespace qimc
             if (isSelecting)
             {
                 var endPoint = e.Location;
+                int width = Math.Abs(startPoint.X - endPoint.X);
+                int height = Math.Abs(startPoint.Y - endPoint.Y);
+
+                if (aspectRatio.HasValue && ModifierKeys.HasFlag(Keys.Shift))
+                {
+                    // Lock the aspect ratio
+                    if (width > height * aspectRatio.Value)
+                    {
+                        width = (int)(height * aspectRatio.Value);
+                    }
+                    else
+                    {
+                        height = (int)(width / aspectRatio.Value);
+                    }
+                }
+
                 cropRectangle = new Rectangle(
-                    Math.Min(startPoint.X, endPoint.X),
-                    Math.Min(startPoint.Y, endPoint.Y),
-                    Math.Abs(startPoint.X - endPoint.X),
-                    Math.Abs(startPoint.Y - endPoint.Y)
+                    Math.Min(startPoint.X, startPoint.X + width),
+                    Math.Min(startPoint.Y, startPoint.Y + height),
+                    width,
+                    height
                 );
                 pictureBox.Invalidate();
             }
@@ -85,6 +125,7 @@ namespace qimc
             {
                 isSelecting = false;
                 cropButton.Enabled = cropRectangle.Width > 0 && cropRectangle.Height > 0;
+                resetButton.Enabled = cropRectangle.Width > 0 && cropRectangle.Height > 0; // Enable Reset button
             }
         }
 
@@ -105,16 +146,28 @@ namespace qimc
             {
                 var image = Globals.myImage;
                 var bitmap = MagickImageToBitmap(image);
-                var scaleX = (float)bitmap.Width / pictureBox.ClientSize.Width;
-                var scaleY = (float)bitmap.Height / pictureBox.ClientSize.Height;
 
+                // Calculate scale factors
+                double scaleX = (double)bitmap.Width / pictureBox.ClientSize.Width;
+                double scaleY = (double)bitmap.Height / pictureBox.ClientSize.Height;
+                double scale = Math.Min(scaleX, scaleY);
+
+                // Calculate padding
+                int offsetX = (int)((pictureBox.ClientSize.Width - (bitmap.Width / scale)) / 2);
+                int offsetY = (int)((pictureBox.ClientSize.Height - (bitmap.Height / scale)) / 2);
+
+                // Adjust crop area to actual image coordinates
                 var cropArea = new Rectangle(
-                    (int)(cropRectangle.X * scaleX),
-                    (int)(cropRectangle.Y * scaleY),
-                    (int)(cropRectangle.Width * scaleX),
-                    (int)(cropRectangle.Height * scaleY)
+                    (int)((cropRectangle.X - offsetX) * scale),
+                    (int)((cropRectangle.Y - offsetY) * scale),
+                    (int)(cropRectangle.Width * scale),
+                    (int)(cropRectangle.Height * scale)
                 );
 
+                // Ensure crop area is within image bounds
+                cropArea.Intersect(new Rectangle(0, 0, bitmap.Width, bitmap.Height));
+
+                // Perform cropping
                 using (var croppedBitmap = new Bitmap(cropArea.Width, cropArea.Height))
                 {
                     using (var g = Graphics.FromImage(croppedBitmap))
@@ -129,7 +182,7 @@ namespace qimc
                         Globals.myImage = new MagickImage(ms);
                         pictureBox.Image = MagickImageToBitmap(Globals.myImage);
 
-                        // replace the image in form ImageDisplay if it's open
+                        // Update ImageDisplay if open
                         foreach (Form form in Application.OpenForms)
                         {
                             if (form is ImageDisplay imageDisplayForm)
@@ -141,17 +194,20 @@ namespace qimc
                         cropRectangle = Rectangle.Empty;
                         pictureBox.Invalidate();
                         GC.Collect();
-
-
                     }
                 }
 
-                //MessageBox.Show("Image cropped successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.None);
-                //cropButton.Enabled = false;
-                // close this window
                 this.Close();
-
             }
+        }
+
+        private void ResetButton_Click(object sender, EventArgs e)
+        {
+            // Reset logic: clear the selection and enable the crop button
+            cropRectangle = Rectangle.Empty;
+            isSelecting = false;
+            cropButton.Enabled = true;
+            pictureBox.Invalidate();
         }
     }
 }
