@@ -677,28 +677,30 @@ namespace qimc
 
                     imageDisplayBox.Controls.Add(watermarkOverlay);
 
+                    // Enable dragging for the watermark overlay
+                    Point dragStart = Point.Empty;
+                    watermarkOverlay.MouseDown += (s, args) =>
+                    {
+                        if (args.Button == MouseButtons.Left)
+                        {
+                            dragStart = args.Location;
+                        }
+                    };
+                    watermarkOverlay.MouseMove += (s, args) =>
+                    {
+                        if (args.Button == MouseButtons.Left)
+                        {
+                            watermarkOverlay.Left += args.X - dragStart.X;
+                            watermarkOverlay.Top += args.Y - dragStart.Y;
+                        }
+                    };
+
                     var adjustmentsToolbar = new ToolStrip
                     {
                         Dock = DockStyle.Top,
                         GripStyle = ToolStripGripStyle.Hidden,
                         BackColor = Color.LightGray
                     };
-
-                    // Add Rotate button
-                    var rotateButton = new ToolStripButton("Rotate")
-                    {
-                        ForeColor = Color.Black,
-                        BackColor = Color.White
-                    };
-                    int rotationAngle = 0; // Track the current rotation angle
-                    rotateButton.Click += (s, args) =>
-                    {
-                        rotationAngle = (rotationAngle + 90) % 360; // Increment rotation angle by 90 degrees
-                        using var rotatedBitmap = new Bitmap(watermarkOverlay.Image);
-                        var rotatedImage = RotateImage(rotatedBitmap, rotationAngle);
-                        watermarkOverlay.Image = rotatedImage;
-                    };
-                    adjustmentsToolbar.Items.Add(rotateButton);
 
                     // Add Apply Watermark button
                     var applyButton = new ToolStripButton("Apply Watermark")
@@ -712,83 +714,49 @@ namespace qimc
                         {
                             var overlayPosition = watermarkOverlay.Location;
 
-                            // Adjust position if "Fit to Window" is checked
-                            if (fitToWindowToolStripMenuItem.Checked && imageDisplayBox.SizeMode == PictureBoxSizeMode.Zoom)
+                            // Adjust position based on the actual image scaling and offsets
+                            var image = imageDisplayBox.Image;
+                            if (image != null)
                             {
-                                var image = imageDisplayBox.Image;
-                                if (image != null)
-                                {
-                                    double scaleX = (double)Globals.myImage.Width / imageDisplayBox.ClientSize.Width;
-                                    double scaleY = (double)Globals.myImage.Height / imageDisplayBox.ClientSize.Height;
-                                    double scale = Math.Min(scaleX, scaleY);
+                                double scaleX = (double)Globals.myImage.Width / imageDisplayBox.ClientSize.Width;
+                                double scaleY = (double)Globals.myImage.Height / imageDisplayBox.ClientSize.Height;
+                                double scale = Math.Min(scaleX, scaleY);
 
-                                    int offsetX = (int)((imageDisplayBox.ClientSize.Width - (Globals.myImage.Width / scale)) / 2);
-                                    int offsetY = (int)((imageDisplayBox.ClientSize.Height - (Globals.myImage.Height / scale)) / 2);
+                                int offsetX = (int)((imageDisplayBox.ClientSize.Width - (Globals.myImage.Width / scale)) / 2);
+                                int offsetY = (int)((imageDisplayBox.ClientSize.Height - (Globals.myImage.Height / scale)) / 2);
 
-                                    overlayPosition.X = (int)((overlayPosition.X - offsetX) * scale);
-                                    overlayPosition.Y = (int)((overlayPosition.Y - offsetY) * scale);
-                                }
+                                overlayPosition.X = (int)((overlayPosition.X - offsetX) * scale);
+                                overlayPosition.Y = (int)((overlayPosition.Y - offsetY) * scale);
                             }
 
                             using var ms = new MemoryStream();
                             watermark.ToBitmap().Save(ms, System.Drawing.Imaging.ImageFormat.Png);
                             ms.Position = 0;
-                            using var rotatedWatermark = new MagickImage(ms.ToArray());
-                            rotatedWatermark.Rotate(rotationAngle);
+                            using var resizedWatermark = new MagickImage(ms.ToArray());
 
-                            double overlayScaleX = (double)Globals.myImage.Width / imageDisplayBox.Image.Width;
-                            double overlayScaleY = (double)Globals.myImage.Height / imageDisplayBox.Image.Height;
-                            rotatedWatermark.Resize(new MagickGeometry(
-                                (uint)(watermarkOverlay.Width * overlayScaleX),
-                                (uint)(watermarkOverlay.Height * overlayScaleY)
+                            // Resize the watermark to match the displayed size
+                            resizedWatermark.Resize(new MagickGeometry(
+                                (uint)watermarkOverlay.Width,
+                                (uint)watermarkOverlay.Height
                             ));
 
                             double alphaValue = 1.0 - (Globals.waterMarkTransparency / 100.0);
-                            rotatedWatermark.Evaluate(Channels.Alpha, EvaluateOperator.Multiply, alphaValue);
+                            resizedWatermark.Evaluate(Channels.Alpha, EvaluateOperator.Multiply, alphaValue);
 
-                            Globals.myImage.Composite(rotatedWatermark, overlayPosition.X, overlayPosition.Y, CompositeOperator.Over);
+                            Globals.myImage.Composite(resizedWatermark, overlayPosition.X, overlayPosition.Y, CompositeOperator.Over);
 
                             imageDisplayBox.Controls.Remove(watermarkOverlay);
                             Controls.Remove(adjustmentsToolbar);
 
                             imageDisplayBox.Image = Globals.myImage.ToBitmap();
-                            MessageBox.Show("Watermark applied successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                            MessageBox.Show("Watermark applied successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.None);
                         }
                         catch (Exception ex)
                         {
-                            MessageBox.Show($"Error applying watermark: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                            MessageBox.Show($"Error applying watermark: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.None);
                         }
                     };
                     adjustmentsToolbar.Items.Add(applyButton);
-
-                    // Add Transparency slider
-                    var transparencyLabel = new ToolStripLabel("Transparency:");
-                    var transparencySlider = new ToolStripControlHost(new TrackBar
-                    {
-                        Minimum = 0,
-                        Maximum = 100,
-                        Value = (int)Globals.waterMarkTransparency,
-                        TickFrequency = 10,
-                        SmallChange = 5,
-                        LargeChange = 10,
-                        Width = 150
-                    });
-                    ((TrackBar)transparencySlider.Control).Scroll += (s, args) =>
-                    {
-                        Globals.waterMarkTransparency = ((TrackBar)transparencySlider.Control).Value;
-
-                        using var ms = new MemoryStream();
-                        watermark.ToBitmap().Save(ms, System.Drawing.Imaging.ImageFormat.Png);
-                        ms.Position = 0;
-                        using var tempWatermark = new MagickImage(ms.ToArray());
-
-                        double alphaValue = 1.0 - (Globals.waterMarkTransparency / 100.0);
-                        tempWatermark.Evaluate(Channels.Alpha, EvaluateOperator.Multiply, alphaValue);
-
-                        watermarkOverlay.Image = tempWatermark.ToBitmap();
-                    };
-                    adjustmentsToolbar.Items.Add(transparencyLabel);
-                    adjustmentsToolbar.Items.Add(transparencySlider);
 
                     // Add the toolbar to the form's controls
                     Controls.Add(adjustmentsToolbar);
@@ -819,6 +787,22 @@ namespace qimc
 
         private void textWatermarkToolStripMenuItem_Click(object sender, EventArgs e)
         {
+            // Ensure "Fit to Window" is unchecked
+            if (fitToWindowToolStripMenuItem.Checked)
+            {
+                fitToWindowToolStripMenuItem.Checked = false;
+                // User can resize window, canvas does not scale image automatically
+                imageDisplayBox.Dock = DockStyle.None;
+                imageDisplayBox.SizeMode = PictureBoxSizeMode.AutoSize;
+                FormBorderStyle = FormBorderStyle.Sizable;
+                MaximizeBox = true;
+                SizeGripStyle = SizeGripStyle.Show;
+                zoomInToolStripMenuItem.Enabled = true;
+                zoomOutToolStripMenuItem.Enabled = true;
+                resetZoomToolStripMenuItem.Enabled = true;
+                imageDisplayBox.Image = Globals.myImage.ToBitmap();
+            }
+
             string watermarkText = Microsoft.VisualBasic.Interaction.InputBox("Enter the watermark text:", "Watermark Text", "Sample Watermark");
             if (string.IsNullOrWhiteSpace(watermarkText)) return;
 
@@ -826,13 +810,23 @@ namespace qimc
             var captionLabel = new Label
             {
                 Text = watermarkText,
-                Font = new Font(Globals.waterMarkFont.Name, Globals.waterMarkFont.Size, Globals.waterMarkFont.Bold ? FontStyle.Bold : FontStyle.Regular),
-                ForeColor = MagickColorToColor(Globals.captionColor),
+                Font = Globals.waterMarkFont, // Use the global font settings
                 BackColor = Color.Transparent,
+                ForeColor = MagickColorToColor(Globals.captionColor), // Use the default caption color
                 AutoSize = true,
                 BorderStyle = BorderStyle.FixedSingle,
                 Cursor = Cursors.SizeAll
             };
+
+            // Calculate the center of the image
+            var image = imageDisplayBox.Image;
+            if (image != null)
+            {
+                int centerX = (imageDisplayBox.ClientSize.Width - captionLabel.Width) / 2;
+                int centerY = (imageDisplayBox.ClientSize.Height - captionLabel.Height) / 2;
+                captionLabel.Left = centerX;
+                captionLabel.Top = centerY;
+            }
 
             // Add the label to the imageDisplayBox
             imageDisplayBox.Controls.Add(captionLabel);
@@ -855,7 +849,7 @@ namespace qimc
                 }
             };
 
-            // Add a toolbar to finalize the caption
+            // Add a toolbar for applying the caption
             var toolbar = new ToolStrip
             {
                 Dock = DockStyle.Top,
@@ -876,8 +870,8 @@ namespace qimc
                     // Get the position of the caption on the canvas
                     var overlayPosition = captionLabel.Location;
 
-                    // Adjust position if "Fit to Window" is checked
-                    if (fitToWindowToolStripMenuItem.Checked && imageDisplayBox.SizeMode == PictureBoxSizeMode.Zoom)
+                    // Adjust position if the image is scaled or centered
+                    if (imageDisplayBox.SizeMode == PictureBoxSizeMode.Zoom)
                     {
                         var image = imageDisplayBox.Image;
                         if (image != null)
@@ -894,24 +888,21 @@ namespace qimc
                         }
                     }
 
-                    // Create the caption image
-                    var settings = new MagickReadSettings
-                    {
-                        Font = Globals.waterMarkFont.Name,
-                        FontPointsize = Globals.waterMarkFont.Size,
-                        FontWeight = Globals.waterMarkFont.Bold ? FontWeight.Bold : FontWeight.Normal,
-                        FillColor = Globals.captionColor,
-                        StrokeColor = Globals.captionColor,
-                        BackgroundColor = MagickColors.Transparent,
-                    };
-                    using var caption = new MagickImage($"caption:{watermarkText}", settings);
-                    if (!caption.HasAlpha)
-                        caption.Alpha(AlphaOption.Set);
-                    double alphaValue = 1.0 - (Globals.waterMarkTransparency / 100.0);
-                    caption.Evaluate(Channels.Alpha, EvaluateOperator.Multiply, alphaValue);
+                    // Create a temporary image for the caption
+                    using var captionImage = new MagickImage("xc:none", (uint)captionLabel.Width, (uint)captionLabel.Height);
 
-                    // Composite the caption onto the image
-                    Globals.myImage.Composite(caption, overlayPosition.X, overlayPosition.Y, CompositeOperator.Over);
+                    // Draw the caption text onto the temporary image
+                    var drawables = new Drawables()
+                        .FontPointSize(captionLabel.Font.Size)
+                        .Font(captionLabel.Font.Name)
+                        .StrokeColor(MagickColor.FromRgb(captionLabel.ForeColor.R, captionLabel.ForeColor.G, captionLabel.ForeColor.B))
+                        .FillColor(MagickColor.FromRgb(captionLabel.ForeColor.R, captionLabel.ForeColor.G, captionLabel.ForeColor.B))
+                        .TextAlignment(TextAlignment.Left)
+                        .Text(0, captionLabel.Font.Height, captionLabel.Text); // Adjust Y to align text properly
+                    drawables.Draw(captionImage);
+
+                    // Composite the caption onto the main image
+                    Globals.myImage.Composite(captionImage, overlayPosition.X, overlayPosition.Y, CompositeOperator.Over);
 
                     // Remove the label and toolbar
                     imageDisplayBox.Controls.Remove(captionLabel);
@@ -1098,6 +1089,16 @@ namespace qimc
                 (byte)Math.Min((int)magickColor.G, 255),
                 (byte)Math.Min((int)magickColor.B, 255)
             );
+        }
+
+        // Helper method to get a contrasting color
+        private Color GetContrastingColor(Color backgroundColor)
+        {
+            // Calculate the luminance of the background color
+            double luminance = (0.299 * backgroundColor.R + 0.587 * backgroundColor.G + 0.114 * backgroundColor.B) / 255;
+
+            // Return black for light backgrounds and white for dark backgrounds
+            return luminance > 0.5 ? Color.Black : Color.White;
         }
     }
 }

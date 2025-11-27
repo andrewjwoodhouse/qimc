@@ -70,6 +70,7 @@
             cartoonifyToolStripMenuItem = new ToolStripMenuItem();
             cropToolStripMenuItem = new ToolStripMenuItem();
             settingsToolStripMenuItem = new ToolStripMenuItem();
+            oCRToolStripMenuItem = new ToolStripMenuItem();
             viewToolStripMenuItem = new ToolStripMenuItem();
             imageDataToolStripMenuItem = new ToolStripMenuItem();
             eXIFDataToolStripMenuItem = new ToolStripMenuItem();
@@ -80,7 +81,6 @@
             saveFileDialog1 = new SaveFileDialog();
             panel1 = new Panel();
             lRgbLabel = new Label();
-            oCRToolStripMenuItem = new ToolStripMenuItem();
             ((System.ComponentModel.ISupportInitialize)imageDisplayBox).BeginInit();
             menuStrip1.SuspendLayout();
             panel1.SuspendLayout();
@@ -182,7 +182,7 @@
             // 
             // editToolStripMenuItem
             // 
-            editToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { toolStripMenuItem2, rotate90ToolStripMenuItem, settingToolStripMenuItem, convertToGreyscaleToolStripMenuItem, adaptiveBlurToolStripMenuItem, adaptiveSharpenToolStripMenuItem, quantizeToolStripMenuItem, negateToolStripMenuItem, despeckleToolStripMenuItem, embossToolStripMenuItem, oilPaintToolStripMenuItem, solarizeToolStripMenuItem, toolStripMenuItem1, autoLevelToolStripMenuItem, colorSpaceCMYKToolStripMenuItem, sepiaToneToolStripMenuItem, deSkewToolStripMenuItem, resizeToolStripMenuItem, watermarkToolStripMenuItem, textWatermarkToolStripMenuItem, vignetteToolStripMenuItem, cartoonifyToolStripMenuItem, cropToolStripMenuItem, settingsToolStripMenuItem, oCRToolStripMenuItem });
+            editToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { toolStripMenuItem2, rotate90ToolStripMenuItem, settingToolStripMenuItem, convertToGreyscaleToolStripMenuItem, adaptiveBlurToolStripMenuItem, adaptiveSharpenToolStripMenuItem, quantizeToolStripMenuItem, negateToolStripMenuItem, despeckleToolStripMenuItem, embossToolStripMenuItem, oilPaintToolStripMenuItem, solarizeToolStripMenuItem, toolStripMenuItem1, autoLevelToolStripMenuItem, colorSpaceCMYKToolStripMenuItem, sepiaToneToolStripMenuItem, deSkewToolStripMenuItem, resizeToolStripMenuItem, watermarkToolStripMenuItem, textWatermarkToolStripMenuItem, vignetteToolStripMenuItem, cartoonifyToolStripMenuItem, cropToolStripMenuItem, oCRToolStripMenuItem, settingsToolStripMenuItem });
             editToolStripMenuItem.Name = "editToolStripMenuItem";
             editToolStripMenuItem.Size = new Size(39, 20);
             editToolStripMenuItem.Text = "Edit";
@@ -383,6 +383,13 @@
             settingsToolStripMenuItem.Text = "Settings...";
             settingsToolStripMenuItem.Click += settingsToolStripMenuItem_Click;
             // 
+            // oCRToolStripMenuItem
+            // 
+            oCRToolStripMenuItem.Name = "oCRToolStripMenuItem";
+            oCRToolStripMenuItem.Size = new Size(191, 22);
+            oCRToolStripMenuItem.Text = "OCR...";
+            oCRToolStripMenuItem.Click += oCRToolStripMenuItem_Click;
+            // 
             // viewToolStripMenuItem
             // 
             viewToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { imageDataToolStripMenuItem, eXIFDataToolStripMenuItem, zoomInToolStripMenuItem, zoomOutToolStripMenuItem, resetZoomToolStripMenuItem, fitToWindowToolStripMenuItem });
@@ -468,13 +475,6 @@
             lRgbLabel.TabIndex = 2;
             lRgbLabel.Text = "-";
             lRgbLabel.Visible = false;
-            // 
-            // oCRToolStripMenuItem
-            // 
-            oCRToolStripMenuItem.Name = "oCRToolStripMenuItem";
-            oCRToolStripMenuItem.Size = new Size(191, 22);
-            oCRToolStripMenuItem.Text = "OCR...";
-            oCRToolStripMenuItem.Click += oCRToolStripMenuItem_Click;
             // 
             // ImageDisplay
             // 

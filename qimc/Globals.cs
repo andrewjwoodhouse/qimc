@@ -12,7 +12,9 @@ namespace qimc
         public static int waterMarkTransparency = 50; // transparency of watermark (100 - fully opaque, 0 - fully transparent
         public static uint waterMarkWidth = 100; // width of watermark
         public static uint waterMarkHeight = 100; // height of watermark
-        public static Font waterMarkFont = new Font("Arial", 12, FontStyle.Bold); // font for text watermark
+        // public static Font waterMarkFont = new Font("Arial", 12, FontStyle.Bold); // font for text watermark
+        public static Font waterMarkFont = Properties.Settings.Default.WatermarkFont;
+
         public static MagickColor captionColor = MagickColor.FromRgba(255,255,255,255); // color for caption text
         public static ExifProfile myExifData = null; // for later use
         public static string outFile = null;
