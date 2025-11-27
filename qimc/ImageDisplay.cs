@@ -675,6 +675,21 @@ namespace qimc
                         BorderStyle = BorderStyle.FixedSingle
                     };
 
+                    // Ensure "Fit to Window" is unchecked
+                    if (fitToWindowToolStripMenuItem.Checked)
+                    {
+                        fitToWindowToolStripMenuItem.Checked = false;
+                        // User can resize window, canvas does not scale image automatically
+                        imageDisplayBox.Dock = DockStyle.None;
+                        imageDisplayBox.SizeMode = PictureBoxSizeMode.AutoSize;
+                        FormBorderStyle = FormBorderStyle.Sizable;
+                        MaximizeBox = true;
+                        SizeGripStyle = SizeGripStyle.Show;
+                        zoomInToolStripMenuItem.Enabled = true;
+                        zoomOutToolStripMenuItem.Enabled = true;
+                        resetZoomToolStripMenuItem.Enabled = true;
+                        imageDisplayBox.Image = Globals.myImage.ToBitmap();
+                    }
                     imageDisplayBox.Controls.Add(watermarkOverlay);
 
                     // Enable dragging for the watermark overlay
