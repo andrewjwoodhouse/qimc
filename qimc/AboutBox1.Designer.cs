@@ -90,14 +90,14 @@
             label3.Name = "label3";
             label3.Size = new Size(331, 30);
             label3.TabIndex = 4;
-            label3.Text = "(c) Andrew Woodhouse 2024-2025";
+            label3.Text = "(c) Andrew Woodhouse 2024-2026\r\n";
             // 
             // textBox1
             // 
             textBox1.BackColor = SystemColors.Control;
             textBox1.BorderStyle = BorderStyle.None;
             textBox1.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            textBox1.Location = new Point(95, 185);
+            textBox1.Location = new Point(85, 211);
             textBox1.Multiline = true;
             textBox1.Name = "textBox1";
             textBox1.Size = new Size(643, 77);
@@ -108,7 +108,7 @@
             // 
             label4.AutoSize = true;
             label4.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label4.Location = new Point(301, 334);
+            label4.Location = new Point(139, 359);
             label4.Name = "label4";
             label4.Size = new Size(129, 13);
             label4.TabIndex = 6;
@@ -117,7 +117,7 @@
             // pictureBox2
             // 
             pictureBox2.Image = Properties.Resources.Magick_NET_icon;
-            pictureBox2.Location = new Point(257, 323);
+            pictureBox2.Location = new Point(95, 350);
             pictureBox2.Name = "pictureBox2";
             pictureBox2.Size = new Size(38, 34);
             pictureBox2.SizeMode = PictureBoxSizeMode.StretchImage;
@@ -146,13 +146,13 @@
             lVerTxt.Name = "lVerTxt";
             lVerTxt.Size = new Size(51, 21);
             lVerTxt.TabIndex = 9;
-            lVerTxt.Text = "v4.5.1";
+            lVerTxt.Text = "v4.5.3";
             // 
             // label5
             // 
             label5.AutoSize = true;
             label5.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label5.Location = new Point(257, 371);
+            label5.Location = new Point(324, 359);
             label5.Name = "label5";
             label5.Size = new Size(210, 13);
             label5.TabIndex = 10;
