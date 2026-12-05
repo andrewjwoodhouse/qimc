@@ -90,7 +90,6 @@
             // 
             imageDisplayBox.BackColor = SystemColors.Desktop;
             imageDisplayBox.ErrorImage = Properties.Resources.OIP;
-            imageDisplayBox.Image = Properties.Resources.imageBoxDefault1300851;
             imageDisplayBox.InitialImage = Properties.Resources.imageBoxDefault1300851;
             imageDisplayBox.Location = new Point(11, 28);
             imageDisplayBox.Name = "imageDisplayBox";
@@ -205,14 +204,14 @@
             // 
             rotate90ToolStripMenuItem1.Name = "rotate90ToolStripMenuItem1";
             rotate90ToolStripMenuItem1.Size = new Size(129, 22);
-            rotate90ToolStripMenuItem1.Text = "Rotate 90";
+            rotate90ToolStripMenuItem1.Text = "Rotate 90°";
             rotate90ToolStripMenuItem1.Click += rotate90ToolStripMenuItem1_Click;
             // 
             // rotate180ToolStripMenuItem
             // 
             rotate180ToolStripMenuItem.Name = "rotate180ToolStripMenuItem";
             rotate180ToolStripMenuItem.Size = new Size(129, 22);
-            rotate180ToolStripMenuItem.Text = "Flip Image";
+            rotate180ToolStripMenuItem.Text = "Rotate 180°";
             rotate180ToolStripMenuItem.Click += rotate180ToolStripMenuItem_Click;
             // 
             // settingToolStripMenuItem
@@ -451,19 +450,15 @@
             // panel1
             // 
             panel1.AutoScroll = true;
-            panel1.AutoSize = true;
-            panel1.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             panel1.BackColor = SystemColors.Desktop;
             panel1.BorderStyle = BorderStyle.FixedSingle;
             panel1.Controls.Add(lRgbLabel);
             panel1.Controls.Add(imageDisplayBox);
             panel1.Dock = DockStyle.Fill;
-            panel1.Location = new Point(0, 0);
-            panel1.MinimumSize = new Size(1200, 800);
+            panel1.Location = new Point(0, 24);
             panel1.Name = "panel1";
-            panel1.Size = new Size(1372, 892);
+            panel1.Size = new Size(1000, 676);
             panel1.TabIndex = 5;
-            panel1.Paint += panel1_Paint;
             // 
             // lRgbLabel
             // 
@@ -480,16 +475,17 @@
             // 
             AutoScaleDimensions = new SizeF(96F, 96F);
             AutoScaleMode = AutoScaleMode.Dpi;
-            AutoScroll = true;
-            AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            ClientSize = new Size(1372, 892);
-            Controls.Add(menuStrip1);
+            ClientSize = new Size(1000, 700);
             Controls.Add(panel1);
+            Controls.Add(menuStrip1);
             DoubleBuffered = true;
             Icon = (Icon)resources.GetObject("$this.Icon");
             MainMenuStrip = menuStrip1;
+            MinimumSize = new Size(450, 350);
             Name = "ImageDisplay";
+            StartPosition = FormStartPosition.CenterScreen;
             Text = "Image Display";
+            Load += ImageDisplay_Load;
             ((System.ComponentModel.ISupportInitialize)imageDisplayBox).EndInit();
             menuStrip1.ResumeLayout(false);
             menuStrip1.PerformLayout();

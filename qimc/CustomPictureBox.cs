@@ -1,12 +1,20 @@
 using System.Windows.Forms;
 
-public class CustomPictureBox : PictureBox
+namespace qimc
 {
-    public event MouseEventHandler MouseWheelZoom;
-
-    protected override void OnMouseWheel(MouseEventArgs e)
+    public class CustomPictureBox : PictureBox
     {
-        base.OnMouseWheel(e);
-        MouseWheelZoom?.Invoke(this, e);
+        public event MouseEventHandler MouseWheelZoom;
+
+        public CustomPictureBox()
+        {
+            DoubleBuffered = true;
+        }
+
+        protected override void OnMouseWheel(MouseEventArgs e)
+        {
+            base.OnMouseWheel(e);
+            MouseWheelZoom?.Invoke(this, e);
+        }
     }
 }

@@ -7,6 +7,9 @@
     <Compile Update="AboutBox1.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Update="CaptionForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Update="CropForm.cs">
       <SubType>Form</SubType>
     </Compile>

@@ -25,7 +25,7 @@ namespace qimc.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("C:\\temp")]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
         public string TempDirectory {
             get {
                 return ((string)(this["TempDirectory"]));
@@ -73,7 +73,7 @@ namespace qimc.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        [global::System.Configuration.DefaultSettingValueAttribute("0.25")]
         public float MaxMemPct {
             get {
                 return ((float)(this["MaxMemPct"]));

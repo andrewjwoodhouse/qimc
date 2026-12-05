@@ -30,14 +30,11 @@
         {
             button1 = new Button();
             label1 = new Label();
-            label2 = new Label();
             pictureBox1 = new PictureBox();
             label3 = new Label();
             textBox1 = new TextBox();
             label4 = new Label();
             pictureBox2 = new PictureBox();
-            linkLabel1 = new LinkLabel();
-            textBox2 = new TextBox();
             lVerTxt = new Label();
             label5 = new Label();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
@@ -62,15 +59,7 @@
             label1.Name = "label1";
             label1.Size = new Size(233, 30);
             label1.TabIndex = 1;
-            label1.Text = "Quick Image Convertor ";
-            label1.Click += label1_Click;
-            // 
-            // label2
-            // 
-            label2.Location = new Point(0, 0);
-            label2.Name = "label2";
-            label2.Size = new Size(100, 23);
-            label2.TabIndex = 8;
+            label1.Text = "Quick Image Converter";
             // 
             // pictureBox1
             // 
@@ -90,7 +79,7 @@
             label3.Name = "label3";
             label3.Size = new Size(331, 30);
             label3.TabIndex = 4;
-            label3.Text = "(c) Andrew Woodhouse 2024-2026\r\n";
+            label3.Text = "(c) Andrew Woodhouse 2024-2026";
             // 
             // textBox1
             // 
@@ -100,8 +89,10 @@
             textBox1.Location = new Point(85, 211);
             textBox1.Multiline = true;
             textBox1.Name = "textBox1";
+            textBox1.ReadOnly = true;
             textBox1.Size = new Size(643, 77);
             textBox1.TabIndex = 5;
+            textBox1.TabStop = false;
             textBox1.Text = "Simple image processing and bulk image conversion made simple.\r\n16 bits per pixel version (high quality).\r\n";
             // 
             // label4
@@ -123,20 +114,6 @@
             pictureBox2.SizeMode = PictureBoxSizeMode.StretchImage;
             pictureBox2.TabIndex = 7;
             pictureBox2.TabStop = false;
-            // 
-            // linkLabel1
-            // 
-            linkLabel1.Location = new Point(0, 0);
-            linkLabel1.Name = "linkLabel1";
-            linkLabel1.Size = new Size(100, 23);
-            linkLabel1.TabIndex = 0;
-            // 
-            // textBox2
-            // 
-            textBox2.Location = new Point(0, 0);
-            textBox2.Name = "textBox2";
-            textBox2.Size = new Size(100, 23);
-            textBox2.TabIndex = 0;
             // 
             // lVerTxt
             // 
@@ -160,21 +137,25 @@
             // 
             // AboutBox1
             // 
+            AcceptButton = button1;
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
+            CancelButton = button1;
             ClientSize = new Size(800, 450);
             Controls.Add(label5);
             Controls.Add(lVerTxt);
-            Controls.Add(textBox2);
             Controls.Add(pictureBox2);
             Controls.Add(label4);
             Controls.Add(textBox1);
             Controls.Add(label3);
             Controls.Add(pictureBox1);
-            Controls.Add(label2);
             Controls.Add(label1);
             Controls.Add(button1);
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MaximizeBox = false;
+            MinimizeBox = false;
             Name = "AboutBox1";
+            StartPosition = FormStartPosition.CenterParent;
             Text = "About QIMC";
             ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();
             ((System.ComponentModel.ISupportInitialize)pictureBox2).EndInit();
@@ -186,14 +167,11 @@
 
         private Button button1;
         private Label label1;
-        private Label label2;
         private PictureBox pictureBox1;
         private Label label3;
         private TextBox textBox1;
         private Label label4;
         private PictureBox pictureBox2;
-        private LinkLabel linkLabel1;
-        private TextBox textBox2;
         private Label lVerTxt;
         private Label label5;
     }

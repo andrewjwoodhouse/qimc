@@ -8,59 +8,83 @@ namespace qimc
         {
             InitializeComponent();
 
-            // let's get the image dimensions and populate the valWidth and valHeight controls
-            uint currImgHeight = Globals.myImage.Height;
-            uint currImgWidth = Globals.myImage.Width;
-            valHeight.Text = currImgHeight.ToString();
-            valWidth.Text = currImgWidth.ToString();
-
+            if (Globals.myImage != null)
+            {
+                valHeight.Text = Globals.myImage.Height.ToString();
+                valWidth.Text = Globals.myImage.Width.ToString();
+            }
         }
 
         private void bClose_Click(object sender, EventArgs e)
         {
-            this.Close();
+            Close();
         }
 
         private void bDoResize_Click(object sender, EventArgs e)
         {
-            string sWidth = valWidth.Text;
-            string sHeight = valHeight.Text;
-            uint width = Convert.ToUInt32(sWidth);
-            uint height = Convert.ToUInt32(sHeight);
-
-            // link to ImageDisplay form to allow us to set the picturebox component
-            Cursor.Current = Cursors.WaitCursor;
-            Globals.myImage.Resize(width, height);
-            ImageDisplay imageDisplay = (ImageDisplay)Application.OpenForms["imageDisplay"];
-
-
-            imageDisplay.UpdatePictureBox(Globals.myImage.ToBitmap());
-            imageDisplay.Refresh();
-
-            Cursor.Current = Cursors.Default;
-            MessageBox.Show("Resize done");
+            PerformResize(ignoreAspectRatio: false);
         }
 
         private void button1_Click(object sender, EventArgs e)
         {
-            string sWidth = valWidth.Text;
-            string sHeight = valHeight.Text;
-            uint width = Convert.ToUInt32(sWidth);
-            uint height = Convert.ToUInt32(sHeight);
+            PerformResize(ignoreAspectRatio: true);
+        }
 
-            var size = new MagickGeometry(width, height);
-            size.IgnoreAspectRatio = true;
+        private void PerformResize(bool ignoreAspectRatio)
+        {
+            if (Globals.myImage == null)
+            {
+                MessageBox.Show("No image is currently loaded.", "Resize Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
 
-            // link to ImageDisplay form to allow us to set the picturebox component
+            if (!uint.TryParse(valWidth.Text.Trim(), out uint width) || width == 0)
+            {
+                MessageBox.Show("Please enter a valid positive whole number for Width.", "Invalid Width", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                valWidth.Focus();
+                return;
+            }
+
+            if (!uint.TryParse(valHeight.Text.Trim(), out uint height) || height == 0)
+            {
+                MessageBox.Show("Please enter a valid positive whole number for Height.", "Invalid Height", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                valHeight.Focus();
+                return;
+            }
+
             Cursor.Current = Cursors.WaitCursor;
-            Globals.myImage.Resize(size);
-            ImageDisplay imageDisplay = (ImageDisplay)Application.OpenForms["imageDisplay"];
+            try
+            {
+                if (ignoreAspectRatio)
+                {
+                    var size = new MagickGeometry(width, height) { IgnoreAspectRatio = true };
+                    Globals.myImage.Resize(size);
+                }
+                else
+                {
+                    Globals.myImage.Resize(width, height);
+                }
 
+                // Update displayed dimensions to reflect actual resulting size
+                valWidth.Text = Globals.myImage.Width.ToString();
+                valHeight.Text = Globals.myImage.Height.ToString();
 
-            imageDisplay.UpdatePictureBox(Globals.myImage.ToBitmap());
-            imageDisplay.Refresh();
-            Cursor.Current = Cursors.Default;
-            MessageBox.Show("Resize done");
+                if (Application.OpenForms["ImageDisplay"] is ImageDisplay imageDisplay)
+                {
+                    imageDisplay.UpdateImage(Globals.myImage);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error resizing image: {ex.Message}", "Resize Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+            finally
+            {
+                Cursor.Current = Cursors.Default;
+            }
+
+            MessageBox.Show("Resize done.", "Resize Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
     }
 }

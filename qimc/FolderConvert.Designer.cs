@@ -66,6 +66,7 @@
             // 
             // cbFolderExtSelTarget
             // 
+            cbFolderExtSelTarget.DropDownStyle = ComboBoxStyle.DropDownList;
             cbFolderExtSelTarget.Items.AddRange(new object[] { "jpg", "tif", "gif", "bmp" });
             cbFolderExtSelTarget.Location = new Point(118, 89);
             cbFolderExtSelTarget.Name = "cbFolderExtSelTarget";
@@ -83,6 +84,7 @@
             // 
             // cbFolderExtSel
             // 
+            cbFolderExtSel.DropDownStyle = ComboBoxStyle.DropDownList;
             cbFolderExtSel.Items.AddRange(new object[] { "jpg", "tif", "gif", "bmp" });
             cbFolderExtSel.Location = new Point(118, 28);
             cbFolderExtSel.Name = "cbFolderExtSel";

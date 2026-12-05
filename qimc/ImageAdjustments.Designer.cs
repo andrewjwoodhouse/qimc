@@ -39,6 +39,8 @@
             fuzzControl = new NumericUpDown();
             groupBox1 = new GroupBox();
             label1 = new Label();
+            rbPickSource = new RadioButton();
+            rbPickTarget = new RadioButton();
             ((System.ComponentModel.ISupportInitialize)srcColorPreview).BeginInit();
             ((System.ComponentModel.ISupportInitialize)tgtColorPreview).BeginInit();
             ((System.ComponentModel.ISupportInitialize)fuzzControl).BeginInit();
@@ -77,11 +79,14 @@
             // 
             // srcColorPreview
             // 
+            srcColorPreview.BorderStyle = BorderStyle.Fixed3D;
+            srcColorPreview.Cursor = Cursors.Hand;
             srcColorPreview.Location = new Point(126, 32);
             srcColorPreview.Name = "srcColorPreview";
             srcColorPreview.Size = new Size(90, 76);
             srcColorPreview.TabIndex = 5;
             srcColorPreview.TabStop = false;
+            srcColorPreview.Click += srcColorPreview_Click;
             // 
             // button2
             // 
@@ -96,11 +101,14 @@
             // tgtColorPreview
             // 
             tgtColorPreview.BackColor = SystemColors.Control;
+            tgtColorPreview.BorderStyle = BorderStyle.FixedSingle;
+            tgtColorPreview.Cursor = Cursors.Hand;
             tgtColorPreview.Location = new Point(404, 32);
             tgtColorPreview.Name = "tgtColorPreview";
             tgtColorPreview.Size = new Size(90, 76);
             tgtColorPreview.TabIndex = 6;
             tgtColorPreview.TabStop = false;
+            tgtColorPreview.Click += tgtColorPreview_Click;
             // 
             // label2
             // 
@@ -123,6 +131,8 @@
             // 
             // groupBox1
             // 
+            groupBox1.Controls.Add(rbPickTarget);
+            groupBox1.Controls.Add(rbPickSource);
             groupBox1.Controls.Add(label1);
             groupBox1.Controls.Add(fuzzControl);
             groupBox1.Controls.Add(label2);
@@ -137,16 +147,40 @@
             groupBox1.TabStop = false;
             groupBox1.Text = "Colour Replacement";
             // 
+            // rbPickSource
+            // 
+            rbPickSource.AutoSize = true;
+            rbPickSource.Checked = true;
+            rbPickSource.Location = new Point(30, 122);
+            rbPickSource.Name = "rbPickSource";
+            rbPickSource.Size = new Size(155, 19);
+            rbPickSource.TabIndex = 10;
+            rbPickSource.TabStop = true;
+            rbPickSource.Text = "Eyedropper: Source Color";
+            rbPickSource.UseVisualStyleBackColor = true;
+            rbPickSource.CheckedChanged += EyedropperMode_CheckedChanged;
+            // 
+            // rbPickTarget
+            // 
+            rbPickTarget.AutoSize = true;
+            rbPickTarget.Location = new Point(308, 122);
+            rbPickTarget.Name = "rbPickTarget";
+            rbPickTarget.Size = new Size(152, 19);
+            rbPickTarget.TabIndex = 11;
+            rbPickTarget.Text = "Eyedropper: Target Color";
+            rbPickTarget.UseVisualStyleBackColor = true;
+            rbPickTarget.CheckedChanged += EyedropperMode_CheckedChanged;
+            // 
             // label1
             // 
             label1.AutoSize = true;
             label1.FlatStyle = FlatStyle.Popup;
             label1.Font = new Font("Segoe UI", 9F, FontStyle.Italic, GraphicsUnit.Point, 0);
-            label1.Location = new Point(30, 130);
+            label1.Location = new Point(30, 158);
             label1.Name = "label1";
-            label1.Size = new Size(184, 15);
+            label1.Size = new Size(460, 15);
             label1.TabIndex = 9;
-            label1.Text = "Right click on image to select color";
+            label1.Text = "Right-click on image to pick selected color (or Shift + right-click for Target Color)";
             // 
             // ImageAdjustments
             // 
@@ -181,5 +215,7 @@
         public NumericUpDown fuzzControl;
         private GroupBox groupBox1;
         private Label label1;
+        private RadioButton rbPickSource;
+        private RadioButton rbPickTarget;
     }
 }

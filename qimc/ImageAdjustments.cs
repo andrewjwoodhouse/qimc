@@ -1,109 +1,135 @@
-﻿using ImageMagick;
-
-namespace qimc
+﻿namespace qimc
 {
     public partial class ImageAdjustments : Form
     {
+        private Cursor _colorPickerCursor;
+
         public ImageAdjustments()
         {
             InitializeComponent();
-
         }
-
-
 
         private void button1_Click(object sender, EventArgs e)
         {
-            ColorDialog srcColorDlg = new ColorDialog();
-            if (srcColorDlg.ShowDialog() == DialogResult.OK)
+            using var srcColorDlg = new ColorDialog { Color = Globals.srcColor };
+            if (srcColorDlg.ShowDialog(this) == DialogResult.OK)
             {
-                Globals.srcColor = srcColorDlg.Color;
-                srcColorPreview.BackColor = srcColorDlg.Color;
+                SetSourceColor(srcColorDlg.Color);
             }
-
         }
 
         private void button2_Click(object sender, EventArgs e)
         {
-            ColorDialog tgtColorDlg = new ColorDialog();
-            if (tgtColorDlg.ShowDialog() == DialogResult.OK)
+            using var tgtColorDlg = new ColorDialog { Color = Globals.tgtColor };
+            if (tgtColorDlg.ShowDialog(this) == DialogResult.OK)
             {
-                Globals.tgtColor = tgtColorDlg.Color;
-                tgtColorPreview.BackColor = tgtColorDlg.Color;
+                SetTargetColor(tgtColorDlg.Color);
             }
         }
 
+        private void srcColorPreview_Click(object sender, EventArgs e)
+        {
+            rbPickSource.Checked = true;
+        }
+
+        private void tgtColorPreview_Click(object sender, EventArgs e)
+        {
+            rbPickTarget.Checked = true;
+        }
+
+        private void EyedropperMode_CheckedChanged(object sender, EventArgs e)
+        {
+            UpdatePreviewBorders();
+        }
+
+        private void UpdatePreviewBorders()
+        {
+            srcColorPreview.BorderStyle = rbPickSource.Checked ? BorderStyle.Fixed3D : BorderStyle.FixedSingle;
+            tgtColorPreview.BorderStyle = rbPickTarget.Checked ? BorderStyle.Fixed3D : BorderStyle.FixedSingle;
+        }
 
         private void bOK_Click(object sender, EventArgs e)
         {
-            int fuzzfactor = (int)fuzzControl.Value;
-            ImageDisplay imageDisplay = (ImageDisplay)Application.OpenForms["imageDisplay"];
-            imageDisplay.ChangeColor(Globals.myImage, Globals.srcColor, Globals.tgtColor, fuzzfactor);
-            imageDisplay.UpdatePictureBox(Globals.myImage.ToBitmap());
-            this.Close();
+            if (Globals.myImage == null)
+            {
+                MessageBox.Show("No image is currently loaded.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            double fuzzFactor = (double)fuzzControl.Value;
+            if (Application.OpenForms["ImageDisplay"] is ImageDisplay imageDisplay)
+            {
+                try
+                {
+                    imageDisplay.ChangeColor(Globals.myImage, Globals.srcColor, Globals.tgtColor, fuzzFactor);
+                    imageDisplay.UpdateImage(Globals.myImage);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Error replacing colour: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+            }
+
+            Close();
         }
 
         private void bCancel_Click(object sender, EventArgs e)
         {
-            this.Close();
+            Close();
         }
 
-
-
-
-
-
-        private void button3_Click(object sender, EventArgs e)
-        {
-            ImageDisplay imageDisplay = (ImageDisplay)Application.OpenForms["ImageDisplay"];
-            if (imageDisplay != null)
-            {
-                string rgbText = imageDisplay.lRgbLabel.Text;
-                string[] rgbValues = rgbText.Replace("RGB: ", "").Split(',');
-                if (rgbValues.Length == 3)
-                {
-                    int r = int.Parse(rgbValues[0].Trim());
-                    int g = int.Parse(rgbValues[1].Trim());
-                    int b = int.Parse(rgbValues[2].Trim());
-                    Color color = Color.FromArgb(r, g, b);
-                    // MessageBox.Show($"Selected Color: {color}", "Color Info");
-                    srcColorPreview.BackColor = color;
-
-                }
-            }
-        }
         public void SetSourceColor(Color color)
         {
             Globals.srcColor = color;
             srcColorPreview.BackColor = color;
         }
+
+        public void SetTargetColor(Color color)
+        {
+            Globals.tgtColor = color;
+            tgtColorPreview.BackColor = color;
+        }
+
+        public void SetPickedColor(Color color, bool forceTarget = false)
+        {
+            if (forceTarget || rbPickTarget.Checked)
+            {
+                SetTargetColor(color);
+            }
+            else
+            {
+                SetSourceColor(color);
+            }
+        }
+
         private void ImageAdjustments_Load(object sender, EventArgs e)
         {
-            // Access the ImageDisplay form
-            ImageDisplay imageDisplay = (ImageDisplay)Application.OpenForms["ImageDisplay"];
-            if (imageDisplay != null)
+            srcColorPreview.BackColor = Globals.srcColor;
+            tgtColorPreview.BackColor = Globals.tgtColor;
+            UpdatePreviewBorders();
+
+            if (Application.OpenForms["ImageDisplay"] is ImageDisplay imageDisplay)
             {
-                // Load the custom cursor from resources
-                using (var stream = new System.IO.MemoryStream(Properties.Resources.icons8_color_selector_48))
-                {
-                    imageDisplay.Cursor = new Cursor(stream);
-                }
+                using var stream = new MemoryStream(Properties.Resources.icons8_color_selector_48);
+                _colorPickerCursor = new Cursor(stream);
+                imageDisplay.ColorPickerCursor = _colorPickerCursor;
+                imageDisplay.Cursor = _colorPickerCursor;
+                imageDisplay.imageDisplayBox.Cursor = _colorPickerCursor;
             }
         }
+
         private void ImageAdjustments_FormClosed(object sender, FormClosedEventArgs e)
         {
-            // Access the ImageDisplay form
-            ImageDisplay imageDisplay = (ImageDisplay)Application.OpenForms["ImageDisplay"];
-            if (imageDisplay != null)
+            if (Application.OpenForms["ImageDisplay"] is ImageDisplay imageDisplay)
             {
-                // Reset the cursor on the ImageDisplay form to the default
+                imageDisplay.ColorPickerCursor = null;
                 imageDisplay.Cursor = Cursors.Default;
+                imageDisplay.imageDisplayBox.Cursor = Cursors.Default;
             }
+
+            _colorPickerCursor?.Dispose();
+            _colorPickerCursor = null;
         }
-
-        
     }
-
-
-
 }

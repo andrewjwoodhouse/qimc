@@ -48,13 +48,9 @@
             numericQuantizeColours = new NumericUpDown();
             settingJpegQuality = new NumericUpDown();
             watermarkTransparency = new NumericUpDown();
-            label6 = new Label();
-            comboBox1 = new ComboBox();
             label7 = new Label();
             label8 = new Label();
             label11 = new Label();
-            label12 = new Label();
-            comboBoxWatermarkLoc = new ComboBox();
             label13 = new Label();
             label16 = new Label();
             label17 = new Label();
@@ -207,11 +203,11 @@
             settingMaxMem.BorderStyle = BorderStyle.None;
             settingMaxMem.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             settingMaxMem.Location = new Point(166, 128);
-            settingMaxMem.MaxLength = 4;
+            settingMaxMem.MaxLength = 6;
             settingMaxMem.Name = "settingMaxMem";
             settingMaxMem.Size = new Size(231, 16);
             settingMaxMem.TabIndex = 7;
-            toolTip1.SetToolTip(settingMaxMem, "% system memory to use. Do not change unless you really need to!");
+            toolTip1.SetToolTip(settingMaxMem, "Fraction of system memory to use (e.g. 0.25 for 25%). Do not change unless you really need to!");
             settingMaxMem.TextChanged += settingMaxMem_TextChanged;
             // 
             // label2
@@ -225,11 +221,7 @@
             // 
             // folderBrowserDialog1
             // 
-            folderBrowserDialog1.Description = "Select Export Path";
-            // 
-            // toolTip1
-            // 
-            toolTip1.Popup += toolTip1_Popup;
+            folderBrowserDialog1.Description = "Select Temporary Directory";
             // 
             // settingSkewPct
             // 
@@ -244,6 +236,7 @@
             // 
             numericQuantizeColours.Location = new Point(127, 103);
             numericQuantizeColours.Maximum = new decimal(new int[] { 65536, 0, 0, 0 });
+            numericQuantizeColours.Minimum = new decimal(new int[] { 2, 0, 0, 0 });
             numericQuantizeColours.Name = "numericQuantizeColours";
             numericQuantizeColours.Size = new Size(120, 23);
             numericQuantizeColours.TabIndex = 24;
@@ -260,28 +253,11 @@
             // 
             // watermarkTransparency
             // 
-            watermarkTransparency.Location = new Point(714, 323);
+            watermarkTransparency.Location = new Point(240, 42);
             watermarkTransparency.Name = "watermarkTransparency";
-            watermarkTransparency.Size = new Size(212, 23);
+            watermarkTransparency.Size = new Size(214, 23);
             watermarkTransparency.TabIndex = 30;
             toolTip1.SetToolTip(watermarkTransparency, "0 - fully opaque\r\n100 - fully transparent");
-            watermarkTransparency.ValueChanged += watermarkTransparency_ValueChanged;
-            // 
-            // label6
-            // 
-            label6.AutoSize = true;
-            label6.Location = new Point(12, 236);
-            label6.Name = "label6";
-            label6.Size = new Size(129, 15);
-            label6.TabIndex = 10;
-            label6.Text = "Files to convert (folder)";
-            // 
-            // comboBox1
-            // 
-            comboBox1.Location = new Point(0, 0);
-            comboBox1.Name = "comboBox1";
-            comboBox1.Size = new Size(121, 23);
-            comboBox1.TabIndex = 0;
             // 
             // label7
             // 
@@ -310,29 +286,10 @@
             label11.TabIndex = 19;
             label11.Text = "JPEG Quality";
             // 
-            // label12
-            // 
-            label12.AutoSize = true;
-            label12.Location = new Point(488, 283);
-            label12.Name = "label12";
-            label12.Size = new Size(164, 15);
-            label12.TabIndex = 27;
-            label12.Text = "Watermark / Caption location";
-            // 
-            // comboBoxWatermarkLoc
-            // 
-            comboBoxWatermarkLoc.FormattingEnabled = true;
-            comboBoxWatermarkLoc.Items.AddRange(new object[] { "Top", "Top Left", "Top Right", "Bottom Left", "Bottom Right", "Center" });
-            comboBoxWatermarkLoc.Location = new Point(712, 283);
-            comboBoxWatermarkLoc.Name = "comboBoxWatermarkLoc";
-            comboBoxWatermarkLoc.Size = new Size(214, 23);
-            comboBoxWatermarkLoc.TabIndex = 28;
-            comboBoxWatermarkLoc.SelectedIndexChanged += comboBoxWatermarkLoc_SelectedIndexChanged;
-            // 
             // label13
             // 
             label13.AutoSize = true;
-            label13.Location = new Point(488, 325);
+            label13.Location = new Point(20, 45);
             label13.Name = "label13";
             label13.Size = new Size(191, 15);
             label13.TabIndex = 29;
@@ -341,40 +298,40 @@
             // label16
             // 
             label16.AutoSize = true;
-            label16.Location = new Point(488, 389);
+            label16.Location = new Point(20, 95);
             label16.Name = "label16";
             label16.Size = new Size(182, 15);
             label16.TabIndex = 33;
-            label16.Text = "Watermark / Caption Size (width)";
+            label16.Text = "Watermark Size (width)";
             // 
             // label17
             // 
             label17.AutoSize = true;
-            label17.Location = new Point(488, 434);
+            label17.Location = new Point(20, 145);
             label17.Name = "label17";
             label17.Size = new Size(186, 15);
             label17.TabIndex = 34;
-            label17.Text = "Watermark / Caption Size (height)";
+            label17.Text = "Watermark Size (height)";
             // 
             // tbWatermarkWidth
             // 
-            tbWatermarkWidth.Location = new Point(712, 381);
+            tbWatermarkWidth.Location = new Point(240, 92);
             tbWatermarkWidth.Name = "tbWatermarkWidth";
             tbWatermarkWidth.Size = new Size(214, 23);
             tbWatermarkWidth.TabIndex = 35;
-            tbWatermarkWidth.Text = "100";
+            tbWatermarkWidth.Text = "200";
             // 
             // tbWatermarkHeight
             // 
-            tbWatermarkHeight.Location = new Point(714, 431);
+            tbWatermarkHeight.Location = new Point(240, 142);
             tbWatermarkHeight.Name = "tbWatermarkHeight";
-            tbWatermarkHeight.Size = new Size(212, 23);
+            tbWatermarkHeight.Size = new Size(214, 23);
             tbWatermarkHeight.TabIndex = 36;
-            tbWatermarkHeight.Text = "100";
+            tbWatermarkHeight.Text = "200";
             // 
             // bCaptionFont
             // 
-            bCaptionFont.Location = new Point(240, 241);
+            bCaptionFont.Location = new Point(240, 200);
             bCaptionFont.Name = "bCaptionFont";
             bCaptionFont.Size = new Size(214, 39);
             bCaptionFont.TabIndex = 37;
@@ -385,7 +342,7 @@
             // label18
             // 
             label18.AutoSize = true;
-            label18.Location = new Point(122, 265);
+            label18.Location = new Point(20, 212);
             label18.Name = "label18";
             label18.Size = new Size(76, 15);
             label18.TabIndex = 38;
@@ -393,27 +350,31 @@
             // 
             // bCaptionColor
             // 
-            bCaptionColor.Location = new Point(240, 306);
+            bCaptionColor.Location = new Point(240, 260);
             bCaptionColor.Name = "bCaptionColor";
             bCaptionColor.Size = new Size(214, 35);
             bCaptionColor.TabIndex = 39;
             bCaptionColor.Text = "Caption Color";
-            bCaptionColor.UseVisualStyleBackColor = true;
-            bCaptionColor.Visible = false;
+            bCaptionColor.UseVisualStyleBackColor = false;
             bCaptionColor.Click += button2_Click;
             // 
             // label19
             // 
             label19.AutoSize = true;
-            label19.Location = new Point(118, 316);
+            label19.Location = new Point(20, 270);
             label19.Name = "label19";
             label19.Size = new Size(81, 15);
             label19.TabIndex = 40;
             label19.Text = "Caption Color";
-            label19.Visible = false;
             // 
             // groupBox2
             // 
+            groupBox2.Controls.Add(watermarkTransparency);
+            groupBox2.Controls.Add(label13);
+            groupBox2.Controls.Add(tbWatermarkWidth);
+            groupBox2.Controls.Add(label16);
+            groupBox2.Controls.Add(tbWatermarkHeight);
+            groupBox2.Controls.Add(label17);
             groupBox2.Controls.Add(bCaptionColor);
             groupBox2.Controls.Add(label19);
             groupBox2.Controls.Add(bCaptionFont);
@@ -504,17 +465,11 @@
             // 
             // fSettings
             // 
+            AcceptButton = bOK;
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
+            CancelButton = bCancel;
             ClientSize = new Size(1041, 717);
-            Controls.Add(tbWatermarkHeight);
-            Controls.Add(tbWatermarkWidth);
-            Controls.Add(label17);
-            Controls.Add(label16);
-            Controls.Add(watermarkTransparency);
-            Controls.Add(label13);
-            Controls.Add(comboBoxWatermarkLoc);
-            Controls.Add(label12);
             Controls.Add(bCancel);
             Controls.Add(bOK);
             Controls.Add(groupBox1);
@@ -522,8 +477,8 @@
             Controls.Add(groupBox3);
             Controls.Add(groupBox4);
             Name = "fSettings";
+            StartPosition = FormStartPosition.CenterParent;
             Text = "Settings";
-            Load += fSettings_Load_1;
             groupBox1.ResumeLayout(false);
             groupBox1.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)settingSkewPct).EndInit();
@@ -556,8 +511,6 @@
         private Label settingTotalMem;
         private Label settingMaxMemoryAssigned;
         private Label label5;
-        private Label label6;
-        private ComboBox comboBox1;
         private NumericUpDown settingSkewPct;
         private Label label7;
         private NumericUpDown numericQuantizeColours;
@@ -565,8 +518,6 @@
         private NumericUpDown settingJpegQuality;
         private Label label11;
         private Button button1;
-        private Label label12;
-        private ComboBox comboBoxWatermarkLoc;
         private Label label13;
         private NumericUpDown watermarkTransparency;
         private Label label16;

@@ -1,281 +1,229 @@
 ﻿using ByteSizeLib;
 using ImageMagick;
 using System.Diagnostics;
+using System.Globalization;
 
 namespace qimc
 {
     public partial class fSettings : Form
     {
+        private readonly ulong _totalMemBytes;
+        private Font _selectedCaptionFont;
+        private Color _selectedCaptionColor;
+
         public fSettings()
         {
             InitializeComponent();
 
-            // first load settings from properties to globals
-            // and then use globals to draw form
+            _totalMemBytes = Globals.GetTotalPhysicalMemory();
+            var settings = Properties.Settings.Default;
 
-            // temp dir
-            string mySettingTmpDir = Properties.Settings.Default.TempDirectory; // get from properties
-            Globals.myTempPath = mySettingTmpDir; // set value in globals
-            settingTempDir.Text = mySettingTmpDir; // set value on form
-            MagickNET.SetTempDirectory(mySettingTmpDir); // initialise value in MagickNet
+            // Temp directory
+            string tempDir = string.IsNullOrWhiteSpace(settings.TempDirectory) || !Directory.Exists(settings.TempDirectory)
+                ? Path.GetTempPath()
+                : settings.TempDirectory;
+            settingTempDir.Text = tempDir;
 
-            // max mem percent
-            float myMaxMemPct = Properties.Settings.Default.MaxMemPct;
-
-            Globals.myMaxMemPct = myMaxMemPct;
-            settingMaxMem.Text = myMaxMemPct.ToString();
-            // get total system memory
-
-            long totalMem = (long)new Microsoft.VisualBasic.Devices.ComputerInfo().TotalPhysicalMemory;
-            //using the ByteSize package from NuGet makes this so much easier!
-            var totalMemGiB = ByteSize.FromBytes(totalMem);
+            // System & max memory
+            var totalMemGiB = ByteSize.FromBytes(_totalMemBytes);
             settingTotalMem.Text = totalMemGiB.ToString("GiB");
 
-            float maxAssignedMem = totalMem * myMaxMemPct;
-            var maxAssignedMemVal = ByteSize.FromBytes(maxAssignedMem);
+            float maxMemPct = (settings.MaxMemPct > 0f && settings.MaxMemPct <= 1f)
+                ? settings.MaxMemPct
+                : 0.25f;
+            settingMaxMem.Text = maxMemPct.ToString("0.##", CultureInfo.InvariantCulture);
+            UpdateAssignedMemoryLabel(maxMemPct);
 
-            settingMaxMemoryAssigned.Text = maxAssignedMemVal.ToString("GiB");
+            // Watermark & caption settings
+            watermarkTransparency.Value = Math.Clamp(settings.WatermarkTransparency, (int)watermarkTransparency.Minimum, (int)watermarkTransparency.Maximum);
+            tbWatermarkWidth.Text = Math.Max(1u, settings.WatermarkWidth).ToString();
+            tbWatermarkHeight.Text = Math.Max(1u, settings.WatermarkHeight).ToString();
 
-            // watermark settings
-            int watermarkLoc = Properties.Settings.Default.WatermarkLocation; // get from properties
-            Globals.waterMarkLocation = watermarkLoc; // set value in globals
-            comboBoxWatermarkLoc.SelectedIndex = watermarkLoc; // set value on form
-            int watermarkTransparencyValue = Properties.Settings.Default.WatermarkTransparency; // get from properties
-            Globals.waterMarkTransparency = watermarkTransparencyValue; // set value in globals
-            watermarkTransparency.Value = Globals.waterMarkTransparency; // set value on form
+            _selectedCaptionFont = settings.WatermarkFont ?? new Font("Arial", 8.25F);
+            UpdateCaptionFontButton();
 
-            uint maxWatermarkHeight = Properties.Settings.Default.WatermarkHeight; // max height for watermark in pixels
-            uint maxWatermarkWidth = Properties.Settings.Default.WatermarkWidth; // max width for watermark in pixels
-            Globals.waterMarkHeight = (uint)maxWatermarkHeight; // set value in globals
-            Globals.waterMarkWidth = (uint)maxWatermarkWidth; // set value in globals
+            _selectedCaptionColor = settings.CaptionColor.IsEmpty ? Color.Red : settings.CaptionColor;
+            UpdateCaptionColorButton();
 
-            tbWatermarkHeight.Text = Globals.waterMarkHeight.ToString(); // set value on form
-            tbWatermarkWidth.Text = Globals.waterMarkWidth.ToString(); // set value on form
-
-            Font myWatermarkFont = Properties.Settings.Default.WatermarkFont; // get from properties
-            Globals.waterMarkFont = myWatermarkFont; // set value in globals
-            bCaptionFont.Text = myWatermarkFont.Name + " " + myWatermarkFont.Size.ToString("F1") + "pt"; // set value on form
-
-            Color captionColor = (Color)Properties.Settings.Default.CaptionColor; // get from properties
-            Globals.captionColor = new MagickColor(captionColor.R, captionColor.G, captionColor.B); // set value in globals
-            bCaptionColor.BackColor = Color.FromArgb(captionColor.R, captionColor.G, captionColor.B); // set value on form
-
-
-
-            //try
-            //{
-            //    ResourceLimits.Memory = (ulong)maxAssignedMem;
-
-            //}
-            //catch (Exception ex)
-            //{
-            //    MessageBox.Show("Unable to allocate memory. Try reducing Max Memory (%)");
-            //}
-
-            // jpeg quality
-            uint mySettingJpegQuality = Properties.Settings.Default.JpegQuality; // get from properties
-            Globals.JPEGQuality = mySettingJpegQuality; // set value in globals
-            settingJpegQuality.Value = mySettingJpegQuality; // set value on form
-
-
-            // quantize colours
-            uint mySettingQuantizeColors = Properties.Settings.Default.QuantizeColours; // get from properties
-            Globals.myQuantizeColors = mySettingQuantizeColors; // set value in globals
-            numericQuantizeColours.Value = mySettingQuantizeColors;
-
-            // pctskew
-            uint mySettingSkewPct = Properties.Settings.Default.SkewPct;
-            Globals.mySkewPct = mySettingSkewPct;
-            settingSkewPct.Value = mySettingSkewPct;
+            // Image processing settings
+            settingJpegQuality.Value = Math.Clamp(settings.JpegQuality, (uint)settingJpegQuality.Minimum, (uint)settingJpegQuality.Maximum);
+            numericQuantizeColours.Value = Math.Clamp(settings.QuantizeColours, (uint)numericQuantizeColours.Minimum, (uint)numericQuantizeColours.Maximum);
+            settingSkewPct.Value = Math.Clamp(settings.SkewPct, (uint)settingSkewPct.Minimum, (uint)settingSkewPct.Maximum);
 
             // OCR settings
-            string mySettingOCRDataPath = Properties.Settings.Default.OCRDataPath; // get from properties
-            Globals.ocrDataPath = mySettingOCRDataPath; // set value in globals
-            txtOCRDataPath.Text = mySettingOCRDataPath; // set value on form
-            bool mySettingOCREnabled = Properties.Settings.Default.OCREnabled; // get from properties
-            Globals.OCREnabled = mySettingOCREnabled; // set value in globals
-            cbEnableOCR.Checked = mySettingOCREnabled; // set value on form
-
+            txtOCRDataPath.Text = string.IsNullOrEmpty(settings.OCRDataPath) ? "-" : settings.OCRDataPath;
+            cbEnableOCR.Checked = settings.OCREnabled;
         }
 
-        private void fSettings_Load(object sender, EventArgs e)
+        private void UpdateCaptionFontButton()
         {
-            comboBoxWatermarkLoc.SelectedIndex = 0; // set default to top left            
-            this.watermarkTransparency.Value = Globals.waterMarkTransparency;
-            this.Refresh();
+            bCaptionFont.Text = $"{_selectedCaptionFont.Name} {_selectedCaptionFont.Size:F1}pt";
+        }
+
+        private void UpdateCaptionColorButton()
+        {
+            bCaptionColor.BackColor = _selectedCaptionColor;
+            double luminance = (0.299 * _selectedCaptionColor.R + 0.587 * _selectedCaptionColor.G + 0.114 * _selectedCaptionColor.B) / 255.0;
+            bCaptionColor.ForeColor = luminance > 0.5 ? Color.Black : Color.White;
+        }
+
+        private void UpdateAssignedMemoryLabel(float maxMemPct)
+        {
+            double maxAssignedMem = _totalMemBytes * (double)maxMemPct;
+            var maxAssignedMemVal = ByteSize.FromBytes(maxAssignedMem);
+            settingMaxMemoryAssigned.Text = maxAssignedMemVal.ToString("GiB");
+        }
+
+        private static bool TryParseMaxMemPct(string text, out float value)
+        {
+            if (float.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out value) ||
+                float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value))
+            {
+                return value > 0f && value <= 1f;
+            }
+            return false;
         }
 
         private void bOK_Click(object sender, EventArgs e)
         {
-            // code here to write settings to properties and globals
-            Properties.Settings.Default.TempDirectory = settingTempDir.Text;
-            Globals.myTempPath = settingTempDir.Text;
+            // Validate temp directory
+            string tempDir = settingTempDir.Text.Trim();
+            if (string.IsNullOrWhiteSpace(tempDir) || !Directory.Exists(tempDir))
+            {
+                MessageBox.Show("Please select an existing Temporary Directory.", "Invalid Setting", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                settingTempDir.Focus();
+                return;
+            }
 
+            // Validate max memory percentage
+            if (!TryParseMaxMemPct(settingMaxMem.Text.Trim(), out float maxMemPct))
+            {
+                MessageBox.Show("Max Memory must be a number greater than 0 and at most 1.0 (e.g. 0.25 for 25%).", "Invalid Setting", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                settingMaxMem.Focus();
+                return;
+            }
 
-            Properties.Settings.Default.MaxMemPct = (float)Convert.ToDouble(settingMaxMem.Text);
-            Globals.myMaxMemPct = (float)Convert.ToDouble(settingMaxMem.Text);
+            // Validate watermark dimensions
+            if (!uint.TryParse(tbWatermarkWidth.Text.Trim(), out uint watermarkWidth) || watermarkWidth == 0)
+            {
+                MessageBox.Show("Watermark width must be a positive whole number.", "Invalid Setting", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                tbWatermarkWidth.Focus();
+                return;
+            }
 
-            // code here to write settings to properties and globals            
-            Properties.Settings.Default.JpegQuality = ((uint)settingJpegQuality.Value);
-            Globals.JPEGQuality = Properties.Settings.Default.JpegQuality;
-            Properties.Settings.Default.QuantizeColours = ((uint)numericQuantizeColours.Value);
-            Globals.myQuantizeColors = ((uint)numericQuantizeColours.Value);
-            Globals.mySkewPct = ((uint)settingSkewPct.Value);
-            Properties.Settings.Default.SkewPct = ((uint)settingSkewPct.Value);
-            Properties.Settings.Default.WatermarkTransparency = (int)watermarkTransparency.Value; // save watermark transparency to properties
-            Properties.Settings.Default.WatermarkLocation = comboBoxWatermarkLoc.SelectedIndex; // save watermark location to properties
-            Properties.Settings.Default.WatermarkWidth = Convert.ToUInt32(tbWatermarkWidth.Text); // save watermark width to properties
-            Properties.Settings.Default.WatermarkHeight = Convert.ToUInt32(tbWatermarkHeight.Text); // save watermark height to properties
-            Properties.Settings.Default.WatermarkFont = Globals.waterMarkFont; // save watermark font to properties
-            Properties.Settings.Default.CaptionColor = Color.FromArgb(Globals.captionColor.R, Globals.captionColor.G, Globals.captionColor.B); // save caption color to properties
-            Globals.captionColor = new MagickColor(Globals.captionColor.R, Globals.captionColor.G, Globals.captionColor.B); // ensure caption color is in MagickColor format
+            if (!uint.TryParse(tbWatermarkHeight.Text.Trim(), out uint watermarkHeight) || watermarkHeight == 0)
+            {
+                MessageBox.Show("Watermark height must be a positive whole number.", "Invalid Setting", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                tbWatermarkHeight.Focus();
+                return;
+            }
 
+            string ocrPath = txtOCRDataPath.Text == "-" ? string.Empty : txtOCRDataPath.Text.Trim();
+            if (cbEnableOCR.Checked && (string.IsNullOrWhiteSpace(ocrPath) || !Directory.Exists(ocrPath)))
+            {
+                MessageBox.Show("OCR is enabled, but the Tesseract training data folder is not set or does not exist. Please select a valid folder or disable OCR.", "Invalid OCR Path", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
 
-            // allocate memory once OK is hit
-            long totalMem = (long)new Microsoft.VisualBasic.Devices.ComputerInfo().TotalPhysicalMemory;
-            string userMaxMemPct = settingMaxMem.Text;
+            // Commit to user settings
+            var settings = Properties.Settings.Default;
+            settings.TempDirectory = tempDir;
+            settings.MaxMemPct = maxMemPct;
+            settings.JpegQuality = (uint)settingJpegQuality.Value;
+            settings.QuantizeColours = (uint)numericQuantizeColours.Value;
+            settings.SkewPct = (uint)settingSkewPct.Value;
+            settings.WatermarkTransparency = (int)watermarkTransparency.Value;
+            settings.WatermarkWidth = watermarkWidth;
+            settings.WatermarkHeight = watermarkHeight;
+            settings.WatermarkFont = _selectedCaptionFont;
+            settings.CaptionColor = _selectedCaptionColor;
+            settings.OCREnabled = cbEnableOCR.Checked;
+            settings.OCRDataPath = ocrPath;
+            settings.Save();
 
-            float myMaxMemPct = float.Parse(userMaxMemPct);
-
-            float maxAssignedMem = totalMem * myMaxMemPct;
-            var maxAssignedMemVal = ByteSize.FromBytes(maxAssignedMem);
-            float memToAllocate = (float)totalMem * ((float)myMaxMemPct);
-            Globals.myMaxMemPct = memToAllocate;
-            Globals.waterMarkWidth = Convert.ToUInt32(tbWatermarkWidth.Text);
-            Globals.waterMarkHeight = Convert.ToUInt32(tbWatermarkHeight.Text);
-            Globals.waterMarkTransparency = (int)watermarkTransparency.Value;
-            Globals.waterMarkLocation = comboBoxWatermarkLoc.SelectedIndex;
-
-            // OCR enabled
-            Properties.Settings.Default.OCREnabled = cbEnableOCR.Checked;
-            Globals.OCREnabled = cbEnableOCR.Checked;
-            // OCR data path
-            Properties.Settings.Default.OCRDataPath = txtOCRDataPath.Text;
-            Globals.ocrDataPath = txtOCRDataPath.Text;
-
-            // write a debug line on how much memory we are allocating
-            // convert to GB by dividing by 1024^3
-            double debugMemPrint = memToAllocate / (1024.0 * 1024.0 * 1024.0);
-            Debug.WriteLine($"Request to allocate: {debugMemPrint.ToString("F2")} GiB of memory");
+            // Refresh Globals and apply runtime configuration
+            Globals.LoadFromSettings();
 
             try
             {
-                ResourceLimits.Memory = (ulong)(memToAllocate);
-                Debug.WriteLine($"Successfully allocated: {debugMemPrint.ToString("F2")} GiB of memory");
-
+                Globals.ApplyMemoryLimit(Globals.myMaxMemPct);
             }
-
             catch (Exception ex)
             {
-                String errMsg = "Oh no. Something went wrong. Please try again." + ex.Message;
-                MessageBox.Show(errMsg);
-
+                MessageBox.Show($"Unable to apply memory limit: {ex.Message}", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
 
+            // Update OCR menu item if ImageDisplay is open
+            if (Application.OpenForms["ImageDisplay"] is ImageDisplay imageDisplay)
+            {
+                imageDisplay.SetOCRMenuItemState(Globals.OCREnabled);
+            }
 
-
-
-            Properties.Settings.Default.Save();
-
-            this.Close();
-
-
+            DialogResult = DialogResult.OK;
+            Close();
         }
 
         private void bCancel_Click(object sender, EventArgs e)
         {
-            this.Close();
+            DialogResult = DialogResult.Cancel;
+            Close();
         }
 
         private void settingMaxMem_TextChanged(object sender, EventArgs e)
         {
-
-            long totalMem = (long)new Microsoft.VisualBasic.Devices.ComputerInfo().TotalPhysicalMemory;
-            string userMaxMemPct = settingMaxMem.Text;
-
-            float myMaxMemPct = float.Parse(userMaxMemPct);
-
-            float maxAssignedMem = totalMem * myMaxMemPct;
-            var maxAssignedMemVal = ByteSize.FromBytes(maxAssignedMem);
-
-
-            settingMaxMemoryAssigned.Text = maxAssignedMemVal.ToString("GiB"); // set settingMaxMemoryAssigned text label to the value of maxAssignedMemVal
-
-
-        }
-
-        private void toolTip2_Popup(object sender, PopupEventArgs e)
-        {
-
-        }
-
-        private void toolTip1_Popup(object sender, PopupEventArgs e)
-        {
-
+            if (TryParseMaxMemPct(settingMaxMem.Text.Trim(), out float parsedPct))
+            {
+                UpdateAssignedMemoryLabel(parsedPct);
+            }
+            else
+            {
+                settingMaxMemoryAssigned.Text = "Invalid (0.01 - 1.0)";
+            }
         }
 
         private void button1_Click(object sender, EventArgs e)
         {
-            folderBrowserDialog1.ShowDialog(this);
-            string tmpFolder = folderBrowserDialog1.SelectedPath;
-            settingTempDir.Text = tmpFolder;
+            if (Directory.Exists(settingTempDir.Text))
+            {
+                folderBrowserDialog1.SelectedPath = settingTempDir.Text;
+            }
 
-        }
-
-        private void watermarkTransparency_ValueChanged(object sender, EventArgs e)
-        {
-            Globals.waterMarkTransparency = (int)watermarkTransparency.Value;
-        }
-
-        private void comboBoxWatermarkLoc_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            Globals.waterMarkLocation = comboBoxWatermarkLoc.SelectedIndex;
+            if (folderBrowserDialog1.ShowDialog(this) == DialogResult.OK && !string.IsNullOrWhiteSpace(folderBrowserDialog1.SelectedPath))
+            {
+                settingTempDir.Text = folderBrowserDialog1.SelectedPath;
+            }
         }
 
         private void bCaptionFont_Click(object sender, EventArgs e)
         {
-            // fontDialog1.ShowDialog(this);            
-            if (fontDialog1.ShowDialog() == DialogResult.OK)
+            fontDialog1.Font = _selectedCaptionFont;
+            if (fontDialog1.ShowDialog(this) == DialogResult.OK)
             {
-                Globals.waterMarkFont = fontDialog1.Font; // set the font in globals
-                bCaptionFont.Text = fontDialog1.Font.Name + " " + fontDialog1.Font.Size.ToString("F1") + "pt"; // update button text to show selected font
+                _selectedCaptionFont = (Font)fontDialog1.Font.Clone();
+                UpdateCaptionFontButton();
             }
         }
 
         private void button2_Click(object sender, EventArgs e)
         {
-            if (colorDialog1.ShowDialog() == DialogResult.OK)
+            colorDialog1.Color = _selectedCaptionColor;
+            if (colorDialog1.ShowDialog(this) == DialogResult.OK)
             {
-                Globals.captionColor = new MagickColor(colorDialog1.Color.R, colorDialog1.Color.G, colorDialog1.Color.B); // set the color in globals
-                bCaptionColor.BackColor = colorDialog1.Color; // update button background to show selected color
+                _selectedCaptionColor = colorDialog1.Color;
+                UpdateCaptionColorButton();
             }
-        }
-
-        private void fSettings_Load_1(object sender, EventArgs e)
-        {
-
         }
 
         private void button2_Click_1(object sender, EventArgs e)
         {
-            // display folderBrowserDialogOCRPath
-            folderBrowserDialogOCRPath.ShowDialog(this);
-            string ocrFolder = folderBrowserDialogOCRPath.SelectedPath;
-            Globals.ocrDataPath = ocrFolder;
-            txtOCRDataPath.Text = ocrFolder;
-            Properties.Settings.Default.OCRDataPath = ocrFolder;
-
-        }
-
-        private void cbEnableOCR_CheckedChanged(object sender, EventArgs e)
-        {
-            Globals.OCREnabled = cbEnableOCR.Checked;
-            Properties.Settings.Default.OCREnabled = cbEnableOCR.Checked;
-
-            // Update the OCR menu item in the ImageDisplay form
-            if (Application.OpenForms["ImageDisplay"] is ImageDisplay imageDisplay)
+            if (Directory.Exists(txtOCRDataPath.Text))
             {
-                imageDisplay.SetOCRMenuItemState(cbEnableOCR.Checked);
+                folderBrowserDialogOCRPath.SelectedPath = txtOCRDataPath.Text;
+            }
+
+            if (folderBrowserDialogOCRPath.ShowDialog(this) == DialogResult.OK && !string.IsNullOrWhiteSpace(folderBrowserDialogOCRPath.SelectedPath))
+            {
+                txtOCRDataPath.Text = folderBrowserDialogOCRPath.SelectedPath;
             }
         }
 
@@ -286,13 +234,13 @@ namespace qimc
                 var psi = new ProcessStartInfo
                 {
                     FileName = "https://github.com/tesseract-ocr/tessdata",
-                    UseShellExecute = true // Ensures the URL is opened in the default browser
+                    UseShellExecute = true
                 };
                 Process.Start(psi);
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Failed to open the URL. Error: {ex.Message}");
+                MessageBox.Show($"Failed to open the URL. Error: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }
