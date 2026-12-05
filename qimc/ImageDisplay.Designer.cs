@@ -87,6 +87,7 @@
             watermarkToolStripMenuItem = new ToolStripMenuItem();
             textWatermarkToolStripMenuItem = new ToolStripMenuItem();
             paintbrushToolStripMenuItem = new ToolStripMenuItem();
+            blurBrushToolStripMenuItem = new ToolStripMenuItem();
             vignetteToolStripMenuItem = new ToolStripMenuItem();
             cartoonifyToolStripMenuItem = new ToolStripMenuItem();
             stripMetadataToolStripMenuItem = new ToolStripMenuItem();
@@ -267,6 +268,7 @@
             toolsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[]
             {
                 paintbrushToolStripMenuItem,
+                blurBrushToolStripMenuItem,
                 watermarkToolStripMenuItem,
                 textWatermarkToolStripMenuItem,
                 toolsSep1,
@@ -490,6 +492,13 @@
             paintbrushToolStripMenuItem.Size = new Size(195, 22);
             paintbrushToolStripMenuItem.Text = "Paintbrush...";
             paintbrushToolStripMenuItem.Click += paintbrushToolStripMenuItem_Click;
+            // 
+            // blurBrushToolStripMenuItem
+            // 
+            blurBrushToolStripMenuItem.Name = "blurBrushToolStripMenuItem";
+            blurBrushToolStripMenuItem.Size = new Size(195, 22);
+            blurBrushToolStripMenuItem.Text = "Blur Brush...";
+            blurBrushToolStripMenuItem.Click += blurBrushToolStripMenuItem_Click;
             // 
             // watermarkToolStripMenuItem
             // 
@@ -741,6 +750,7 @@
         private ToolStripMenuItem watermarkToolStripMenuItem;
         private ToolStripMenuItem textWatermarkToolStripMenuItem;
         private ToolStripMenuItem paintbrushToolStripMenuItem;
+        private ToolStripMenuItem blurBrushToolStripMenuItem;
         public CustomPictureBox imageDisplayBox;
         private ToolStripMenuItem vignetteToolStripMenuItem;
         private ToolStripMenuItem cartoonifyToolStripMenuItem;

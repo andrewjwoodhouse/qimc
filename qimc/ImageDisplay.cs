@@ -61,6 +61,21 @@ namespace qimc
         private ToolStripComboBox _paintSizeCombo;
         private bool _paintHasStrokes;
 
+        // Live Blur Brush mode state
+        private bool _isBlurModeActive;
+        private bool _isBlurringStroke;
+        private int _activeBlurDiameter = 48;
+        private int _activeBlurStrength = 8;
+        private int _activeBlurThreshold = 100;
+        private Bitmap _blurWorkingBitmap;
+        private Bitmap _blurOverlayBitmap;
+        private Point _lastBlurImagePoint;
+        private Point? _blurCursorControlPoint;
+        private readonly LinkedList<(Bitmap Working, Bitmap Overlay)> _blurStrokeUndoStack = new();
+        private ToolStripButton _blurUndoStrokeButton;
+        private ToolStripComboBox _blurSizeCombo;
+        private bool _blurHasStrokes;
+
         // Modern bottom status bar
         private StatusStrip _statusStrip;
         private ToolStripStatusLabel _statusDimsLabel;
@@ -73,6 +88,7 @@ namespace qimc
         public ImageDisplay()
         {
             InitializeComponent();
+            KeyPreview = true;
             fitToWindowToolStripMenuItem.CheckOnClick = true;
 
             InitializeModernStudioChrome();
@@ -267,6 +283,21 @@ namespace qimc
             _paintLayerBitmap = null;
 
             ClearPaintStrokeHistory();
+
+            _isBlurModeActive = false;
+            _isBlurringStroke = false;
+            _blurHasStrokes = false;
+            _blurCursorControlPoint = null;
+            _blurUndoStrokeButton = null;
+            _blurSizeCombo = null;
+
+            _blurWorkingBitmap?.Dispose();
+            _blurWorkingBitmap = null;
+
+            _blurOverlayBitmap?.Dispose();
+            _blurOverlayBitmap = null;
+
+            ClearBlurStrokeHistory();
 
             if (!IsDisposed && imageDisplayBox != null)
             {
@@ -715,7 +746,7 @@ namespace qimc
             {
                 imageDisplayBox.Cursor = ColorPickerCursor;
             }
-            else if (_isPaintModeActive || _isCaptionPreviewActive || !fitToWindowToolStripMenuItem.Checked)
+            else if (_isPaintModeActive || _isBlurModeActive || _isCaptionPreviewActive || !fitToWindowToolStripMenuItem.Checked)
             {
                 imageDisplayBox.Cursor = Cursors.Cross;
             }
@@ -731,6 +762,11 @@ namespace qimc
             if (_isPaintModeActive && _paintCursorControlPoint.HasValue)
             {
                 _paintCursorControlPoint = null;
+                imageDisplayBox.Invalidate();
+            }
+            if (_isBlurModeActive && _blurCursorControlPoint.HasValue)
+            {
+                _blurCursorControlPoint = null;
                 imageDisplayBox.Invalidate();
             }
         }
@@ -806,6 +842,34 @@ namespace qimc
 
         private void imageDisplayBox_Paint(object sender, PaintEventArgs e)
         {
+            if (_isBlurModeActive && _blurOverlayBitmap != null && _baseBitmap != null)
+            {
+                var dispRect = GetDisplayedImageRect();
+                if (dispRect.Width > 0 && dispRect.Height > 0)
+                {
+                    var gBlur = e.Graphics;
+                    gBlur.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                    gBlur.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                    gBlur.DrawImage(_blurOverlayBitmap, dispRect);
+
+                    if (_blurCursorControlPoint.HasValue)
+                    {
+                        float scale = dispRect.Width / _baseBitmap.Width;
+                        float displayDiameter = Math.Max(6f, _activeBlurDiameter * scale);
+                        float r = displayDiameter / 2f;
+                        var cursorPt = _blurCursorControlPoint.Value;
+                        var ringRect = new RectangleF(cursorPt.X - r, cursorPt.Y - r, displayDiameter, displayDiameter);
+
+                        gBlur.SmoothingMode = SmoothingMode.AntiAlias;
+                        using var outerPen = new Pen(Color.FromArgb(210, ModernTheme.Accent), 1.6f);
+                        using var innerPen = new Pen(Color.FromArgb(200, Color.White), 1f) { DashStyle = DashStyle.Dash };
+                        gBlur.DrawEllipse(outerPen, ringRect);
+                        gBlur.DrawEllipse(innerPen, ringRect);
+                    }
+                }
+                return;
+            }
+
             if (_isPaintModeActive && _paintLayerBitmap != null && _baseBitmap != null)
             {
                 var dispRect = GetDisplayedImageRect();
@@ -901,8 +965,34 @@ namespace qimc
 
         private void imageDisplayBox_MouseDown(object sender, MouseEventArgs e)
         {
+            if (_isBlurModeActive && _blurWorkingBitmap != null && _blurOverlayBitmap != null)
+            {
+                ActiveControl = null;
+                if (e.Button == MouseButtons.Left)
+                {
+                    if (TryMapControlPointToImagePoint(e.Location, out Point imgPt, clampToBounds: true))
+                    {
+                        PushBlurStrokeSnapshot();
+                        _isBlurringStroke = true;
+                        _lastBlurImagePoint = imgPt;
+                        _blurHasStrokes = true;
+                        BlurBrushEngine.ApplyBlurStroke(
+                            _blurWorkingBitmap,
+                            _blurOverlayBitmap,
+                            imgPt,
+                            imgPt,
+                            _activeBlurDiameter,
+                            _activeBlurStrength,
+                            _activeBlurThreshold);
+                        imageDisplayBox.Invalidate();
+                    }
+                }
+                return;
+            }
+
             if (_isPaintModeActive && _paintLayerBitmap != null && _paintLayerGraphics != null)
             {
+                ActiveControl = null;
                 if (e.Button == MouseButtons.Left)
                 {
                     if (TryMapControlPointToImagePoint(e.Location, out Point imgPt, clampToBounds: true))
@@ -982,6 +1072,28 @@ namespace qimc
 
         private void imageDisplayBox_MouseMove(object sender, MouseEventArgs e)
         {
+            if (_isBlurModeActive && _blurWorkingBitmap != null && _blurOverlayBitmap != null)
+            {
+                _blurCursorControlPoint = e.Location;
+                if (_isBlurringStroke && e.Button == MouseButtons.Left)
+                {
+                    if (TryMapControlPointToImagePoint(e.Location, out Point imgPt, clampToBounds: true))
+                    {
+                        BlurBrushEngine.ApplyBlurStroke(
+                            _blurWorkingBitmap,
+                            _blurOverlayBitmap,
+                            _lastBlurImagePoint,
+                            imgPt,
+                            _activeBlurDiameter,
+                            _activeBlurStrength,
+                            _activeBlurThreshold);
+                        _lastBlurImagePoint = imgPt;
+                    }
+                }
+                imageDisplayBox.Invalidate();
+                return;
+            }
+
             if (_isPaintModeActive && _paintLayerBitmap != null && _paintLayerGraphics != null)
             {
                 _paintCursorControlPoint = e.Location;
@@ -1033,6 +1145,12 @@ namespace qimc
 
         private void imageDisplayBox_MouseUp(object sender, MouseEventArgs e)
         {
+            if (_isBlurringStroke && e.Button == MouseButtons.Left)
+            {
+                _isBlurringStroke = false;
+                return;
+            }
+
             if (_isPaintingStroke && e.Button == MouseButtons.Left)
             {
                 _isPaintingStroke = false;
@@ -1330,6 +1448,42 @@ namespace qimc
         private void zoomOutToolStripMenuItem_Click(object sender, EventArgs e) => ZoomImage(0.8);
         private void resetZoomToolStripMenuItem_Click(object sender, EventArgs e) => ResetImageToOriginalSize();
 
+        protected override void OnKeyPress(KeyPressEventArgs e)
+        {
+            if (_isPaintModeActive)
+            {
+                if (e.KeyChar == '[')
+                {
+                    AdjustBrushThickness(-Math.Max(1, _activeBrushThickness / 5));
+                    e.Handled = true;
+                    return;
+                }
+                if (e.KeyChar == ']')
+                {
+                    AdjustBrushThickness(Math.Max(1, _activeBrushThickness / 5));
+                    e.Handled = true;
+                    return;
+                }
+            }
+            else if (_isBlurModeActive)
+            {
+                if (e.KeyChar == '[')
+                {
+                    AdjustBlurDiameter(-Math.Max(2, _activeBlurDiameter / 5));
+                    e.Handled = true;
+                    return;
+                }
+                if (e.KeyChar == ']')
+                {
+                    AdjustBlurDiameter(Math.Max(2, _activeBlurDiameter / 5));
+                    e.Handled = true;
+                    return;
+                }
+            }
+
+            base.OnKeyPress(e);
+        }
+
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
             if (_isPaintModeActive)
@@ -1339,14 +1493,12 @@ namespace qimc
                     UndoLastPaintStroke();
                     return true;
                 }
-                if (keyData == Keys.OemOpenBrackets)
+            }
+            else if (_isBlurModeActive)
+            {
+                if (keyData == (Keys.Control | Keys.Z) && _blurStrokeUndoStack.Count > 0)
                 {
-                    AdjustBrushThickness(-Math.Max(1, _activeBrushThickness / 5));
-                    return true;
-                }
-                if (keyData == Keys.OemCloseBrackets)
-                {
-                    AdjustBrushThickness(Math.Max(1, _activeBrushThickness / 5));
+                    UndoLastBlurStroke();
                     return true;
                 }
             }
@@ -1570,7 +1722,7 @@ namespace qimc
                 DropDownHeight = 365,
                 IntegralHeight = false,
                 MaxDropDownItems = 12,
-                ToolTipText = "Brush thickness in pixels (1 - 300). Shortcuts: [ and ]"
+                ToolTipText = "Brush thickness in pixels (1 - 300). Press [ or ] to resize"
             };
             _paintSizeCombo.Items.AddRange(new object[] { "2", "4", "8", "12", "20", "32", "48", "64", "96", "128", "200" });
             _paintSizeCombo.Text = _activeBrushThickness.ToString();
@@ -1728,7 +1880,378 @@ namespace qimc
                 }
             };
 
-            var hintLabel = new ToolStripLabel("Drag to paint  •  Right-click picks colour  •  [ / ] resizes")
+            var hintLabel = new ToolStripLabel("Drag to paint  •  Right-click picks colour  •  Press [ or ] to resize")
+            {
+                Alignment = ToolStripItemAlignment.Right,
+                ForeColor = ModernTheme.TextSecondary,
+                Tag = "PreserveColors"
+            };
+
+            var decreaseSizeButton = new ToolStripButton("−")
+            {
+                ToolTipText = "Decrease brush size (press [ key)"
+            };
+            decreaseSizeButton.Click += (s, args) => AdjustBrushThickness(-Math.Max(1, _activeBrushThickness / 5));
+
+            var increaseSizeButton = new ToolStripButton("+")
+            {
+                ToolTipText = "Increase brush size (press ] key)"
+            };
+            increaseSizeButton.Click += (s, args) => AdjustBrushThickness(Math.Max(1, _activeBrushThickness / 5));
+
+            toolbar.Items.Add(applyButton);
+            toolbar.Items.Add(new ToolStripSeparator());
+            toolbar.Items.Add(new ToolStripLabel("Brush:"));
+            toolbar.Items.Add(_paintBrushCombo);
+            toolbar.Items.Add(new ToolStripLabel("Size (px):"));
+            toolbar.Items.Add(decreaseSizeButton);
+            toolbar.Items.Add(_paintSizeCombo);
+            toolbar.Items.Add(increaseSizeButton);
+            toolbar.Items.Add(_paintColorButton);
+            toolbar.Items.Add(new ToolStripSeparator());
+            toolbar.Items.Add(_paintUndoStrokeButton);
+            toolbar.Items.Add(clearButton);
+            toolbar.Items.Add(new ToolStripSeparator());
+            toolbar.Items.Add(cancelButton);
+            toolbar.Items.Add(hintLabel);
+
+            _activeOverlayToolbar = toolbar;
+            AttachOverlayToolbar(toolbar);
+            imageDisplayBox.Invalidate();
+        }
+
+        private void ClearBlurStrokeHistory()
+        {
+            foreach (var entry in _blurStrokeUndoStack)
+            {
+                entry.Working.Dispose();
+                entry.Overlay.Dispose();
+            }
+            _blurStrokeUndoStack.Clear();
+            UpdateBlurUndoButton();
+        }
+
+        private void PushBlurStrokeSnapshot()
+        {
+            if (_blurWorkingBitmap == null || _blurOverlayBitmap == null)
+                return;
+
+            _blurStrokeUndoStack.AddLast(((Bitmap)_blurWorkingBitmap.Clone(), (Bitmap)_blurOverlayBitmap.Clone()));
+            while (_blurStrokeUndoStack.Count > MaxPaintStrokeUndos)
+            {
+                var oldest = _blurStrokeUndoStack.First.Value;
+                _blurStrokeUndoStack.RemoveFirst();
+                oldest.Working.Dispose();
+                oldest.Overlay.Dispose();
+            }
+            UpdateBlurUndoButton();
+        }
+
+        private void UndoLastBlurStroke()
+        {
+            if (_blurStrokeUndoStack.Count == 0 || !_isBlurModeActive)
+                return;
+
+            var previous = _blurStrokeUndoStack.Last.Value;
+            _blurStrokeUndoStack.RemoveLast();
+
+            _blurWorkingBitmap?.Dispose();
+            _blurOverlayBitmap?.Dispose();
+
+            _blurWorkingBitmap = previous.Working;
+            _blurOverlayBitmap = previous.Overlay;
+            _blurHasStrokes = _blurStrokeUndoStack.Count > 0;
+
+            UpdateBlurUndoButton();
+            imageDisplayBox.Invalidate();
+        }
+
+        private void UpdateBlurUndoButton()
+        {
+            if (_blurUndoStrokeButton != null && !IsDisposed)
+            {
+                _blurUndoStrokeButton.Enabled = _blurStrokeUndoStack.Count > 0;
+            }
+        }
+
+        private void AdjustBlurDiameter(int delta)
+        {
+            _activeBlurDiameter = Math.Clamp(_activeBlurDiameter + delta, 4, 300);
+            if (_blurSizeCombo != null)
+            {
+                _blurSizeCombo.Text = _activeBlurDiameter.ToString();
+            }
+            imageDisplayBox.Invalidate();
+        }
+
+        private void blurBrushToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (Globals.myImage == null || _baseBitmap == null)
+                return;
+
+            ClearActiveOverlay();
+
+            // Working bitmap starts as 32bpp copy of the current image; overlay stores only feathered blurred pixels
+            _blurWorkingBitmap = new Bitmap(_baseBitmap.Width, _baseBitmap.Height, PixelFormat.Format32bppArgb);
+            using (var gInit = Graphics.FromImage(_blurWorkingBitmap))
+            {
+                gInit.DrawImage(_baseBitmap, 0, 0, _baseBitmap.Width, _baseBitmap.Height);
+            }
+
+            _blurOverlayBitmap = new Bitmap(_baseBitmap.Width, _baseBitmap.Height, PixelFormat.Format32bppArgb);
+            using (var gOver = Graphics.FromImage(_blurOverlayBitmap))
+            {
+                gOver.Clear(Color.Transparent);
+            }
+
+            _isBlurModeActive = true;
+            _blurHasStrokes = false;
+            imageDisplayBox.Cursor = Cursors.Cross;
+
+            var toolbar = new ToolStrip
+            {
+                Dock = DockStyle.Top,
+                GripStyle = ToolStripGripStyle.Hidden
+            };
+
+            var applyFont = new Font(Font, FontStyle.Bold);
+            toolbar.Disposed += (s, args) => applyFont.Dispose();
+
+            var applyButton = new ToolStripButton("Apply Blur")
+            {
+                Tag = "Primary",
+                ForeColor = Color.White,
+                Font = applyFont
+            };
+
+            _blurSizeCombo = new ToolStripComboBox
+            {
+                AutoSize = false,
+                Width = 74,
+                DropDownWidth = 140,
+                DropDownHeight = 365,
+                IntegralHeight = false,
+                MaxDropDownItems = 12,
+                ToolTipText = "Blur brush diameter in pixels (4 - 300). Press [ or ] to resize"
+            };
+            _blurSizeCombo.Items.AddRange(new object[] { "8", "12", "20", "32", "48", "64", "96", "128", "200" });
+            _blurSizeCombo.Text = _activeBlurDiameter.ToString();
+            _blurSizeCombo.ComboBox.DrawMode = DrawMode.OwnerDrawVariable;
+            _blurSizeCombo.ComboBox.MeasureItem += (s, args) =>
+            {
+                if (args.Index >= 0 && int.TryParse(_blurSizeCombo.Items[args.Index]?.ToString(), out int sz))
+                {
+                    int diam = PaintBrushEngine.GetSizePreviewDiameter(sz);
+                    args.ItemHeight = Math.Max(24, diam + 8);
+                }
+                else
+                {
+                    args.ItemHeight = 24;
+                }
+            };
+            _blurSizeCombo.ComboBox.DrawItem += (s, args) =>
+            {
+                if (args.Index < 0)
+                    return;
+
+                var g = args.Graphics;
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                bool isSelected = (args.State & DrawItemState.Selected) == DrawItemState.Selected;
+
+                Color bg = isSelected ? ModernTheme.AccentSubtle : ModernTheme.SurfaceElevated;
+                using (var bgBrush = new SolidBrush(bg))
+                {
+                    g.FillRectangle(bgBrush, args.Bounds);
+                }
+
+                string rawText = _blurSizeCombo.Items[args.Index]?.ToString() ?? string.Empty;
+                if (int.TryParse(rawText, out int sizePx))
+                {
+                    int diam = PaintBrushEngine.GetSizePreviewDiameter(sizePx);
+                    int swatchColWidth = 50;
+                    float cx = args.Bounds.X + swatchColWidth / 2f;
+                    float cy = args.Bounds.Y + args.Bounds.Height / 2f;
+                    var dotRect = new RectangleF(cx - diam / 2f, cy - diam / 2f, diam, diam);
+
+                    // Draw a soft feathered radial blur circle preview
+                    using (var path = new GraphicsPath())
+                    {
+                        path.AddEllipse(dotRect);
+                        using var pgb = new PathGradientBrush(path)
+                        {
+                            CenterPoint = new PointF(cx, cy),
+                            CenterColor = Color.FromArgb(220, ModernTheme.Accent),
+                            SurroundColors = new[] { Color.FromArgb(30, ModernTheme.Accent) }
+                        };
+                        g.FillPath(pgb, path);
+                    }
+                    using (var ringPen = new Pen(Color.FromArgb(170, Color.White), 1f))
+                    {
+                        g.DrawEllipse(ringPen, dotRect);
+                    }
+
+                    var textRect = new Rectangle(args.Bounds.X + swatchColWidth + 4, args.Bounds.Y, args.Bounds.Width - swatchColWidth - 8, args.Bounds.Height);
+                    TextRenderer.DrawText(g, $"{sizePx} px", args.Font, textRect, ModernTheme.TextPrimary, TextFormatFlags.VerticalCenter | TextFormatFlags.Left);
+                }
+            };
+
+            void ApplyBlurSizeFromCombo()
+            {
+                if (int.TryParse(_blurSizeCombo.Text.Trim(), out int parsed) && parsed >= 4 && parsed <= 300)
+                {
+                    _activeBlurDiameter = parsed;
+                    imageDisplayBox.Invalidate();
+                }
+                else
+                {
+                    _blurSizeCombo.Text = _activeBlurDiameter.ToString();
+                }
+            }
+            _blurSizeCombo.SelectedIndexChanged += (s, args) => ApplyBlurSizeFromCombo();
+            _blurSizeCombo.LostFocus += (s, args) => ApplyBlurSizeFromCombo();
+            _blurSizeCombo.KeyDown += (s, args) =>
+            {
+                if (args.KeyCode == Keys.Enter)
+                {
+                    ApplyBlurSizeFromCombo();
+                    args.SuppressKeyPress = true;
+                }
+            };
+
+            var decreaseBlurSizeBtn = new ToolStripButton("−")
+            {
+                ToolTipText = "Decrease blur radius (press [ key)"
+            };
+            decreaseBlurSizeBtn.Click += (s, args) => AdjustBlurDiameter(-Math.Max(2, _activeBlurDiameter / 5));
+
+            var increaseBlurSizeBtn = new ToolStripButton("+")
+            {
+                ToolTipText = "Increase blur radius (press ] key)"
+            };
+            increaseBlurSizeBtn.Click += (s, args) => AdjustBlurDiameter(Math.Max(2, _activeBlurDiameter / 5));
+
+            var strengthCombo = new ToolStripComboBox
+            {
+                AutoSize = false,
+                Width = 54,
+                ToolTipText = "Blur intensity (1 = subtle, 25 = very strong)"
+            };
+            strengthCombo.Items.AddRange(new object[] { "2", "4", "6", "8", "12", "16", "20", "25" });
+            strengthCombo.Text = _activeBlurStrength.ToString();
+
+            void ApplyBlurStrengthFromCombo()
+            {
+                if (int.TryParse(strengthCombo.Text.Trim(), out int parsed) && parsed >= 1 && parsed <= 25)
+                    _activeBlurStrength = parsed;
+                else
+                    strengthCombo.Text = _activeBlurStrength.ToString();
+            }
+            strengthCombo.SelectedIndexChanged += (s, args) => ApplyBlurStrengthFromCombo();
+            strengthCombo.LostFocus += (s, args) => ApplyBlurStrengthFromCombo();
+            strengthCombo.KeyDown += (s, args) =>
+            {
+                if (args.KeyCode == Keys.Enter)
+                {
+                    ApplyBlurStrengthFromCombo();
+                    args.SuppressKeyPress = true;
+                }
+            };
+
+            var thresholdCombo = new ToolStripComboBox
+            {
+                AutoSize = false,
+                Width = 60,
+                ToolTipText = "Edge-preserving threshold % (100% blurs all pixels uniformly; lower values preserve sharp edges)"
+            };
+            thresholdCombo.Items.AddRange(new object[] { "5", "10", "15", "20", "30", "50", "75", "100" });
+            thresholdCombo.Text = _activeBlurThreshold.ToString();
+
+            void ApplyBlurThresholdFromCombo()
+            {
+                if (int.TryParse(thresholdCombo.Text.Trim().TrimEnd('%'), out int parsed) && parsed >= 1 && parsed <= 100)
+                    _activeBlurThreshold = parsed;
+                else
+                    thresholdCombo.Text = _activeBlurThreshold.ToString();
+            }
+            thresholdCombo.SelectedIndexChanged += (s, args) => ApplyBlurThresholdFromCombo();
+            thresholdCombo.LostFocus += (s, args) => ApplyBlurThresholdFromCombo();
+            thresholdCombo.KeyDown += (s, args) =>
+            {
+                if (args.KeyCode == Keys.Enter)
+                {
+                    ApplyBlurThresholdFromCombo();
+                    args.SuppressKeyPress = true;
+                }
+            };
+
+            _blurUndoStrokeButton = new ToolStripButton("Undo Stroke")
+            {
+                Enabled = false,
+                ToolTipText = "Undo last blur stroke (Ctrl+Z)"
+            };
+            _blurUndoStrokeButton.Click += (s, args) => UndoLastBlurStroke();
+
+            var clearButton = new ToolStripButton("Clear")
+            {
+                ToolTipText = "Clear all blur strokes"
+            };
+            clearButton.Click += (s, args) =>
+            {
+                if (_blurWorkingBitmap == null || _blurOverlayBitmap == null)
+                    return;
+
+                PushBlurStrokeSnapshot();
+                using (var gW = Graphics.FromImage(_blurWorkingBitmap))
+                {
+                    gW.DrawImage(_baseBitmap, 0, 0, _baseBitmap.Width, _baseBitmap.Height);
+                }
+                using (var gO = Graphics.FromImage(_blurOverlayBitmap))
+                {
+                    gO.Clear(Color.Transparent);
+                }
+                _blurHasStrokes = false;
+                imageDisplayBox.Invalidate();
+            };
+
+            var cancelButton = new ToolStripButton("Cancel");
+            cancelButton.Click += (s, args) => ClearActiveOverlay();
+
+            applyButton.Click += (s, args) =>
+            {
+                try
+                {
+                    if (!_blurHasStrokes || _blurOverlayBitmap == null)
+                    {
+                        ClearActiveOverlay();
+                        return;
+                    }
+
+                    Cursor.Current = Cursors.WaitCursor;
+                    try
+                    {
+                        using var ms = new MemoryStream();
+                        _blurOverlayBitmap.Save(ms, ImageFormat.Png);
+                        ms.Position = 0;
+
+                        using var blurOverlay = new MagickImage(ms);
+                        PushUndoState();
+                        Globals.myImage.Composite(blurOverlay, CompositeOperator.Over);
+                    }
+                    finally
+                    {
+                        Cursor.Current = Cursors.Default;
+                    }
+
+                    ClearActiveOverlay();
+                    RefreshFromMagickImage();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Error applying blur: {ex.Message}", "Blur Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            };
+
+            var hintLabel = new ToolStripLabel("Drag to blur pixels  •  Press [ or ] to resize")
             {
                 Alignment = ToolStripItemAlignment.Right,
                 ForeColor = ModernTheme.TextSecondary,
@@ -1737,13 +2260,16 @@ namespace qimc
 
             toolbar.Items.Add(applyButton);
             toolbar.Items.Add(new ToolStripSeparator());
-            toolbar.Items.Add(new ToolStripLabel("Brush:"));
-            toolbar.Items.Add(_paintBrushCombo);
             toolbar.Items.Add(new ToolStripLabel("Size (px):"));
-            toolbar.Items.Add(_paintSizeCombo);
-            toolbar.Items.Add(_paintColorButton);
+            toolbar.Items.Add(decreaseBlurSizeBtn);
+            toolbar.Items.Add(_blurSizeCombo);
+            toolbar.Items.Add(increaseBlurSizeBtn);
+            toolbar.Items.Add(new ToolStripLabel("Strength:"));
+            toolbar.Items.Add(strengthCombo);
+            toolbar.Items.Add(new ToolStripLabel("Threshold (%):"));
+            toolbar.Items.Add(thresholdCombo);
             toolbar.Items.Add(new ToolStripSeparator());
-            toolbar.Items.Add(_paintUndoStrokeButton);
+            toolbar.Items.Add(_blurUndoStrokeButton);
             toolbar.Items.Add(clearButton);
             toolbar.Items.Add(new ToolStripSeparator());
             toolbar.Items.Add(cancelButton);

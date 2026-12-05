@@ -41,6 +41,7 @@
             label4 = new Label();
             label3 = new Label();
             settingMaxMem = new TextBox();
+            bMaxMemInfo = new Button();
             label2 = new Label();
             folderBrowserDialog1 = new FolderBrowserDialog();
             toolTip1 = new ToolTip(components);
@@ -129,6 +130,7 @@
             groupBox1.Controls.Add(settingTotalMem);
             groupBox1.Controls.Add(label4);
             groupBox1.Controls.Add(label3);
+            groupBox1.Controls.Add(bMaxMemInfo);
             groupBox1.Controls.Add(settingMaxMem);
             groupBox1.Controls.Add(label2);
             groupBox1.Controls.Add(settingTempDir);
@@ -209,6 +211,18 @@
             settingMaxMem.TabIndex = 7;
             toolTip1.SetToolTip(settingMaxMem, "Fraction of system memory to use (e.g. 0.25 for 25%). Do not change unless you really need to!");
             settingMaxMem.TextChanged += settingMaxMem_TextChanged;
+            // 
+            // bMaxMemInfo
+            // 
+            bMaxMemInfo.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            bMaxMemInfo.Location = new Point(102, 123);
+            bMaxMemInfo.Name = "bMaxMemInfo";
+            bMaxMemInfo.Size = new Size(24, 24);
+            bMaxMemInfo.TabIndex = 14;
+            bMaxMemInfo.Text = "i";
+            toolTip1.SetToolTip(bMaxMemInfo, "What does Max Memory do?");
+            bMaxMemInfo.UseVisualStyleBackColor = true;
+            bMaxMemInfo.Click += bMaxMemInfo_Click;
             // 
             // label2
             // 
@@ -504,6 +518,7 @@
         private GroupBox groupBox1;
         private FolderBrowserDialog folderBrowserDialog1;
         private TextBox settingMaxMem;
+        private Button bMaxMemInfo;
         private Label label2;
         private ToolTip toolTip1;
         private Label label3;

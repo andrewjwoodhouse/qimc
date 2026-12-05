@@ -1,5 +1,6 @@
 ﻿using ByteSizeLib;
 using ImageMagick;
+using InfoBox;
 using System.Diagnostics;
 using System.Globalization;
 
@@ -9,6 +10,7 @@ namespace qimc
     {
         private readonly ulong _totalMemBytes;
         private Font _selectedCaptionFont;
+        private Font _captionColorButtonPreviewFont;
         private Color _selectedCaptionColor;
 
         public fSettings()
@@ -54,10 +56,94 @@ namespace qimc
             txtOCRDataPath.Text = string.IsNullOrEmpty(settings.OCRDataPath) ? "-" : settings.OCRDataPath;
             cbEnableOCR.Checked = settings.OCREnabled;
 
+            AddSettingInfoButtons();
+
             bCaptionColor.Tag = "ColorSwatch";
             label3.Tag = "Muted";
             ModernTheme.Apply(this, bOK);
             UpdateCaptionColorButton();
+        }
+
+        private void AddSettingInfoButtons()
+        {
+            // Temp Directory
+            AddInfoButton(
+                groupBox1,
+                new Point(116, 46),
+                "What is the Temp Directory used for?",
+                "About Temp Directory",
+                "ImageMagick uses this folder to store temporary pixel cache files whenever an image is too large to fit inside the Max Memory limit.\n\n" +
+                "• By default, it uses your Windows temporary folder.\n" +
+                "• You only need to change this if your system drive is low on free space and you want to point it to a larger or faster drive (such as an SSD).");
+
+            // JPEG Quality
+            AddInfoButton(
+                groupBox3,
+                new Point(258, 52),
+                "What does JPEG Quality control?",
+                "About JPEG Quality",
+                "Controls the compression level (0 to 100) whenever you save an image as JPEG or batch-convert a folder to JPEG.\n\n" +
+                "• Higher values (90–100) keep sharper detail but produce larger files.\n" +
+                "• Lower values create much smaller files but can introduce blocky compression artifacts.\n" +
+                "• 85–92 is ideal for most photographs (default: 90).");
+
+            // Quantize Colors
+            AddInfoButton(
+                groupBox3,
+                new Point(258, 102),
+                "What does Quantize Colors do?",
+                "About Quantize Colors",
+                "Sets the maximum number of distinct colours used when you run Adjustments → Quantize.\n\n" +
+                "• Lower values (e.g. 8–32) simplify the colour palette for a posterized/retro art look or smaller GIF files.\n" +
+                "• Higher values (e.g. 128–256) preserve smoother colour gradients while still reducing colour count.");
+
+            // Skew Percent
+            AddInfoButton(
+                groupBox3,
+                new Point(258, 147),
+                "What does Skew Percent control?",
+                "About Skew Percent",
+                "Sets the edge-detection threshold used by Edit → De-Skew to automatically straighten crooked scanned documents or photos.\n\n" +
+                "• 40% is ImageMagick's recommended default and works well for most dark-on-light scans.\n" +
+                "• Adjust up or down if De-Skew under-corrects or misreads faint page edges.");
+
+            // Watermark / Caption Transparency
+            AddInfoButton(
+                groupBox2,
+                new Point(464, 41),
+                "How does Transparency work?",
+                "About Watermark & Caption Transparency",
+                "Controls how see-through Image Watermarks and Text Captions appear (including captions added during folder conversion).\n\n" +
+                "• 0 = Completely solid (fully opaque)\n" +
+                "• 50 = Semi-transparent (ideal for subtle watermarks)\n" +
+                "• 100 = Completely invisible (fully transparent)");
+
+            // OCR
+            AddInfoButton(
+                groupBox4,
+                new Point(122, 31),
+                "How do I set up OCR?",
+                "About OCR (Text Extraction)",
+                "OCR (Optical Character Recognition) uses the Tesseract engine to extract editable text from images via Tools → OCR.\n\n" +
+                "Setup steps:\n" +
+                "1. Click 'Download Training Data' and download 'eng.traineddata'.\n" +
+                "2. Save it in a folder on your PC, then click 'Select' to choose that folder.\n" +
+                "3. Tick 'Enable OCR' and click OK.");
+        }
+
+        private void AddInfoButton(Control parent, Point location, string tooltip, string title, string message)
+        {
+            var btn = new Button
+            {
+                Text = "i",
+                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                Location = location,
+                Size = new Size(24, 24),
+                TabStop = false
+            };
+            toolTip1.SetToolTip(btn, tooltip);
+            btn.Click += (s, e) => InformationBox.Show(message, title: title, sound: InformationBoxSound.None);
+            parent.Controls.Add(btn);
         }
 
         private void UpdateCaptionFontButton()
@@ -67,9 +153,37 @@ namespace qimc
 
         private void UpdateCaptionColorButton()
         {
-            bCaptionColor.BackColor = _selectedCaptionColor;
+            bCaptionColor.ForeColor = _selectedCaptionColor;
+
+            // Use a neutral dark or light button surface so the foreground colour is always clearly legible
             double luminance = (0.299 * _selectedCaptionColor.R + 0.587 * _selectedCaptionColor.G + 0.114 * _selectedCaptionColor.B) / 255.0;
-            bCaptionColor.ForeColor = luminance > 0.5 ? Color.Black : Color.White;
+            bCaptionColor.BackColor = luminance < 0.25
+                ? Color.FromArgb(226, 232, 240)
+                : ModernTheme.SurfaceElevated;
+
+            if (_selectedCaptionFont != null)
+            {
+                float previewSize = Math.Clamp(_selectedCaptionFont.Size, 8f, 16f);
+                var oldPreviewFont = _captionColorButtonPreviewFont;
+                try
+                {
+                    _captionColorButtonPreviewFont = new Font(_selectedCaptionFont.FontFamily, previewSize, _selectedCaptionFont.Style);
+                }
+                catch
+                {
+                    _captionColorButtonPreviewFont = new Font(_selectedCaptionFont.FontFamily, previewSize);
+                }
+                bCaptionColor.Font = _captionColorButtonPreviewFont;
+                oldPreviewFont?.Dispose();
+            }
+        }
+
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            bCaptionColor.Font = Font;
+            _captionColorButtonPreviewFont?.Dispose();
+            _captionColorButtonPreviewFont = null;
+            base.OnFormClosed(e);
         }
 
         private void UpdateAssignedMemoryLabel(float maxMemPct)
@@ -206,6 +320,7 @@ namespace qimc
             {
                 _selectedCaptionFont = (Font)fontDialog1.Font.Clone();
                 UpdateCaptionFontButton();
+                UpdateCaptionColorButton();
             }
         }
 
@@ -230,6 +345,18 @@ namespace qimc
             {
                 txtOCRDataPath.Text = folderBrowserDialogOCRPath.SelectedPath;
             }
+        }
+
+        private void bMaxMemInfo_Click(object sender, EventArgs e)
+        {
+            InformationBox.Show(
+                "Max Memory sets the maximum fraction of your system RAM that ImageMagick's pixel cache can use (for example, 0.25 = 25%).\n\n" +
+                "• It does not reserve or pre-allocate RAM up front.\n" +
+                "• When image processing exceeds this limit, ImageMagick spills pixel data to temporary files in your Temp Directory.\n" +
+                "• Higher values keep large 16-bit images and edits in RAM for faster performance; lower values reduce memory usage at the cost of slower disk caching.\n\n" +
+                "The default of 0.25 (25%) is recommended for most systems.",
+                title: "About Max Memory",
+                sound: InformationBoxSound.None);
         }
 
         private void bDlTestData_Click(object sender, EventArgs e)
