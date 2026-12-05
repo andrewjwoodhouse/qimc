@@ -90,10 +90,10 @@
             textBox1.Multiline = true;
             textBox1.Name = "textBox1";
             textBox1.ReadOnly = true;
-            textBox1.Size = new Size(643, 77);
+            textBox1.Size = new Size(643, 95);
             textBox1.TabIndex = 5;
             textBox1.TabStop = false;
-            textBox1.Text = "Simple image processing and bulk image conversion made simple.\r\n16 bits per pixel version (high quality).\r\n";
+            textBox1.Text = "Image editing, enhancement, and bulk folder conversion made simple.\r\nHigh-precision 16-bit per channel (Q16) colour processing for smoother gradients and minimal quality loss.\r\n";
             // 
             // label4
             // 
