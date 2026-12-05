@@ -53,10 +53,6 @@
             label8 = new Label();
             label11 = new Label();
             label13 = new Label();
-            label16 = new Label();
-            label17 = new Label();
-            tbWatermarkWidth = new TextBox();
-            tbWatermarkHeight = new TextBox();
             fontDialog1 = new FontDialog();
             bCaptionFont = new Button();
             label18 = new Label();
@@ -271,7 +267,7 @@
             watermarkTransparency.Name = "watermarkTransparency";
             watermarkTransparency.Size = new Size(214, 23);
             watermarkTransparency.TabIndex = 30;
-            toolTip1.SetToolTip(watermarkTransparency, "0 - fully opaque\r\n100 - fully transparent");
+            toolTip1.SetToolTip(watermarkTransparency, "100 = fully solid (opaque)\r\n50 = semi-transparent\r\n0 = invisible");
             // 
             // label7
             // 
@@ -307,47 +303,13 @@
             label13.Name = "label13";
             label13.Size = new Size(191, 15);
             label13.TabIndex = 29;
-            label13.Text = "Watermark / Caption Transparency";
-            // 
-            // label16
-            // 
-            label16.AutoSize = true;
-            label16.Location = new Point(20, 95);
-            label16.Name = "label16";
-            label16.Size = new Size(182, 15);
-            label16.TabIndex = 33;
-            label16.Text = "Watermark Size (width)";
-            // 
-            // label17
-            // 
-            label17.AutoSize = true;
-            label17.Location = new Point(20, 145);
-            label17.Name = "label17";
-            label17.Size = new Size(186, 15);
-            label17.TabIndex = 34;
-            label17.Text = "Watermark Size (height)";
-            // 
-            // tbWatermarkWidth
-            // 
-            tbWatermarkWidth.Location = new Point(240, 92);
-            tbWatermarkWidth.Name = "tbWatermarkWidth";
-            tbWatermarkWidth.Size = new Size(214, 23);
-            tbWatermarkWidth.TabIndex = 35;
-            tbWatermarkWidth.Text = "200";
-            // 
-            // tbWatermarkHeight
-            // 
-            tbWatermarkHeight.Location = new Point(240, 142);
-            tbWatermarkHeight.Name = "tbWatermarkHeight";
-            tbWatermarkHeight.Size = new Size(214, 23);
-            tbWatermarkHeight.TabIndex = 36;
-            tbWatermarkHeight.Text = "200";
+            label13.Text = "Watermark / Caption Opacity (%)";
             // 
             // bCaptionFont
             // 
-            bCaptionFont.Location = new Point(240, 200);
+            bCaptionFont.Location = new Point(240, 96);
             bCaptionFont.Name = "bCaptionFont";
-            bCaptionFont.Size = new Size(214, 39);
+            bCaptionFont.Size = new Size(214, 38);
             bCaptionFont.TabIndex = 37;
             bCaptionFont.Text = "Caption Font";
             bCaptionFont.UseVisualStyleBackColor = true;
@@ -356,7 +318,7 @@
             // label18
             // 
             label18.AutoSize = true;
-            label18.Location = new Point(20, 212);
+            label18.Location = new Point(20, 108);
             label18.Name = "label18";
             label18.Size = new Size(76, 15);
             label18.TabIndex = 38;
@@ -364,7 +326,7 @@
             // 
             // bCaptionColor
             // 
-            bCaptionColor.Location = new Point(240, 260);
+            bCaptionColor.Location = new Point(240, 154);
             bCaptionColor.Name = "bCaptionColor";
             bCaptionColor.Size = new Size(214, 35);
             bCaptionColor.TabIndex = 39;
@@ -375,7 +337,7 @@
             // label19
             // 
             label19.AutoSize = true;
-            label19.Location = new Point(20, 270);
+            label19.Location = new Point(20, 164);
             label19.Name = "label19";
             label19.Size = new Size(81, 15);
             label19.TabIndex = 40;
@@ -385,17 +347,13 @@
             // 
             groupBox2.Controls.Add(watermarkTransparency);
             groupBox2.Controls.Add(label13);
-            groupBox2.Controls.Add(tbWatermarkWidth);
-            groupBox2.Controls.Add(label16);
-            groupBox2.Controls.Add(tbWatermarkHeight);
-            groupBox2.Controls.Add(label17);
             groupBox2.Controls.Add(bCaptionColor);
             groupBox2.Controls.Add(label19);
             groupBox2.Controls.Add(bCaptionFont);
             groupBox2.Controls.Add(label18);
             groupBox2.Location = new Point(472, 244);
             groupBox2.Name = "groupBox2";
-            groupBox2.Size = new Size(556, 406);
+            groupBox2.Size = new Size(556, 210);
             groupBox2.TabIndex = 41;
             groupBox2.TabStop = false;
             groupBox2.Text = "Watermark and Caption Settings";
@@ -535,10 +493,6 @@
         private Button button1;
         private Label label13;
         private NumericUpDown watermarkTransparency;
-        private Label label16;
-        private Label label17;
-        private TextBox tbWatermarkWidth;
-        private TextBox tbWatermarkHeight;
         private FontDialog fontDialog1;
         private Button bCaptionFont;
         private Label label18;

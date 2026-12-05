@@ -18,9 +18,9 @@ namespace qimc
 
         /// <summary>
         /// Renders a caption onto a tightly-sized transparent MagickImage at 96 DPI,
-        /// preserving font family, size, bold/italic style, colour, and transparency.
+        /// preserving font family, size, bold/italic style, colour, and opacity (0-100%).
         /// </summary>
-        public static MagickImage RenderCaption(string text, Font font, Color color, int transparency)
+        public static MagickImage RenderCaption(string text, Font font, Color color, int opacityPercent)
         {
             var fontStyle = font.Italic ? FontStyleType.Italic : FontStyleType.Normal;
             var fontWeight = font.Bold ? FontWeight.Bold : FontWeight.Normal;
@@ -53,7 +53,7 @@ namespace qimc
                 .Text(pad, baselineY, text);
             drawables.Draw(captionImage);
 
-            double alphaValue = Math.Clamp(1.0 - (transparency / 100.0), 0.0, 1.0);
+            double alphaValue = Math.Clamp(opacityPercent / 100.0, 0.0, 1.0);
             if (alphaValue < 1.0)
             {
                 captionImage.Evaluate(Channels.Alpha, EvaluateOperator.Multiply, alphaValue);

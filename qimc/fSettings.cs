@@ -38,10 +38,9 @@ namespace qimc
             settingMaxMem.Text = maxMemPct.ToString("0.##", CultureInfo.InvariantCulture);
             UpdateAssignedMemoryLabel(maxMemPct);
 
-            // Watermark & caption settings
-            watermarkTransparency.Value = Math.Clamp(settings.WatermarkTransparency, (int)watermarkTransparency.Minimum, (int)watermarkTransparency.Maximum);
-            tbWatermarkWidth.Text = Math.Max(1u, settings.WatermarkWidth).ToString();
-            tbWatermarkHeight.Text = Math.Max(1u, settings.WatermarkHeight).ToString();
+            // Watermark & caption settings (stored as transparency in settings for backwards compatibility; displayed as Opacity %)
+            int opacityPct = 100 - Math.Clamp(settings.WatermarkTransparency, 0, 100);
+            watermarkTransparency.Value = Math.Clamp(opacityPct, (int)watermarkTransparency.Minimum, (int)watermarkTransparency.Maximum);
 
             _selectedCaptionFont = settings.WatermarkFont ?? new Font("Arial", 8.25F);
             UpdateCaptionFontButton();
@@ -110,16 +109,16 @@ namespace qimc
                 "• 40% is ImageMagick's recommended default and works well for most dark-on-light scans.\n" +
                 "• Adjust up or down if De-Skew under-corrects or misreads faint page edges.");
 
-            // Watermark / Caption Transparency
+            // Watermark / Caption Opacity
             AddInfoButton(
                 groupBox2,
                 new Point(464, 41),
-                "How does Transparency work?",
-                "About Watermark & Caption Transparency",
-                "Controls how see-through Image Watermarks and Text Captions appear (including captions added during folder conversion).\n\n" +
-                "• 0 = Completely solid (fully opaque)\n" +
-                "• 50 = Semi-transparent (ideal for subtle watermarks)\n" +
-                "• 100 = Completely invisible (fully transparent)");
+                "How does Opacity work?",
+                "About Watermark & Caption Opacity",
+                "Controls how solid or see-through Image Watermarks and Text Captions appear by default (including captions added during folder conversion).\n\n" +
+                "• 100% = Completely solid (fully opaque)\n" +
+                "• 50% = Semi-transparent (ideal for subtle watermarks)\n" +
+                "• 0% = Completely invisible");
 
             // OCR
             AddInfoButton(
@@ -308,21 +307,6 @@ namespace qimc
                 return;
             }
 
-            // Validate watermark dimensions
-            if (!uint.TryParse(tbWatermarkWidth.Text.Trim(), out uint watermarkWidth) || watermarkWidth == 0)
-            {
-                MessageBox.Show("Watermark width must be a positive whole number.", "Invalid Setting", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                tbWatermarkWidth.Focus();
-                return;
-            }
-
-            if (!uint.TryParse(tbWatermarkHeight.Text.Trim(), out uint watermarkHeight) || watermarkHeight == 0)
-            {
-                MessageBox.Show("Watermark height must be a positive whole number.", "Invalid Setting", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                tbWatermarkHeight.Focus();
-                return;
-            }
-
             string ocrPath = txtOCRDataPath.Text == "-" ? string.Empty : txtOCRDataPath.Text.Trim();
             if (cbEnableOCR.Checked && (string.IsNullOrWhiteSpace(ocrPath) || !Directory.Exists(ocrPath)))
             {
@@ -337,9 +321,7 @@ namespace qimc
             settings.JpegQuality = (uint)settingJpegQuality.Value;
             settings.QuantizeColours = (uint)numericQuantizeColours.Value;
             settings.SkewPct = (uint)settingSkewPct.Value;
-            settings.WatermarkTransparency = (int)watermarkTransparency.Value;
-            settings.WatermarkWidth = watermarkWidth;
-            settings.WatermarkHeight = watermarkHeight;
+            settings.WatermarkTransparency = 100 - (int)watermarkTransparency.Value;
             settings.WatermarkFont = _selectedCaptionFont;
             settings.CaptionColor = _selectedCaptionColor;
             settings.OCREnabled = cbEnableOCR.Checked;

@@ -48,6 +48,7 @@ namespace qimc
         private bool _isConverting;
         private Font _captionFont;
         private Color _captionColor;
+        private string _targetFolderPath = string.Empty;
 
         public FolderConvert()
         {
@@ -81,6 +82,7 @@ namespace qimc
             UpdateCaptionColorButton();
             UpdateCaptionControlsEnabled();
             UpdateResizeControlsEnabled();
+            UpdateTargetFolderControlsEnabled();
 
             bCaptionColor.Tag = "ColorSwatch";
             ModernTheme.Apply(this, bOK);
@@ -143,10 +145,23 @@ namespace qimc
             numMaxHeight.Enabled = enabled;
         }
 
+        private void UpdateTargetFolderControlsEnabled()
+        {
+            bool useCustomTarget = !cbSameAsSource.Checked && !_isConverting;
+            lblTargetFolder.Enabled = useCustomTarget;
+            txtTargetFolderPath.Enabled = useCustomTarget;
+            bSelectTargetFolder.Enabled = useCustomTarget;
+
+            txtTargetFolderPath.Text = cbSameAsSource.Checked
+                ? "Same as source folder"
+                : (string.IsNullOrWhiteSpace(_targetFolderPath) ? "Not selected" : _targetFolderPath);
+        }
+
         private void SetControlsEnabled(bool enabled)
         {
             bOK.Enabled = enabled;
             bSelectFolder.Enabled = enabled;
+            cbSameAsSource.Enabled = enabled;
             cbFolderExtSel.Enabled = enabled;
             cbFolderExtSelTarget.Enabled = enabled;
             cbFileAppend.Enabled = enabled;
@@ -155,8 +170,14 @@ namespace qimc
             cbIncludeSubfolders.Enabled = enabled;
             cbBatchResize.Enabled = enabled;
             cbAddCaption.Enabled = enabled;
+            UpdateTargetFolderControlsEnabled();
             UpdateResizeControlsEnabled();
             UpdateCaptionControlsEnabled();
+        }
+
+        private void cbSameAsSource_CheckedChanged(object sender, EventArgs e)
+        {
+            UpdateTargetFolderControlsEnabled();
         }
 
         private void cbBatchResize_CheckedChanged(object sender, EventArgs e)
@@ -210,6 +231,12 @@ namespace qimc
 
         private void bSelectFolder_Click(object sender, EventArgs e)
         {
+            folderBrowserDialog1.Description = "Select Source Folder";
+            if (!string.IsNullOrWhiteSpace(Globals.folderPath) && Directory.Exists(Globals.folderPath))
+            {
+                folderBrowserDialog1.InitialDirectory = Globals.folderPath;
+            }
+
             if (folderBrowserDialog1.ShowDialog(this) == DialogResult.OK && !string.IsNullOrWhiteSpace(folderBrowserDialog1.SelectedPath))
             {
                 txtFolderPath.Text = folderBrowserDialog1.SelectedPath;
@@ -217,12 +244,48 @@ namespace qimc
             }
         }
 
+        private void bSelectTargetFolder_Click(object sender, EventArgs e)
+        {
+            folderBrowserDialog1.Description = "Select Target Folder";
+            string startDir = !string.IsNullOrWhiteSpace(_targetFolderPath) && Directory.Exists(_targetFolderPath)
+                ? _targetFolderPath
+                : Globals.folderPath;
+            if (!string.IsNullOrWhiteSpace(startDir) && Directory.Exists(startDir))
+            {
+                folderBrowserDialog1.InitialDirectory = startDir;
+            }
+
+            if (folderBrowserDialog1.ShowDialog(this) == DialogResult.OK && !string.IsNullOrWhiteSpace(folderBrowserDialog1.SelectedPath))
+            {
+                _targetFolderPath = folderBrowserDialog1.SelectedPath;
+                txtTargetFolderPath.Text = _targetFolderPath;
+            }
+        }
+
+        private static string NormalizeDirPath(string path)
+        {
+            return Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        }
+
         private async void bOK_Click(object sender, EventArgs e)
         {
             if (string.IsNullOrWhiteSpace(Globals.folderPath) || txtFolderPath.Text == "Not selected" || !Directory.Exists(Globals.folderPath))
             {
-                MessageBox.Show("Please select an existing folder and format.", "Missing Selection", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Please select an existing source folder.", "Missing Selection", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
+            }
+
+            bool saveInSourceFolder = cbSameAsSource.Checked;
+            string sourceFolder = Globals.folderPath;
+            string targetRoot = saveInSourceFolder ? sourceFolder : _targetFolderPath;
+
+            if (!saveInSourceFolder)
+            {
+                if (string.IsNullOrWhiteSpace(targetRoot) || !Directory.Exists(targetRoot))
+                {
+                    MessageBox.Show("Please select an existing target folder, or tick 'Save converted images in the same folder as source images'.", "Missing Target Folder", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
             }
 
             if (cbFolderExtSel.SelectedIndex < 0 || cbFolderExtSelTarget.SelectedIndex < 0)
@@ -256,12 +319,17 @@ namespace qimc
             bool shouldAppend = cbFileAppend.Checked;
             string appendText = shouldAppend ? txtAppend.Text : string.Empty;
 
-            bool couldOverwrite = string.IsNullOrEmpty(appendText) &&
+            string normSource = NormalizeDirPath(sourceFolder);
+            string normTarget = NormalizeDirPath(targetRoot);
+            bool writingIntoSameFolder = saveInSourceFolder || string.Equals(normSource, normTarget, StringComparison.OrdinalIgnoreCase);
+
+            bool couldOverwrite = writingIntoSameFolder &&
+                                  string.IsNullOrEmpty(appendText) &&
                                   (sourceSpec.Format == null || sourceSpec.Format == targetSpec.Format);
             if (couldOverwrite)
             {
                 var overwriteChoice = MessageBox.Show(
-                    "Some existing files may be overwritten because no filename suffix is set. Continue?",
+                    "Some existing source files may be overwritten because converted images are being saved into the source folder with no filename suffix. Continue?",
                     "Confirm Overwrite",
                     MessageBoxButtons.YesNo,
                     MessageBoxIcon.Warning);
@@ -269,24 +337,35 @@ namespace qimc
                     return;
             }
 
-            string folderPath = Globals.folderPath;
             List<string> files;
             try
             {
                 var searchOption = includeSubfolders ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly;
-                files = Directory.EnumerateFiles(folderPath, "*.*", searchOption)
-                    .Where(file => sourceSpec.Extensions.Any(ext => file.EndsWith(ext, StringComparison.OrdinalIgnoreCase)))
+                bool targetIsNestedInsideSource = !writingIntoSameFolder &&
+                    normTarget.StartsWith(normSource + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+
+                files = Directory.EnumerateFiles(sourceFolder, "*.*", searchOption)
+                    .Where(file =>
+                    {
+                        if (targetIsNestedInsideSource &&
+                            NormalizeDirPath(Path.GetDirectoryName(file) ?? string.Empty)
+                                .StartsWith(normTarget, StringComparison.OrdinalIgnoreCase))
+                        {
+                            return false;
+                        }
+                        return sourceSpec.Extensions.Any(ext => file.EndsWith(ext, StringComparison.OrdinalIgnoreCase));
+                    })
                     .ToList();
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Unable to read folder: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show($"Unable to read source folder: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             if (files.Count == 0)
             {
-                MessageBox.Show($"No {sourceSpec.DisplayName} files found in the selected folder.", "No Files Found", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show($"No {sourceSpec.DisplayName} files found in the selected source folder.", "No Files Found", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
@@ -294,7 +373,10 @@ namespace qimc
             string captionSummary = addCaption ? $"\nCaption: \"{captionText}\" ({captionPosition})" : string.Empty;
             string stripSummary = stripMetadata ? "\nMetadata: Strip EXIF / GPS" : string.Empty;
             string subSummary = includeSubfolders ? " (including subfolders)" : string.Empty;
-            string confirmTxt = $"Convert {files.Count} image(s) ({sourceSpec.DisplayName}) to {targetSpec.DisplayName} in:\n{folderPath}{subSummary}{resizeSummary}{captionSummary}{stripSummary}?";
+            string targetSummary = writingIntoSameFolder
+                ? "\nTarget folder: Same as source folder"
+                : $"\nTarget folder: {targetRoot}";
+            string confirmTxt = $"Convert {files.Count} image(s) ({sourceSpec.DisplayName}) to {targetSpec.DisplayName}?\n\nSource folder: {sourceFolder}{subSummary}{targetSummary}{resizeSummary}{captionSummary}{stripSummary}";
 
             if (MessageBox.Show(confirmTxt, "Confirm", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
             {
@@ -310,7 +392,7 @@ namespace qimc
             int failCount = 0;
             var errors = new List<string>();
             uint jpegQuality = Properties.Settings.Default.JpegQuality;
-            int captionTransparency = Globals.waterMarkTransparency;
+            int captionOpacity = Globals.watermarkOpacity;
 
             using var captionFontSnapshot = addCaption ? (Font)_captionFont.Clone() : null;
             Color captionColorSnapshot = _captionColor;
@@ -335,7 +417,7 @@ namespace qimc
                 await Task.Run(() =>
                 {
                     using var masterCaption = addCaption
-                        ? CaptionRenderer.RenderCaption(captionText, captionFontSnapshot, captionColorSnapshot, captionTransparency)
+                        ? CaptionRenderer.RenderCaption(captionText, captionFontSnapshot, captionColorSnapshot, captionOpacity)
                         : null;
 
                     int processed = 0;
@@ -393,9 +475,23 @@ namespace qimc
                                         tmpImg.Strip();
                                     }
 
-                                    string dir = Path.GetDirectoryName(file) ?? folderPath;
+                                    string fileDir = Path.GetDirectoryName(file) ?? sourceFolder;
+                                    string outputDir;
+                                    if (writingIntoSameFolder)
+                                    {
+                                        outputDir = fileDir;
+                                    }
+                                    else
+                                    {
+                                        string relDir = Path.GetRelativePath(sourceFolder, fileDir);
+                                        outputDir = (relDir == "." || string.IsNullOrEmpty(relDir))
+                                            ? targetRoot
+                                            : Path.Combine(targetRoot, relDir);
+                                        Directory.CreateDirectory(outputDir);
+                                    }
+
                                     string baseName = Path.GetFileNameWithoutExtension(file);
-                                    string newFile = Path.Combine(dir, $"{baseName}{appendText}.{targetSpec.OutputExtension}");
+                                    string newFile = Path.Combine(outputDir, $"{baseName}{appendText}.{targetSpec.OutputExtension}");
 
                                     ImageFormatCatalog.WriteImage(tmpImg, newFile, targetSpec.Format.Value, jpegQuality);
                                     Interlocked.Increment(ref successCount);
@@ -459,14 +555,14 @@ namespace qimc
             {
                 Process.Start(new ProcessStartInfo
                 {
-                    FileName = folderPath,
+                    FileName = targetRoot,
                     UseShellExecute = true,
                     Verb = "open"
                 });
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"Failed to open Explorer for '{folderPath}': {ex.Message}");
+                Debug.WriteLine($"Failed to open Explorer for '{targetRoot}': {ex.Message}");
             }
 
             Close();

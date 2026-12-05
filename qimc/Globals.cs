@@ -7,9 +7,7 @@ namespace qimc
     {
         public static uint JPEGQuality = 90;
         public static MagickImage myImage;
-        public static int waterMarkTransparency = 0; // 0 = fully opaque, 100 = fully transparent
-        public static uint waterMarkWidth = 200;
-        public static uint waterMarkHeight = 200;
+        public static int watermarkOpacity = 100; // 100 = fully solid (opaque), 0 = invisible
         public static Font waterMarkFont = new Font("Arial", 8.25F);
         public static MagickColor captionColor = MagickColor.FromRgb(255, 0, 0);
         public static uint myQuantizeColors = 16;
@@ -107,9 +105,7 @@ namespace qimc
             JPEGQuality = settings.JpegQuality;
             myQuantizeColors = Math.Max(2u, settings.QuantizeColours);
             mySkewPct = settings.SkewPct;
-            waterMarkTransparency = Math.Clamp(settings.WatermarkTransparency, 0, 100);
-            waterMarkWidth = Math.Max(1u, settings.WatermarkWidth);
-            waterMarkHeight = Math.Max(1u, settings.WatermarkHeight);
+            watermarkOpacity = 100 - Math.Clamp(settings.WatermarkTransparency, 0, 100);
             waterMarkFont = settings.WatermarkFont ?? new Font("Arial", 8.25F);
             captionColor = ColorToMagickColor(settings.CaptionColor);
             ocrDataPath = settings.OCRDataPath ?? string.Empty;

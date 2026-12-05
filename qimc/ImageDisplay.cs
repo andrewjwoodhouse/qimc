@@ -52,6 +52,20 @@ namespace qimc
         private MagickImage _activeWatermarkImage;
         private Font _activeOverlayFont;
 
+        // Live WYSIWYG image watermark placement & interactive resize state
+        private bool _isWatermarkPreviewActive;
+        private Bitmap _watermarkPreviewBitmap;
+        private Rectangle _watermarkImageRect;
+        private double _watermarkAspectRatio = 1.0;
+        private int _watermarkOpacity = 85;
+        private bool _isDraggingWatermark;
+        private int _watermarkResizeCorner = -1; // 0=TL, 1=TR, 2=BL, 3=BR
+        private Point _watermarkDragOffsetImg;
+        private Point _watermarkResizeAnchorImg;
+        private ToolStripComboBox _watermarkSizeCombo;
+        private ToolStripComboBox _watermarkOpacityCombo;
+        private ToolStripLabel _watermarkStatusLabel;
+
         // Live WYSIWYG caption placement state
         private bool _isCaptionPreviewActive;
         private string _captionText;
@@ -328,6 +342,16 @@ namespace qimc
 
             _activeWatermarkImage?.Dispose();
             _activeWatermarkImage = null;
+
+            _isWatermarkPreviewActive = false;
+            _isDraggingWatermark = false;
+            _watermarkResizeCorner = -1;
+            _watermarkSizeCombo = null;
+            _watermarkOpacityCombo = null;
+            _watermarkStatusLabel = null;
+
+            _watermarkPreviewBitmap?.Dispose();
+            _watermarkPreviewBitmap = null;
 
             _isCaptionPreviewActive = false;
             _isDraggingCaption = false;
@@ -1143,7 +1167,7 @@ namespace qimc
             {
                 imageDisplayBox.Cursor = ColorPickerCursor;
             }
-            else if (_isPaintModeActive || _isBlurModeActive || _isCaptionPreviewActive || !fitToWindowToolStripMenuItem.Checked)
+            else if (_isPaintModeActive || _isBlurModeActive || _isCaptionPreviewActive || _isWatermarkPreviewActive || !fitToWindowToolStripMenuItem.Checked)
             {
                 imageDisplayBox.Cursor = Cursors.Cross;
             }
@@ -1189,6 +1213,48 @@ namespace qimc
             {
                 return new RectangleF(0f, 0f, imageDisplayBox.Width, imageDisplayBox.Height);
             }
+        }
+
+        private RectangleF GetWatermarkControlRect()
+        {
+            if (!_isWatermarkPreviewActive || _watermarkPreviewBitmap == null || _imageWidth <= 0)
+                return RectangleF.Empty;
+
+            var dispRect = GetDisplayedImageRect();
+            if (dispRect.Width <= 0 || dispRect.Height <= 0)
+                return RectangleF.Empty;
+
+            float scale = dispRect.Width / _imageWidth;
+            return new RectangleF(
+                dispRect.X + _watermarkImageRect.X * scale,
+                dispRect.Y + _watermarkImageRect.Y * scale,
+                _watermarkImageRect.Width * scale,
+                _watermarkImageRect.Height * scale);
+        }
+
+        private int HitTestWatermarkCorner(Point controlPt)
+        {
+            var rect = GetWatermarkControlRect();
+            if (rect.Width <= 0 || rect.Height <= 0)
+                return -1;
+
+            const float hitRadius = 12f;
+            PointF[] corners =
+            {
+                new(rect.Left, rect.Top),
+                new(rect.Right, rect.Top),
+                new(rect.Left, rect.Bottom),
+                new(rect.Right, rect.Bottom)
+            };
+
+            for (int i = 0; i < corners.Length; i++)
+            {
+                float dx = controlPt.X - corners[i].X;
+                float dy = controlPt.Y - corners[i].Y;
+                if (dx * dx + dy * dy <= hitRadius * hitRadius)
+                    return i;
+            }
+            return -1;
         }
 
         private RectangleF GetCaptionControlRect()
@@ -1371,6 +1437,68 @@ namespace qimc
                         using var innerPen = new Pen(Color.FromArgb(200, Color.Black), 1f) { DashStyle = DashStyle.Dash };
                         gPaint.DrawEllipse(outerPen, ringRect);
                         gPaint.DrawEllipse(innerPen, ringRect);
+                    }
+                }
+                DrawBusyOverlay(e.Graphics);
+                return;
+            }
+
+            if (_isWatermarkPreviewActive && _watermarkPreviewBitmap != null && _imageWidth > 0)
+            {
+                var wmRect = GetWatermarkControlRect();
+                if (wmRect.Width > 0 && wmRect.Height > 0)
+                {
+                    var gWm = e.Graphics;
+                    gWm.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                    gWm.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                    gWm.CompositingQuality = CompositingQuality.HighQuality;
+
+                    // Draw live WYSIWYG watermark with exact opacity
+                    float alpha = Math.Clamp(_watermarkOpacity / 100f, 0.05f, 1f);
+                    var cm = new ColorMatrix { Matrix33 = alpha };
+                    using (var ia = new ImageAttributes())
+                    {
+                        ia.SetColorMatrix(cm, ColorMatrixFlag.Default, ColorAdjustType.Bitmap);
+                        var destPoints = new[]
+                        {
+                            new PointF(wmRect.Left, wmRect.Top),
+                            new PointF(wmRect.Right, wmRect.Top),
+                            new PointF(wmRect.Left, wmRect.Bottom)
+                        };
+                        gWm.DrawImage(
+                            _watermarkPreviewBitmap,
+                            destPoints,
+                            new RectangleF(0, 0, _watermarkPreviewBitmap.Width, _watermarkPreviewBitmap.Height),
+                            GraphicsUnit.Pixel,
+                            ia);
+                    }
+
+                    // High-contrast two-tone dashed guide box so placement is unmistakable on light or dark photos
+                    var wmOutline = Rectangle.Round(wmRect);
+                    using (var whitePen = new Pen(Color.FromArgb(230, Color.White), 1.5f))
+                    {
+                        gWm.DrawRectangle(whitePen, wmOutline);
+                    }
+                    using (var blackDashPen = new Pen(Color.FromArgb(230, Color.Black), 1.5f) { DashStyle = DashStyle.Dash })
+                    {
+                        gWm.DrawRectangle(blackDashPen, wmOutline);
+                    }
+
+                    // Prominent draggable corner resize handles
+                    const int wmHandleSize = 10;
+                    const int wmHalf = wmHandleSize / 2;
+                    var wmCorners = new[]
+                    {
+                        new Rectangle(wmOutline.Left - wmHalf, wmOutline.Top - wmHalf, wmHandleSize, wmHandleSize),
+                        new Rectangle(wmOutline.Right - wmHalf, wmOutline.Top - wmHalf, wmHandleSize, wmHandleSize),
+                        new Rectangle(wmOutline.Left - wmHalf, wmOutline.Bottom - wmHalf, wmHandleSize, wmHandleSize),
+                        new Rectangle(wmOutline.Right - wmHalf, wmOutline.Bottom - wmHalf, wmHandleSize, wmHandleSize)
+                    };
+                    using var handleBorder = new Pen(ModernTheme.Accent, 2f);
+                    foreach (var corner in wmCorners)
+                    {
+                        gWm.FillRectangle(Brushes.White, corner);
+                        gWm.DrawRectangle(handleBorder, corner);
                     }
                 }
                 DrawBusyOverlay(e.Graphics);
@@ -1616,6 +1744,49 @@ namespace qimc
                 return;
             }
 
+            if (_isWatermarkPreviewActive && e.Button == MouseButtons.Left && _watermarkPreviewBitmap != null)
+            {
+                ActiveControl = null;
+                int hitCorner = HitTestWatermarkCorner(e.Location);
+                if (hitCorner >= 0)
+                {
+                    _watermarkResizeCorner = hitCorner;
+                    // Anchor the opposite corner in image coordinates while dragging
+                    _watermarkResizeAnchorImg = hitCorner switch
+                    {
+                        0 => new Point(_watermarkImageRect.Right, _watermarkImageRect.Bottom),
+                        1 => new Point(_watermarkImageRect.Left, _watermarkImageRect.Bottom),
+                        2 => new Point(_watermarkImageRect.Right, _watermarkImageRect.Top),
+                        _ => new Point(_watermarkImageRect.Left, _watermarkImageRect.Top)
+                    };
+                    return;
+                }
+
+                if (TryMapControlPointToImagePoint(e.Location, out Point imgPt, clampToBounds: true))
+                {
+                    if (_watermarkImageRect.Contains(imgPt))
+                    {
+                        _watermarkDragOffsetImg = new Point(imgPt.X - _watermarkImageRect.X, imgPt.Y - _watermarkImageRect.Y);
+                    }
+                    else
+                    {
+                        // Clicking anywhere on the photo moves the watermark center there immediately
+                        _watermarkImageRect = new Rectangle(
+                            imgPt.X - (_watermarkImageRect.Width / 2),
+                            imgPt.Y - (_watermarkImageRect.Height / 2),
+                            _watermarkImageRect.Width,
+                            _watermarkImageRect.Height);
+                        ClampWatermarkRect();
+                        _watermarkDragOffsetImg = new Point(_watermarkImageRect.Width / 2, _watermarkImageRect.Height / 2);
+                        imageDisplayBox.Invalidate();
+                    }
+
+                    _isDraggingWatermark = true;
+                    imageDisplayBox.Cursor = Cursors.SizeAll;
+                }
+                return;
+            }
+
             if (_isCaptionPreviewActive && e.Button == MouseButtons.Left && _captionPreviewBitmap != null)
             {
                 if (TryMapControlPointToImagePoint(e.Location, out Point imgPt, clampToBounds: true))
@@ -1729,6 +1900,68 @@ namespace qimc
                 return;
             }
 
+            if (_isWatermarkPreviewActive && _watermarkPreviewBitmap != null)
+            {
+                if (_watermarkResizeCorner >= 0 && e.Button == MouseButtons.Left)
+                {
+                    if (TryMapControlPointToImagePoint(e.Location, out Point imgPt, clampToBounds: true))
+                    {
+                        int rawW = Math.Abs(imgPt.X - _watermarkResizeAnchorImg.X);
+                        int rawH = Math.Abs(imgPt.Y - _watermarkResizeAnchorImg.Y);
+
+                        // Preserve natural watermark aspect ratio using dominant drag axis
+                        int newW = Math.Max(16, (int)Math.Round(Math.Max(rawW, rawH * _watermarkAspectRatio)));
+                        newW = Math.Clamp(newW, 16, Math.Max(16, _imageWidth));
+                        int newH = Math.Max(16, (int)Math.Round(newW / _watermarkAspectRatio));
+                        if (newH > _imageHeight)
+                        {
+                            newH = Math.Max(16, _imageHeight);
+                            newW = Math.Max(16, (int)Math.Round(newH * _watermarkAspectRatio));
+                        }
+
+                        int newX = (_watermarkResizeCorner is 0 or 2)
+                            ? _watermarkResizeAnchorImg.X - newW
+                            : _watermarkResizeAnchorImg.X;
+                        int newY = (_watermarkResizeCorner is 0 or 1)
+                            ? _watermarkResizeAnchorImg.Y - newH
+                            : _watermarkResizeAnchorImg.Y;
+
+                        _watermarkImageRect = new Rectangle(newX, newY, newW, newH);
+                        ClampWatermarkRect();
+                        SyncWatermarkToolbarReadout();
+                        imageDisplayBox.Invalidate();
+                    }
+                }
+                else if (_isDraggingWatermark && e.Button == MouseButtons.Left)
+                {
+                    if (TryMapControlPointToImagePoint(e.Location, out Point imgPt, clampToBounds: true))
+                    {
+                        _watermarkImageRect = new Rectangle(
+                            imgPt.X - _watermarkDragOffsetImg.X,
+                            imgPt.Y - _watermarkDragOffsetImg.Y,
+                            _watermarkImageRect.Width,
+                            _watermarkImageRect.Height);
+                        ClampWatermarkRect();
+                        UpdateWatermarkStatusLabel();
+                        imageDisplayBox.Invalidate();
+                    }
+                }
+                else
+                {
+                    int corner = HitTestWatermarkCorner(e.Location);
+                    if (corner is 0 or 3)
+                        imageDisplayBox.Cursor = Cursors.SizeNWSE;
+                    else if (corner is 1 or 2)
+                        imageDisplayBox.Cursor = Cursors.SizeNESW;
+                    else
+                    {
+                        var wmCtrlRect = GetWatermarkControlRect();
+                        imageDisplayBox.Cursor = wmCtrlRect.Contains(e.Location) ? Cursors.SizeAll : Cursors.Cross;
+                    }
+                }
+                return;
+            }
+
             if (_isCaptionPreviewActive && _captionPreviewBitmap != null)
             {
                 if (_isDraggingCaption)
@@ -1776,6 +2009,15 @@ namespace qimc
             {
                 _isPaintingStroke = false;
                 CommitPaintStrokeSnapshot();
+                return;
+            }
+
+            if ((_isDraggingWatermark || _watermarkResizeCorner >= 0) && e.Button == MouseButtons.Left)
+            {
+                _isDraggingWatermark = false;
+                _watermarkResizeCorner = -1;
+                var wmCtrlRect = GetWatermarkControlRect();
+                imageDisplayBox.Cursor = wmCtrlRect.Contains(e.Location) ? Cursors.SizeAll : Cursors.Cross;
                 return;
             }
 
@@ -2451,6 +2693,22 @@ namespace qimc
                 }
             }
 
+            else if (_isWatermarkPreviewActive)
+            {
+                if (e.KeyChar == '[')
+                {
+                    ScaleWatermarkByPercent(-5);
+                    e.Handled = true;
+                    return;
+                }
+                if (e.KeyChar == ']')
+                {
+                    ScaleWatermarkByPercent(+5);
+                    e.Handled = true;
+                    return;
+                }
+            }
+
             base.OnKeyPress(e);
         }
 
@@ -2473,7 +2731,7 @@ namespace qimc
                 }
             }
 
-            if (!_isPaintModeActive && !_isBlurModeActive && !_isCaptionPreviewActive && _activeOverlayControl == null
+            if (!_isPaintModeActive && !_isBlurModeActive && !_isCaptionPreviewActive && !_isWatermarkPreviewActive && _activeOverlayControl == null
                 && ActiveControl is not TextBoxBase and not ComboBox)
             {
                 if (keyData == Keys.Left)
@@ -3442,15 +3700,145 @@ namespace qimc
             imageDisplayBox.Invalidate();
         }
 
+        private void ClampWatermarkRect()
+        {
+            if (_imageWidth <= 0 || _imageHeight <= 0)
+                return;
+
+            int w = Math.Clamp(_watermarkImageRect.Width, 16, Math.Max(16, _imageWidth));
+            int h = Math.Clamp(_watermarkImageRect.Height, 16, Math.Max(16, _imageHeight));
+            int maxX = Math.Max(0, _imageWidth - w);
+            int maxY = Math.Max(0, _imageHeight - h);
+            _watermarkImageRect = new Rectangle(
+                Math.Clamp(_watermarkImageRect.X, 0, maxX),
+                Math.Clamp(_watermarkImageRect.Y, 0, maxY),
+                w,
+                h);
+        }
+
+        private void UpdateWatermarkStatusLabel()
+        {
+            if (_watermarkStatusLabel != null)
+            {
+                _watermarkStatusLabel.Text = $"Drag to move  •  Drag corners to resize  •  {_watermarkImageRect.Width} × {_watermarkImageRect.Height} px";
+            }
+        }
+
+        private void SyncWatermarkToolbarReadout()
+        {
+            if (_watermarkSizeCombo != null && _imageWidth > 0)
+            {
+                int pct = Math.Clamp((int)Math.Round((double)_watermarkImageRect.Width / _imageWidth * 100.0), 1, 100);
+                _watermarkSizeCombo.Text = $"{pct}%";
+            }
+            UpdateWatermarkStatusLabel();
+        }
+
+        private void SetWatermarkSizePercent(int percentOfImageWidth)
+        {
+            if (!_isWatermarkPreviewActive || _imageWidth <= 0 || _imageHeight <= 0)
+                return;
+
+            int pct = Math.Clamp(percentOfImageWidth, 3, 100);
+            int centerX = _watermarkImageRect.X + _watermarkImageRect.Width / 2;
+            int centerY = _watermarkImageRect.Y + _watermarkImageRect.Height / 2;
+
+            int newW = Math.Clamp((int)Math.Round(_imageWidth * (pct / 100.0)), 16, _imageWidth);
+            int newH = Math.Max(16, (int)Math.Round(newW / _watermarkAspectRatio));
+            if (newH > _imageHeight)
+            {
+                newH = _imageHeight;
+                newW = Math.Max(16, (int)Math.Round(newH * _watermarkAspectRatio));
+            }
+
+            _watermarkImageRect = new Rectangle(centerX - newW / 2, centerY - newH / 2, newW, newH);
+            ClampWatermarkRect();
+            SyncWatermarkToolbarReadout();
+            imageDisplayBox.Invalidate();
+        }
+
+        private void ScaleWatermarkByPercent(int deltaPercent)
+        {
+            if (!_isWatermarkPreviewActive || _imageWidth <= 0)
+                return;
+
+            int currentPct = (int)Math.Round((double)_watermarkImageRect.Width / _imageWidth * 100.0);
+            SetWatermarkSizePercent(currentPct + deltaPercent);
+        }
+
+        private void ApplyWatermarkPositionPreset(string preset)
+        {
+            if (!_isWatermarkPreviewActive || _imageWidth <= 0 || _imageHeight <= 0)
+                return;
+
+            var pos = CaptionRenderer.CalculatePresetPosition(
+                _imageWidth,
+                _imageHeight,
+                _watermarkImageRect.Width,
+                _watermarkImageRect.Height,
+                preset);
+
+            _watermarkImageRect = new Rectangle(pos.X, pos.Y, _watermarkImageRect.Width, _watermarkImageRect.Height);
+            ClampWatermarkRect();
+            UpdateWatermarkStatusLabel();
+            imageDisplayBox.Invalidate();
+        }
+
+        private bool LoadWatermarkFileIntoState(string filePath, bool centerInViewport)
+        {
+            var watermark = ImageFormatCatalog.LoadImage(filePath);
+            if (!watermark.HasAlpha)
+            {
+                watermark.Alpha(AlphaOption.Set);
+            }
+
+            var previewBmp = ImagePerformanceHelpers.CreateDisplayBitmap(watermark, 1024);
+
+            _activeWatermarkImage?.Dispose();
+            _watermarkPreviewBitmap?.Dispose();
+
+            _activeWatermarkImage = watermark;
+            _watermarkPreviewBitmap = previewBmp;
+            _watermarkAspectRatio = (double)watermark.Width / Math.Max(1u, watermark.Height);
+
+            // Pick a clearly visible default size (25% of image width) preserving natural logo aspect ratio
+            int initW = Math.Clamp((int)Math.Round(_imageWidth * 0.25), Math.Min(64, _imageWidth), _imageWidth);
+            int initH = Math.Max(16, (int)Math.Round(initW / _watermarkAspectRatio));
+            if (initH > (int)Math.Round(_imageHeight * 0.6))
+            {
+                initH = Math.Max(16, (int)Math.Round(_imageHeight * 0.6));
+                initW = Math.Clamp((int)Math.Round(initH * _watermarkAspectRatio), 16, _imageWidth);
+            }
+
+            int posX;
+            int posY;
+            if (centerInViewport && !fitToWindowToolStripMenuItem.Checked)
+            {
+                int visCenterX = (int)Math.Round((-panel1.AutoScrollPosition.X + panel1.ClientSize.Width / 2.0) / _zoomFactor);
+                int visCenterY = (int)Math.Round((-panel1.AutoScrollPosition.Y + panel1.ClientSize.Height / 2.0) / _zoomFactor);
+                posX = visCenterX - initW / 2;
+                posY = visCenterY - initH / 2;
+            }
+            else
+            {
+                posX = (_imageWidth - initW) / 2;
+                posY = (_imageHeight - initH) / 2;
+            }
+
+            _watermarkImageRect = new Rectangle(posX, posY, initW, initH);
+            ClampWatermarkRect();
+            return true;
+        }
+
         private void watermarkToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            if (Globals.myImage == null)
+            if (_isBusy || Globals.myImage == null || _imageWidth <= 0 || _imageHeight <= 0)
                 return;
 
             using var openFileDialog = new OpenFileDialog
             {
                 Title = "Select Watermark Image",
-                Filter = "Image Files|*.jpg;*.jpeg;*.png;*.bmp;*.gif;*.webp;*.tif;*.tiff|All Files|*.*",
+                Filter = ImageFormatCatalog.OpenFileDialogFilter,
                 InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures)
             };
 
@@ -3461,93 +3849,217 @@ namespace qimc
 
             try
             {
-                var watermark = new MagickImage(openFileDialog.FileName);
-                if (!watermark.HasAlpha)
-                {
-                    watermark.Alpha(AlphaOption.Set);
-                }
+                LoadWatermarkFileIntoState(openFileDialog.FileName, centerInViewport: true);
 
-                _activeWatermarkImage = watermark;
+                // Default opacity directly from the user's Settings preference
+                _watermarkOpacity = Math.Clamp(Globals.watermarkOpacity, 5, 100);
+                _isWatermarkPreviewActive = true;
 
-                if (fitToWindowToolStripMenuItem.Checked)
-                {
-                    SetFitToWindow(false);
-                }
-
-                int overlayWidth = (int)Math.Clamp(Globals.waterMarkWidth * _zoomFactor, 16, Math.Max(16, imageDisplayBox.ClientSize.Width));
-                int overlayHeight = (int)Math.Clamp(Globals.waterMarkHeight * _zoomFactor, 16, Math.Max(16, imageDisplayBox.ClientSize.Height));
-
-                var watermarkOverlay = new PictureBox
-                {
-                    Image = watermark.ToBitmap(),
-                    SizeMode = PictureBoxSizeMode.StretchImage,
-                    Size = new Size(overlayWidth, overlayHeight),
-                    BackColor = Color.Transparent,
-                    Cursor = Cursors.SizeAll,
-                    BorderStyle = BorderStyle.FixedSingle
-                };
-
-                imageDisplayBox.Controls.Add(watermarkOverlay);
-                watermarkOverlay.Left = Math.Max(0, (imageDisplayBox.ClientSize.Width - watermarkOverlay.Width) / 2);
-                watermarkOverlay.Top = Math.Max(0, (imageDisplayBox.ClientSize.Height - watermarkOverlay.Height) / 2);
-                EnableDragging(watermarkOverlay);
-
-                var adjustmentsToolbar = new ToolStrip
+                var toolbar = new ToolStrip
                 {
                     Dock = DockStyle.Top,
                     GripStyle = ToolStripGripStyle.Hidden
                 };
 
+                var applyFont = new Font(Font, FontStyle.Bold);
+                toolbar.Disposed += (s, args) => applyFont.Dispose();
+
                 var applyButton = new ToolStripButton("Apply Watermark")
                 {
                     Tag = "Primary",
-                    ForeColor = Color.White
+                    ForeColor = Color.White,
+                    Font = applyFont
                 };
-                var cancelButton = new ToolStripButton("Cancel");
 
-                applyButton.Click += (s, args) =>
+                var posCombo = new ToolStripComboBox
                 {
+                    DropDownStyle = ComboBoxStyle.DropDownList,
+                    AutoSize = false,
+                    Width = 108,
+                    ToolTipText = "Snap watermark to preset position"
+                };
+                posCombo.Items.AddRange(CaptionRenderer.PositionPresets);
+                posCombo.SelectedIndex = 0;
+                posCombo.SelectedIndexChanged += (s, args) =>
+                {
+                    if (posCombo.SelectedItem is string preset)
+                        ApplyWatermarkPositionPreset(preset);
+                };
+
+                var decSizeBtn = new ToolStripButton("−")
+                {
+                    ToolTipText = "Decrease watermark size (press [ key)"
+                };
+                decSizeBtn.Click += (s, args) => ScaleWatermarkByPercent(-5);
+
+                _watermarkSizeCombo = new ToolStripComboBox
+                {
+                    AutoSize = false,
+                    Width = 62,
+                    ToolTipText = "Watermark width as % of image width (3% - 100%). Press [ or ] or drag corners to resize"
+                };
+                _watermarkSizeCombo.Items.AddRange(new object[] { "5%", "10%", "15%", "20%", "25%", "35%", "50%", "75%", "100%" });
+
+                void ApplySizeCombo()
+                {
+                    if (int.TryParse(_watermarkSizeCombo.Text.Trim().TrimEnd('%'), out int parsed) && parsed >= 3 && parsed <= 100)
+                        SetWatermarkSizePercent(parsed);
+                    else
+                        SyncWatermarkToolbarReadout();
+                }
+                _watermarkSizeCombo.SelectedIndexChanged += (s, args) => ApplySizeCombo();
+                _watermarkSizeCombo.LostFocus += (s, args) => ApplySizeCombo();
+                _watermarkSizeCombo.KeyDown += (s, args) =>
+                {
+                    if (args.KeyCode == Keys.Enter)
+                    {
+                        ApplySizeCombo();
+                        args.SuppressKeyPress = true;
+                    }
+                };
+
+                var incSizeBtn = new ToolStripButton("+")
+                {
+                    ToolTipText = "Increase watermark size (press ] key)"
+                };
+                incSizeBtn.Click += (s, args) => ScaleWatermarkByPercent(+5);
+
+                _watermarkOpacityCombo = new ToolStripComboBox
+                {
+                    AutoSize = false,
+                    Width = 62,
+                    ToolTipText = "Watermark visibility / opacity (10% = faint, 100% = fully solid)"
+                };
+                _watermarkOpacityCombo.Items.AddRange(new object[] { "15%", "25%", "40%", "50%", "65%", "75%", "85%", "100%" });
+                _watermarkOpacityCombo.Text = $"{_watermarkOpacity}%";
+
+                void ApplyOpacityCombo()
+                {
+                    if (int.TryParse(_watermarkOpacityCombo.Text.Trim().TrimEnd('%'), out int parsed) && parsed >= 5 && parsed <= 100)
+                    {
+                        _watermarkOpacity = parsed;
+                        _watermarkOpacityCombo.Text = $"{_watermarkOpacity}%";
+                        imageDisplayBox.Invalidate();
+                    }
+                    else
+                    {
+                        _watermarkOpacityCombo.Text = $"{_watermarkOpacity}%";
+                    }
+                }
+                _watermarkOpacityCombo.SelectedIndexChanged += (s, args) => ApplyOpacityCombo();
+                _watermarkOpacityCombo.LostFocus += (s, args) => ApplyOpacityCombo();
+                _watermarkOpacityCombo.KeyDown += (s, args) =>
+                {
+                    if (args.KeyCode == Keys.Enter)
+                    {
+                        ApplyOpacityCombo();
+                        args.SuppressKeyPress = true;
+                    }
+                };
+
+                var changeImageBtn = new ToolStripButton("Change Image...")
+                {
+                    ToolTipText = "Choose a different watermark image"
+                };
+                changeImageBtn.Click += (s, args) =>
+                {
+                    using var dlg = new OpenFileDialog
+                    {
+                        Title = "Select Watermark Image",
+                        Filter = ImageFormatCatalog.OpenFileDialogFilter,
+                        InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures)
+                    };
+                    if (dlg.ShowDialog(this) == DialogResult.OK)
+                    {
+                        try
+                        {
+                            LoadWatermarkFileIntoState(dlg.FileName, centerInViewport: true);
+                            SyncWatermarkToolbarReadout();
+                            imageDisplayBox.Invalidate();
+                        }
+                        catch (Exception ex)
+                        {
+                            MessageBox.Show($"Could not load watermark image: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        }
+                    }
+                };
+
+                var cancelButton = new ToolStripButton("Cancel");
+                cancelButton.Click += (s, args) => ClearActiveOverlay();
+
+                _watermarkStatusLabel = new ToolStripLabel
+                {
+                    Alignment = ToolStripItemAlignment.Right,
+                    ForeColor = ModernTheme.TextSecondary,
+                    Tag = "PreserveColors"
+                };
+
+                applyButton.Click += async (s, args) =>
+                {
+                    if (_isBusy || _activeWatermarkImage == null || Globals.myImage == null)
+                        return;
+
+                    Rectangle targetRect = _watermarkImageRect;
+                    double alphaFactor = Math.Clamp(_watermarkOpacity / 100.0, 0.05, 1.0);
+
+                    SetBusy(true, "Applying watermark...");
                     try
                     {
-                        if (!TryMapControlPointToImagePoint(watermarkOverlay.Location, out Point imagePos))
+                        PushUndoState();
+                        var img = Globals.myImage;
+                        var wmSource = (MagickImage)_activeWatermarkImage.Clone();
+                        var proxy = await Task.Run(() =>
                         {
-                            imagePos = new Point(
-                                (int)Math.Round(watermarkOverlay.Left / _zoomFactor),
-                                (int)Math.Round(watermarkOverlay.Top / _zoomFactor));
+                            using (wmSource)
+                            {
+                                wmSource.Resize(new MagickGeometry((uint)targetRect.Width, (uint)targetRect.Height) { IgnoreAspectRatio = true });
+                                if (alphaFactor < 0.999)
+                                {
+                                    wmSource.Evaluate(Channels.Alpha, EvaluateOperator.Multiply, alphaFactor);
+                                }
+                                img.Composite(wmSource, targetRect.X, targetRect.Y, CompositeOperator.Over);
+                                return ImagePerformanceHelpers.CreateDisplayBitmap(img);
+                            }
+                        });
+
+                        if (IsDisposed)
+                        {
+                            proxy?.Dispose();
+                            return;
                         }
 
-                        uint targetWidth = (uint)Math.Max(1, Math.Round(watermarkOverlay.Width / _zoomFactor));
-                        uint targetHeight = (uint)Math.Max(1, Math.Round(watermarkOverlay.Height / _zoomFactor));
-
-                        using var resizedWatermark = _activeWatermarkImage.Clone();
-                        resizedWatermark.Resize(new MagickGeometry(targetWidth, targetHeight) { IgnoreAspectRatio = true });
-
-                        double alphaValue = Math.Clamp(1.0 - (Globals.waterMarkTransparency / 100.0), 0.0, 1.0);
-                        resizedWatermark.Evaluate(Channels.Alpha, EvaluateOperator.Multiply, alphaValue);
-
-                        PushUndoState();
-                        Globals.myImage.Composite(resizedWatermark, imagePos.X, imagePos.Y, CompositeOperator.Over);
-
                         ClearActiveOverlay();
-                        RefreshFromMagickImage();
-                        MessageBox.Show("Watermark applied successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.None);
+                        RefreshFromMagickImage(prebuiltDisplayBitmap: proxy);
                     }
                     catch (Exception ex)
                     {
                         MessageBox.Show($"Error applying watermark: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
+                    finally
+                    {
+                        SetBusy(false);
+                    }
                 };
 
-                cancelButton.Click += (s, args) => ClearActiveOverlay();
+                toolbar.Items.Add(applyButton);
+                toolbar.Items.Add(new ToolStripSeparator());
+                toolbar.Items.Add(new ToolStripLabel("Position:"));
+                toolbar.Items.Add(posCombo);
+                toolbar.Items.Add(new ToolStripLabel("Size:"));
+                toolbar.Items.Add(decSizeBtn);
+                toolbar.Items.Add(_watermarkSizeCombo);
+                toolbar.Items.Add(incSizeBtn);
+                toolbar.Items.Add(new ToolStripLabel("Opacity:"));
+                toolbar.Items.Add(_watermarkOpacityCombo);
+                toolbar.Items.Add(changeImageBtn);
+                toolbar.Items.Add(new ToolStripSeparator());
+                toolbar.Items.Add(cancelButton);
+                toolbar.Items.Add(_watermarkStatusLabel);
 
-                adjustmentsToolbar.Items.Add(applyButton);
-                adjustmentsToolbar.Items.Add(new ToolStripSeparator());
-                adjustmentsToolbar.Items.Add(cancelButton);
-
-                _activeOverlayControl = watermarkOverlay;
-                _activeOverlayToolbar = adjustmentsToolbar;
-
-                AttachOverlayToolbar(adjustmentsToolbar);
+                _activeOverlayToolbar = toolbar;
+                AttachOverlayToolbar(toolbar);
+                SyncWatermarkToolbarReadout();
+                imageDisplayBox.Invalidate();
             }
             catch (Exception ex)
             {
@@ -3575,7 +4087,7 @@ namespace qimc
             var oldMagick = _captionMagickImage;
             var oldBitmap = _captionPreviewBitmap;
 
-            _captionMagickImage = CaptionRenderer.RenderCaption(_captionText, _activeOverlayFont, _captionColor, Globals.waterMarkTransparency);
+            _captionMagickImage = CaptionRenderer.RenderCaption(_captionText, _activeOverlayFont, _captionColor, Globals.watermarkOpacity);
             _captionPreviewBitmap = _captionMagickImage.ToBitmap();
 
             oldBitmap?.Dispose();
@@ -3839,7 +4351,7 @@ namespace qimc
                 imageDisplayBox.SizeMode = PictureBoxSizeMode.Zoom;
             }
 
-            if (_isCaptionPreviewActive)
+            if (_isCaptionPreviewActive || _isWatermarkPreviewActive)
             {
                 imageDisplayBox?.Invalidate();
             }

@@ -35,10 +35,14 @@
             label8 = new Label();
             cbFolderExtSel = new ComboBox();
             label7 = new Label();
-            label1 = new Label();
-            bOK = new Button();
-            label2 = new Label();
+            gbFolders = new GroupBox();
+            lblSourceFolder = new Label();
             txtFolderPath = new Label();
+            cbSameAsSource = new CheckBox();
+            lblTargetFolder = new Label();
+            txtTargetFolderPath = new Label();
+            bSelectTargetFolder = new Button();
+            bOK = new Button();
             cbFileAppend = new CheckBox();
             txtAppend = new TextBox();
             cbStripMetadata = new CheckBox();
@@ -59,6 +63,7 @@
             lblCaptionStyle = new Label();
             bCaptionFont = new Button();
             bCaptionColor = new Button();
+            gbFolders.SuspendLayout();
             gbBatchResize.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)numMaxWidth).BeginInit();
             ((System.ComponentModel.ISupportInitialize)numMaxHeight).BeginInit();
@@ -67,7 +72,7 @@
             // 
             // bCancel
             // 
-            bCancel.Location = new Point(458, 504);
+            bCancel.Location = new Point(458, 554);
             bCancel.Name = "bCancel";
             bCancel.Size = new Size(75, 28);
             bCancel.TabIndex = 28;
@@ -75,62 +80,9 @@
             bCancel.UseVisualStyleBackColor = true;
             bCancel.Click += bCancel_Click;
             // 
-            // bSelectFolder
-            // 
-            bSelectFolder.Image = Properties.Resources.icons8_pictures_folder_40;
-            bSelectFolder.Location = new Point(118, 128);
-            bSelectFolder.Name = "bSelectFolder";
-            bSelectFolder.Size = new Size(50, 50);
-            bSelectFolder.TabIndex = 1;
-            bSelectFolder.UseVisualStyleBackColor = true;
-            bSelectFolder.Click += bSelectFolder_Click;
-            // 
-            // cbFolderExtSelTarget
-            // 
-            cbFolderExtSelTarget.DropDownStyle = ComboBoxStyle.DropDownList;
-            cbFolderExtSelTarget.Location = new Point(118, 78);
-            cbFolderExtSelTarget.Name = "cbFolderExtSelTarget";
-            cbFolderExtSelTarget.Size = new Size(195, 23);
-            cbFolderExtSelTarget.TabIndex = 17;
-            // 
-            // label8
-            // 
-            label8.AutoSize = true;
-            label8.Location = new Point(28, 81);
-            label8.Name = "label8";
-            label8.Size = new Size(79, 15);
-            label8.TabIndex = 16;
-            label8.Text = "Target format";
-            // 
-            // cbFolderExtSel
-            // 
-            cbFolderExtSel.DropDownStyle = ComboBoxStyle.DropDownList;
-            cbFolderExtSel.Location = new Point(118, 24);
-            cbFolderExtSel.Name = "cbFolderExtSel";
-            cbFolderExtSel.Size = new Size(195, 23);
-            cbFolderExtSel.TabIndex = 15;
-            // 
-            // label7
-            // 
-            label7.AutoSize = true;
-            label7.Location = new Point(28, 27);
-            label7.Name = "label7";
-            label7.Size = new Size(82, 15);
-            label7.TabIndex = 14;
-            label7.Text = "Source format";
-            // 
-            // label1
-            // 
-            label1.AutoSize = true;
-            label1.Location = new Point(28, 145);
-            label1.Name = "label1";
-            label1.Size = new Size(40, 15);
-            label1.TabIndex = 18;
-            label1.Text = "Folder";
-            // 
             // bOK
             // 
-            bOK.Location = new Point(551, 504);
+            bOK.Location = new Point(551, 554);
             bOK.Name = "bOK";
             bOK.Size = new Size(75, 28);
             bOK.TabIndex = 29;
@@ -138,62 +90,167 @@
             bOK.UseVisualStyleBackColor = true;
             bOK.Click += bOK_Click;
             // 
-            // label2
+            // label7
             // 
-            label2.AutoSize = true;
-            label2.Location = new Point(28, 192);
-            label2.Name = "label2";
-            label2.Size = new Size(78, 15);
-            label2.TabIndex = 20;
-            label2.Text = "Selected path";
+            label7.AutoSize = true;
+            label7.Location = new Point(28, 25);
+            label7.Name = "label7";
+            label7.Size = new Size(82, 15);
+            label7.TabIndex = 0;
+            label7.Text = "Source format";
             // 
-            // txtFolderPath
+            // cbFolderExtSel
             // 
-            txtFolderPath.AutoEllipsis = true;
-            txtFolderPath.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            txtFolderPath.Location = new Point(118, 192);
-            txtFolderPath.Name = "txtFolderPath";
-            txtFolderPath.Size = new Size(508, 18);
-            txtFolderPath.TabIndex = 21;
-            txtFolderPath.Text = "Not selected";
+            cbFolderExtSel.DropDownStyle = ComboBoxStyle.DropDownList;
+            cbFolderExtSel.Location = new Point(118, 22);
+            cbFolderExtSel.Name = "cbFolderExtSel";
+            cbFolderExtSel.Size = new Size(195, 23);
+            cbFolderExtSel.TabIndex = 1;
+            // 
+            // label8
+            // 
+            label8.AutoSize = true;
+            label8.Location = new Point(28, 65);
+            label8.Name = "label8";
+            label8.Size = new Size(79, 15);
+            label8.TabIndex = 2;
+            label8.Text = "Target format";
+            // 
+            // cbFolderExtSelTarget
+            // 
+            cbFolderExtSelTarget.DropDownStyle = ComboBoxStyle.DropDownList;
+            cbFolderExtSelTarget.Location = new Point(118, 62);
+            cbFolderExtSelTarget.Name = "cbFolderExtSelTarget";
+            cbFolderExtSelTarget.Size = new Size(195, 23);
+            cbFolderExtSelTarget.TabIndex = 3;
             // 
             // cbFileAppend
             // 
             cbFileAppend.AutoSize = true;
-            cbFileAppend.Location = new Point(346, 26);
+            cbFileAppend.Location = new Point(346, 24);
             cbFileAppend.Name = "cbFileAppend";
             cbFileAppend.Size = new Size(202, 19);
-            cbFileAppend.TabIndex = 22;
+            cbFileAppend.TabIndex = 4;
             cbFileAppend.Text = "Append converted filename with:";
             cbFileAppend.UseVisualStyleBackColor = true;
             // 
             // txtAppend
             // 
-            txtAppend.Location = new Point(346, 51);
+            txtAppend.Location = new Point(346, 48);
             txtAppend.Name = "txtAppend";
             txtAppend.Size = new Size(280, 23);
-            txtAppend.TabIndex = 23;
+            txtAppend.TabIndex = 5;
             txtAppend.Text = "_converted";
             // 
             // cbStripMetadata
             // 
             cbStripMetadata.AutoSize = true;
-            cbStripMetadata.Location = new Point(346, 88);
+            cbStripMetadata.Location = new Point(346, 80);
             cbStripMetadata.Name = "cbStripMetadata";
             cbStripMetadata.Size = new Size(195, 19);
-            cbStripMetadata.TabIndex = 24;
+            cbStripMetadata.TabIndex = 6;
             cbStripMetadata.Text = "Strip metadata (EXIF / GPS)";
             cbStripMetadata.UseVisualStyleBackColor = true;
             // 
             // cbIncludeSubfolders
             // 
             cbIncludeSubfolders.AutoSize = true;
-            cbIncludeSubfolders.Location = new Point(346, 116);
+            cbIncludeSubfolders.Location = new Point(346, 105);
             cbIncludeSubfolders.Name = "cbIncludeSubfolders";
             cbIncludeSubfolders.Size = new Size(155, 19);
-            cbIncludeSubfolders.TabIndex = 25;
+            cbIncludeSubfolders.TabIndex = 7;
             cbIncludeSubfolders.Text = "Include subfolders";
             cbIncludeSubfolders.UseVisualStyleBackColor = true;
+            // 
+            // gbFolders
+            // 
+            gbFolders.Controls.Add(bSelectTargetFolder);
+            gbFolders.Controls.Add(txtTargetFolderPath);
+            gbFolders.Controls.Add(lblTargetFolder);
+            gbFolders.Controls.Add(cbSameAsSource);
+            gbFolders.Controls.Add(bSelectFolder);
+            gbFolders.Controls.Add(txtFolderPath);
+            gbFolders.Controls.Add(lblSourceFolder);
+            gbFolders.Location = new Point(28, 134);
+            gbFolders.Name = "gbFolders";
+            gbFolders.Size = new Size(598, 134);
+            gbFolders.TabIndex = 8;
+            gbFolders.TabStop = false;
+            gbFolders.Text = "Folders";
+            // 
+            // lblSourceFolder
+            // 
+            lblSourceFolder.AutoSize = true;
+            lblSourceFolder.Location = new Point(16, 29);
+            lblSourceFolder.Name = "lblSourceFolder";
+            lblSourceFolder.Size = new Size(80, 15);
+            lblSourceFolder.TabIndex = 0;
+            lblSourceFolder.Text = "Source folder:";
+            // 
+            // txtFolderPath
+            // 
+            txtFolderPath.AutoEllipsis = true;
+            txtFolderPath.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            txtFolderPath.Location = new Point(112, 29);
+            txtFolderPath.Name = "txtFolderPath";
+            txtFolderPath.Size = new Size(378, 18);
+            txtFolderPath.TabIndex = 1;
+            txtFolderPath.Text = "Not selected";
+            // 
+            // bSelectFolder
+            // 
+            bSelectFolder.Location = new Point(498, 23);
+            bSelectFolder.Name = "bSelectFolder";
+            bSelectFolder.Size = new Size(84, 28);
+            bSelectFolder.TabIndex = 2;
+            bSelectFolder.Text = "Browse...";
+            bSelectFolder.UseVisualStyleBackColor = true;
+            bSelectFolder.Click += bSelectFolder_Click;
+            // 
+            // cbSameAsSource
+            // 
+            cbSameAsSource.AutoSize = true;
+            cbSameAsSource.Checked = true;
+            cbSameAsSource.CheckState = CheckState.Checked;
+            cbSameAsSource.Location = new Point(16, 62);
+            cbSameAsSource.Name = "cbSameAsSource";
+            cbSameAsSource.Size = new Size(330, 19);
+            cbSameAsSource.TabIndex = 3;
+            cbSameAsSource.Text = "Save converted images in the same folder as source images";
+            cbSameAsSource.UseVisualStyleBackColor = true;
+            cbSameAsSource.CheckedChanged += cbSameAsSource_CheckedChanged;
+            // 
+            // lblTargetFolder
+            // 
+            lblTargetFolder.AutoSize = true;
+            lblTargetFolder.Enabled = false;
+            lblTargetFolder.Location = new Point(16, 96);
+            lblTargetFolder.Name = "lblTargetFolder";
+            lblTargetFolder.Size = new Size(78, 15);
+            lblTargetFolder.TabIndex = 4;
+            lblTargetFolder.Text = "Target folder:";
+            // 
+            // txtTargetFolderPath
+            // 
+            txtTargetFolderPath.AutoEllipsis = true;
+            txtTargetFolderPath.Enabled = false;
+            txtTargetFolderPath.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            txtTargetFolderPath.Location = new Point(112, 96);
+            txtTargetFolderPath.Name = "txtTargetFolderPath";
+            txtTargetFolderPath.Size = new Size(378, 18);
+            txtTargetFolderPath.TabIndex = 5;
+            txtTargetFolderPath.Text = "Same as source folder";
+            // 
+            // bSelectTargetFolder
+            // 
+            bSelectTargetFolder.Enabled = false;
+            bSelectTargetFolder.Location = new Point(498, 90);
+            bSelectTargetFolder.Name = "bSelectTargetFolder";
+            bSelectTargetFolder.Size = new Size(84, 28);
+            bSelectTargetFolder.TabIndex = 6;
+            bSelectTargetFolder.Text = "Browse...";
+            bSelectTargetFolder.UseVisualStyleBackColor = true;
+            bSelectTargetFolder.Click += bSelectTargetFolder_Click;
             // 
             // gbBatchResize
             // 
@@ -202,7 +259,7 @@
             gbBatchResize.Controls.Add(numMaxWidth);
             gbBatchResize.Controls.Add(lblMaxWidth);
             gbBatchResize.Controls.Add(cbBatchResize);
-            gbBatchResize.Location = new Point(28, 222);
+            gbBatchResize.Location = new Point(28, 280);
             gbBatchResize.Name = "gbBatchResize";
             gbBatchResize.Size = new Size(598, 84);
             gbBatchResize.TabIndex = 26;
@@ -264,7 +321,7 @@
             // 
             // progressBar1
             // 
-            progressBar1.Location = new Point(28, 506);
+            progressBar1.Location = new Point(28, 556);
             progressBar1.Name = "progressBar1";
             progressBar1.Size = new Size(410, 23);
             progressBar1.TabIndex = 27;
@@ -280,7 +337,7 @@
             gbCaption.Controls.Add(txtCaptionText);
             gbCaption.Controls.Add(lblCaptionText);
             gbCaption.Controls.Add(cbAddCaption);
-            gbCaption.Location = new Point(28, 320);
+            gbCaption.Location = new Point(28, 376);
             gbCaption.Name = "gbCaption";
             gbCaption.Size = new Size(598, 162);
             gbCaption.TabIndex = 27;
@@ -371,29 +428,28 @@
             // 
             AcceptButton = bOK;
             CancelButton = bCancel;
-            ClientSize = new Size(654, 548);
+            ClientSize = new Size(654, 598);
             Controls.Add(gbCaption);
             Controls.Add(gbBatchResize);
+            Controls.Add(gbFolders);
             Controls.Add(progressBar1);
             Controls.Add(cbIncludeSubfolders);
             Controls.Add(cbStripMetadata);
             Controls.Add(txtAppend);
             Controls.Add(cbFileAppend);
-            Controls.Add(txtFolderPath);
-            Controls.Add(label2);
             Controls.Add(bOK);
-            Controls.Add(label1);
             Controls.Add(cbFolderExtSelTarget);
             Controls.Add(label8);
             Controls.Add(cbFolderExtSel);
             Controls.Add(label7);
-            Controls.Add(bSelectFolder);
             Controls.Add(bCancel);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             Name = "FolderConvert";
             StartPosition = FormStartPosition.CenterParent;
             Text = "Convert Images in Folder";
+            gbFolders.ResumeLayout(false);
+            gbFolders.PerformLayout();
             gbBatchResize.ResumeLayout(false);
             gbBatchResize.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)numMaxWidth).EndInit();
@@ -413,10 +469,14 @@
         private Label label8;
         private ComboBox cbFolderExtSel;
         private Label label7;
-        private Label label1;
-        private Button bOK;
-        private Label label2;
+        private GroupBox gbFolders;
+        private Label lblSourceFolder;
         private Label txtFolderPath;
+        private CheckBox cbSameAsSource;
+        private Label lblTargetFolder;
+        private Label txtTargetFolderPath;
+        private Button bSelectTargetFolder;
+        private Button bOK;
         private CheckBox cbFileAppend;
         private TextBox txtAppend;
         private CheckBox cbStripMetadata;
