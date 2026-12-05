@@ -55,5 +55,8 @@
     <Compile Update="UnsavedChangesDialog.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Update="VignetteForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
   </ItemGroup>
 </Project>

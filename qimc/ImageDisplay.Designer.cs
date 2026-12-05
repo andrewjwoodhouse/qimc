@@ -631,7 +631,7 @@
             // 
             vignetteToolStripMenuItem.Name = "vignetteToolStripMenuItem";
             vignetteToolStripMenuItem.Size = new Size(191, 22);
-            vignetteToolStripMenuItem.Text = "Vignette";
+            vignetteToolStripMenuItem.Text = "Vignette...";
             vignetteToolStripMenuItem.Click += vignetteToolStripMenuItem_Click;
             // 
             // cartoonifyToolStripMenuItem

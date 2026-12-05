@@ -1475,7 +1475,18 @@ namespace qimc
         private void autoLevelToolStripMenuItem_Click(object sender, EventArgs e) => ApplyImageOperation(img => img.AutoLevel());
         private void sepiaToneToolStripMenuItem_Click(object sender, EventArgs e) => ApplyImageOperation(img => img.SepiaTone());
         private void deSkewToolStripMenuItem_Click(object sender, EventArgs e) => ApplyImageOperation(img => img.Deskew(new Percentage(Globals.mySkewPct)));
-        private void vignetteToolStripMenuItem_Click(object sender, EventArgs e) => ApplyImageOperation(img => img.Vignette());
+        private void vignetteToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (Globals.myImage == null)
+                return;
+
+            using var dlg = new VignetteForm(Globals.myImage);
+            if (dlg.ShowDialog(this) == DialogResult.OK && dlg.ResultSettings.Intensity > 0)
+            {
+                var settings = dlg.ResultSettings;
+                ApplyImageOperation(img => VignetteForm.ApplyVignette(img, settings));
+            }
+        }
         private void cMYKToolStripMenuItem_Click(object sender, EventArgs e) => ApplyImageOperation(img => img.ColorSpace = ColorSpace.CMYK, "Color space changed to CMYK");
         private void sRGBToolStripMenuItem_Click(object sender, EventArgs e) => ApplyImageOperation(img => img.ColorSpace = ColorSpace.sRGB, "Color space changed to sRGB");
 
