@@ -41,6 +41,7 @@
             txtFolderPath = new Label();
             cbFileAppend = new CheckBox();
             txtAppend = new TextBox();
+            cbStripMetadata = new CheckBox();
             progressBar1 = new ProgressBar();
             gbCaption = new GroupBox();
             cbAddCaption = new CheckBox();
@@ -166,6 +167,16 @@
             txtAppend.TabIndex = 23;
             txtAppend.Text = "_converted";
             // 
+            // cbStripMetadata
+            // 
+            cbStripMetadata.AutoSize = true;
+            cbStripMetadata.Location = new Point(346, 92);
+            cbStripMetadata.Name = "cbStripMetadata";
+            cbStripMetadata.Size = new Size(195, 19);
+            cbStripMetadata.TabIndex = 24;
+            cbStripMetadata.Text = "Strip metadata (EXIF / GPS)";
+            cbStripMetadata.UseVisualStyleBackColor = true;
+            // 
             // progressBar1
             // 
             progressBar1.Location = new Point(28, 414);
@@ -278,6 +289,7 @@
             ClientSize = new Size(654, 456);
             Controls.Add(gbCaption);
             Controls.Add(progressBar1);
+            Controls.Add(cbStripMetadata);
             Controls.Add(txtAppend);
             Controls.Add(cbFileAppend);
             Controls.Add(txtFolderPath);
@@ -316,6 +328,7 @@
         private Label txtFolderPath;
         private CheckBox cbFileAppend;
         private TextBox txtAppend;
+        private CheckBox cbStripMetadata;
         private ProgressBar progressBar1;
         private GroupBox gbCaption;
         private CheckBox cbAddCaption;

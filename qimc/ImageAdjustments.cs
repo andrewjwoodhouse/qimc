@@ -7,6 +7,11 @@
         public ImageAdjustments()
         {
             InitializeComponent();
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MaximizeBox = false;
+            StartPosition = FormStartPosition.CenterParent;
+            label1.Tag = "Muted";
+            ModernTheme.Apply(this, bOK);
         }
 
         private void button1_Click(object sender, EventArgs e)
@@ -61,6 +66,7 @@
             {
                 try
                 {
+                    imageDisplay.PushUndoState();
                     imageDisplay.ChangeColor(Globals.myImage, Globals.srcColor, Globals.tgtColor, fuzzFactor);
                     imageDisplay.UpdateImage(Globals.myImage);
                 }

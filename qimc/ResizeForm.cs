@@ -13,6 +13,8 @@ namespace qimc
                 valHeight.Text = Globals.myImage.Height.ToString();
                 valWidth.Text = Globals.myImage.Width.ToString();
             }
+
+            ModernTheme.Apply(this, bDoResize);
         }
 
         private void bClose_Click(object sender, EventArgs e)
@@ -55,6 +57,11 @@ namespace qimc
             Cursor.Current = Cursors.WaitCursor;
             try
             {
+                if (Application.OpenForms["ImageDisplay"] is ImageDisplay openDisplay)
+                {
+                    openDisplay.PushUndoState();
+                }
+
                 if (ignoreAspectRatio)
                 {
                     var size = new MagickGeometry(width, height) { IgnoreAspectRatio = true };

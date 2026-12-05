@@ -127,7 +127,7 @@ namespace qimc
                     : string.Empty,
                 Location = new Point(350, 94),
                 AutoSize = true,
-                ForeColor = SystemColors.GrayText
+                Tag = "Muted"
             };
 
             // Colour
@@ -141,7 +141,8 @@ namespace qimc
             {
                 Location = new Point(110, 128),
                 Size = new Size(160, 28),
-                UseVisualStyleBackColor = false
+                UseVisualStyleBackColor = false,
+                Tag = "ColorSwatch"
             };
             _btnColor.Click += BtnColor_Click;
             UpdateColorButton();
@@ -157,13 +158,15 @@ namespace qimc
             {
                 Dock = DockStyle.Fill,
                 AutoScroll = true,
-                BackColor = Color.FromArgb(45, 45, 48)
+                BackColor = ModernTheme.Canvas,
+                Tag = "Canvas"
             };
             _lblPreview = new Label
             {
                 AutoSize = true,
                 Location = new Point(8, 8),
-                BackColor = Color.Transparent
+                BackColor = Color.Transparent,
+                Tag = "PreserveColors"
             };
             previewPanel.Controls.Add(_lblPreview);
             previewGroup.Controls.Add(previewPanel);
@@ -174,8 +177,8 @@ namespace qimc
                 Text = "Next: click or drag directly on the image to see how the caption looks and choose its exact position before applying.",
                 Location = new Point(16, 294),
                 Size = new Size(504, 34),
-                Font = new Font("Segoe UI", 8.5f, FontStyle.Italic),
-                ForeColor = SystemColors.ControlDarkDark
+                Font = ModernTheme.CreateFont(8.5f, FontStyle.Italic),
+                Tag = "Muted"
             };
 
             // OK / Cancel
@@ -211,6 +214,8 @@ namespace qimc
                 _btnOK, _btnCancel
             });
 
+            ModernTheme.Apply(this, _btnOK);
+            UpdateColorButton();
             UpdatePreview();
         }
 

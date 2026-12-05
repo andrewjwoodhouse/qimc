@@ -42,76 +42,78 @@
             // label1
             // 
             label1.AutoSize = true;
-            label1.Location = new Point(130, 96);
+            label1.Location = new Point(28, 36);
             label1.Name = "label1";
-            label1.Size = new Size(39, 15);
+            label1.Size = new Size(64, 15);
             label1.TabIndex = 0;
-            label1.Text = "Width";
+            label1.Text = "Width (px)";
             // 
             // label2
             // 
             label2.AutoSize = true;
-            label2.Location = new Point(130, 148);
+            label2.Location = new Point(28, 86);
             label2.Name = "label2";
-            label2.Size = new Size(43, 15);
+            label2.Size = new Size(68, 15);
             label2.TabIndex = 1;
-            label2.Text = "Height";
+            label2.Text = "Height (px)";
             // 
             // valWidth
             // 
-            valWidth.Font = new Font("Segoe UI", 14.25F, FontStyle.Bold, GraphicsUnit.Point);
-            valWidth.Location = new Point(220, 85);
+            valWidth.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point);
+            valWidth.Location = new Point(116, 28);
             valWidth.Name = "valWidth";
-            valWidth.Size = new Size(100, 33);
+            valWidth.Size = new Size(125, 29);
             valWidth.TabIndex = 2;
             valWidth.Text = "1920";
             // 
             // valHeight
             // 
-            valHeight.Font = new Font("Segoe UI", 14.25F, FontStyle.Bold, GraphicsUnit.Point);
-            valHeight.Location = new Point(220, 137);
+            valHeight.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point);
+            valHeight.Location = new Point(116, 78);
             valHeight.Name = "valHeight";
-            valHeight.Size = new Size(100, 33);
+            valHeight.Size = new Size(125, 29);
             valHeight.TabIndex = 3;
             valHeight.Text = "1080";
             // 
             // bDoResize
             // 
-            bDoResize.Location = new Point(460, 93);
+            bDoResize.Location = new Point(272, 26);
             bDoResize.Name = "bDoResize";
-            bDoResize.Size = new Size(110, 80);
+            bDoResize.Size = new Size(188, 38);
             bDoResize.TabIndex = 4;
-            bDoResize.Text = "Resize (maintain aspect ratio)";
-            toolTip1.SetToolTip(bDoResize, "Height set to preserve aspect ratio");
+            bDoResize.Text = "Resize (keep aspect ratio)";
+            toolTip1.SetToolTip(bDoResize, "Preserves the image's aspect ratio");
             bDoResize.UseVisualStyleBackColor = true;
             bDoResize.Click += bDoResize_Click;
             // 
+            // button1
+            // 
+            button1.Location = new Point(272, 74);
+            button1.Name = "button1";
+            button1.Size = new Size(188, 38);
+            button1.TabIndex = 5;
+            button1.Text = "Resize (ignore aspect ratio)";
+            toolTip1.SetToolTip(button1, "Stretches to exact width and height");
+            button1.UseVisualStyleBackColor = true;
+            button1.Click += button1_Click;
+            // 
             // bClose
             // 
-            bClose.Location = new Point(692, 383);
+            bClose.Location = new Point(372, 144);
             bClose.Name = "bClose";
-            bClose.Size = new Size(75, 44);
-            bClose.TabIndex = 5;
+            bClose.Size = new Size(88, 32);
+            bClose.TabIndex = 6;
             bClose.Text = "Close";
             bClose.UseVisualStyleBackColor = true;
             bClose.Click += bClose_Click;
             // 
-            // button1
-            // 
-            button1.Location = new Point(606, 96);
-            button1.Name = "button1";
-            button1.Size = new Size(110, 80);
-            button1.TabIndex = 6;
-            button1.Text = "Resize (ignore aspect ratio)";
-            toolTip1.SetToolTip(button1, "Aspect ratio ignored");
-            button1.UseVisualStyleBackColor = true;
-            button1.Click += button1_Click;
-            // 
             // ResizeForm
             // 
+            AcceptButton = bDoResize;
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(800, 450);
+            CancelButton = bClose;
+            ClientSize = new Size(488, 198);
             Controls.Add(button1);
             Controls.Add(bClose);
             Controls.Add(bDoResize);
@@ -119,8 +121,12 @@
             Controls.Add(valWidth);
             Controls.Add(label2);
             Controls.Add(label1);
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MaximizeBox = false;
+            MinimizeBox = false;
             Name = "ResizeForm";
-            Text = "Image Resize";
+            StartPosition = FormStartPosition.CenterParent;
+            Text = "Resize Image";
             ResumeLayout(false);
             PerformLayout();
         }

@@ -53,17 +53,27 @@ namespace qimc
                 }
             }
 
-            var okButton = new Button { Text = "OK", Dock = DockStyle.Right };
+            var okButton = new Button
+            {
+                Text = "OK",
+                Dock = DockStyle.Right,
+                Size = new Size(90, 32),
+                Margin = new Padding(8)
+            };
             okButton.Click += button1_Click;
             AcceptButton = okButton;
             CancelButton = okButton;
 
+            tableLayout.Padding = new Padding(8, 8, 8, 8);
             tableLayout.Controls.Add(dataGridView0, 0, 0);
             tableLayout.Controls.Add(okButton, 0, 1);
 
             Controls.Add(tableLayout);
             // Ensure tableLayout docks below menuStrip1 rather than overlapping it
             tableLayout.BringToFront();
+
+            StartPosition = FormStartPosition.CenterParent;
+            ModernTheme.Apply(this, okButton);
         }
 
         private static string FormatExifValue(IExifValue value)

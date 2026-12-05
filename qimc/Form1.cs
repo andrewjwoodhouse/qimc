@@ -1,4 +1,6 @@
 using ImageMagick;
+using System.Drawing.Drawing2D;
+using System.Reflection;
 
 namespace qimc
 {
@@ -9,9 +11,212 @@ namespace qimc
             "*.jpg;*.jpeg;*.png;*.bmp;*.gif;*.tiff;*.tif;*.webp;*.heic;*.heif;*.tga;*.avif|" +
             "All Files (*.*)|*.*";
 
+        private ActionCard _cardOpenImage;
+        private ActionCard _cardConvertFolder;
+        private ActionCard _cardSettings;
+        private Panel _dropZonePanel;
+        private Label _dropZoneLabel;
+        private bool _isDragOver;
+        private bool _isImageOpen;
+
         public fMain()
         {
             InitializeComponent();
+            BuildModernLauncherUI();
+            ModernTheme.Apply(this);
+
+            DragEnter += fMain_DragEnter;
+            DragLeave += fMain_DragLeave;
+            DragDrop += fMain_DragDrop;
+        }
+
+        private void BuildModernLauncherUI()
+        {
+            // Hero header
+            var headerPanel = new Panel
+            {
+                Location = new Point(28, 44),
+                Size = new Size(684, 72),
+                BackColor = ModernTheme.Background,
+                Tag = "PreserveColors"
+            };
+
+            var logoBox = new PictureBox
+            {
+                Image = Properties.Resources.qimc_icon,
+                SizeMode = PictureBoxSizeMode.Zoom,
+                Location = new Point(0, 6),
+                Size = new Size(56, 56),
+                BackColor = Color.Transparent
+            };
+
+            var titleLabel = new Label
+            {
+                Text = "Quick Image Converter",
+                Font = ModernTheme.CreateFont(19f, FontStyle.Bold),
+                ForeColor = ModernTheme.TextPrimary,
+                Location = new Point(70, 6),
+                AutoSize = true,
+                Tag = "PreserveColors"
+            };
+
+            var version = Assembly.GetExecutingAssembly().GetName().Version;
+            string verStr = version != null ? $"v{version.Major}.{version.Minor}.{Math.Max(0, version.Build)}" : "v4.6.0";
+
+            var badgeLabel = new Label
+            {
+                Text = verStr,
+                Font = ModernTheme.CreateFont(8.5f, FontStyle.Bold),
+                ForeColor = ModernTheme.Accent,
+                BackColor = ModernTheme.AccentSubtle,
+                TextAlign = ContentAlignment.MiddleCenter,
+                Size = new Size(54, 22),
+                Location = new Point(368, 14),
+                Tag = "PreserveColors"
+            };
+            ModernTheme.ApplyRoundedRegion(badgeLabel, 10);
+
+            var subtitleLabel = new Label
+            {
+                Text = "16-bit image editor, batch folder converter & OCR studio",
+                Font = ModernTheme.CreateFont(10f, FontStyle.Regular),
+                ForeColor = ModernTheme.TextSecondary,
+                Location = new Point(72, 42),
+                AutoSize = true,
+                Tag = "Muted"
+            };
+
+            headerPanel.Controls.AddRange(new Control[] { logoBox, titleLabel, badgeLabel, subtitleLabel });
+
+            // 3 Fluent Action Cards
+            const int cardY = 134;
+            const int cardW = 216;
+            const int cardH = 156;
+            const int gap = 18;
+
+            _cardOpenImage = new ActionCard(
+                "Open Image",
+                "Edit, adjust, crop, caption & convert a single photo.",
+                Properties.Resources.icons8_edit_image_48,
+                isPrimaryAccent: true)
+            {
+                Location = new Point(28, cardY),
+                Size = new Size(cardW, cardH)
+            };
+            _cardOpenImage.CardClicked += (s, e) => OpenImageFile();
+            toolTip1.SetToolTip(_cardOpenImage, "Open a single image for editing (Ctrl+O)");
+
+            _cardConvertFolder = new ActionCard(
+                "Convert Folder",
+                "Batch convert, add captions & strip metadata across a folder.",
+                Properties.Resources.icons8_pictures_folder_40)
+            {
+                Location = new Point(28 + cardW + gap, cardY),
+                Size = new Size(cardW, cardH)
+            };
+            _cardConvertFolder.CardClicked += (s, e) => ShowFolderConvertDialog();
+            toolTip1.SetToolTip(_cardConvertFolder, "Batch convert all images in a folder");
+
+            _cardSettings = new ActionCard(
+                "Settings",
+                "Configure memory limits, JPEG quality, caption defaults & OCR.",
+                Properties.Resources.icons8_settings_48)
+            {
+                Location = new Point(28 + (cardW + gap) * 2, cardY),
+                Size = new Size(cardW, cardH)
+            };
+            _cardSettings.CardClicked += (s, e) => ShowSettingsDialog();
+            toolTip1.SetToolTip(_cardSettings, "Configure application settings");
+
+            // Sleek drag-and-drop footer zone
+            _dropZonePanel = new Panel
+            {
+                Location = new Point(28, 310),
+                Size = new Size(684, 54),
+                BackColor = ModernTheme.Surface,
+                Tag = "PreserveColors",
+                Cursor = Cursors.Hand
+            };
+            _dropZonePanel.Paint += DropZonePanel_Paint;
+            _dropZonePanel.Click += (s, e) => OpenImageFile();
+
+            _dropZoneLabel = new Label
+            {
+                Text = "Drag & drop any image file here to open immediately — or click to browse",
+                Font = ModernTheme.CreateFont(9.5f, FontStyle.Regular),
+                ForeColor = ModernTheme.TextSecondary,
+                Dock = DockStyle.Fill,
+                TextAlign = ContentAlignment.MiddleCenter,
+                BackColor = Color.Transparent,
+                Tag = "PreserveColors",
+                Cursor = Cursors.Hand
+            };
+            _dropZoneLabel.Click += (s, e) => OpenImageFile();
+            _dropZonePanel.Controls.Add(_dropZoneLabel);
+
+            Controls.Add(headerPanel);
+            Controls.Add(_cardOpenImage);
+            Controls.Add(_cardConvertFolder);
+            Controls.Add(_cardSettings);
+            Controls.Add(_dropZonePanel);
+        }
+
+        private void DropZonePanel_Paint(object sender, PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            var rect = new Rectangle(1, 1, _dropZonePanel.Width - 3, _dropZonePanel.Height - 3);
+
+            using var path = ModernTheme.CreateRoundedRectanglePath(rect, 8);
+            using var fill = new SolidBrush(_isDragOver ? ModernTheme.AccentSubtle : ModernTheme.Surface);
+            using var pen = new Pen(_isDragOver ? ModernTheme.Accent : ModernTheme.Border, _isDragOver ? 2f : 1.2f)
+            {
+                DashStyle = DashStyle.Dash
+            };
+            g.FillPath(fill, path);
+            g.DrawPath(pen, path);
+        }
+
+        private void fMain_DragEnter(object sender, DragEventArgs e)
+        {
+            if (!_isImageOpen && e.Data != null && e.Data.GetDataPresent(DataFormats.FileDrop))
+            {
+                e.Effect = DragDropEffects.Copy;
+                _isDragOver = true;
+                _dropZoneLabel.Text = "Drop image to open in Quick Image Converter";
+                _dropZoneLabel.ForeColor = ModernTheme.TextPrimary;
+                _dropZonePanel.Invalidate();
+            }
+            else
+            {
+                e.Effect = DragDropEffects.None;
+            }
+        }
+
+        private void fMain_DragLeave(object sender, EventArgs e)
+        {
+            ResetDropZoneVisual();
+        }
+
+        private void fMain_DragDrop(object sender, DragEventArgs e)
+        {
+            ResetDropZoneVisual();
+
+            if (_isImageOpen || e.Data == null)
+                return;
+
+            if (e.Data.GetData(DataFormats.FileDrop) is string[] files && files.Length > 0 && File.Exists(files[0]))
+            {
+                OpenSpecificImageFile(files[0]);
+            }
+        }
+
+        private void ResetDropZoneVisual()
+        {
+            _isDragOver = false;
+            _dropZoneLabel.Text = "Drag & drop any image file here to open immediately — or click to browse";
+            _dropZoneLabel.ForeColor = ModernTheme.TextSecondary;
+            _dropZonePanel.Invalidate();
         }
 
         private void exitToolStripMenuItem_Click(object sender, EventArgs e)
@@ -24,13 +229,11 @@ namespace qimc
             OpenImageFile();
         }
 
-        private void button1_Click(object sender, EventArgs e)
-        {
-            OpenImageFile();
-        }
-
         private void OpenImageFile()
         {
+            if (_isImageOpen)
+                return;
+
             openFileDialog1.Filter = SupportedImageFilter;
             openFileDialog1.Title = "Open Image File";
             openFileDialog1.FilterIndex = 1;
@@ -47,7 +250,11 @@ namespace qimc
                 return;
             }
 
-            string fileNameToOpen = openFileDialog1.FileName;
+            OpenSpecificImageFile(openFileDialog1.FileName);
+        }
+
+        private void OpenSpecificImageFile(string fileNameToOpen)
+        {
             MagickImage loadedImage = null;
 
             Cursor = Cursors.WaitCursor;
@@ -69,13 +276,15 @@ namespace qimc
             Globals.originalFilename = fileNameToOpen;
             Globals.SetImage(loadedImage);
 
-            bOpen.Enabled = false;
+            _isImageOpen = true;
+            _cardOpenImage.Enabled = false;
             openToolStripMenuItem.Enabled = false;
 
             var myImageDisplay = new ImageDisplay();
             myImageDisplay.FormClosed += (s, args) =>
             {
-                bOpen.Enabled = true;
+                _isImageOpen = false;
+                _cardOpenImage.Enabled = true;
                 openToolStripMenuItem.Enabled = true;
                 Globals.SetImage(null);
             };
@@ -93,21 +302,145 @@ namespace qimc
             ShowSettingsDialog();
         }
 
-        private void bSettings_Click(object sender, EventArgs e)
-        {
-            ShowSettingsDialog();
-        }
-
         private void ShowSettingsDialog()
         {
             using var settingsForm = new fSettings();
             settingsForm.ShowDialog(this);
         }
 
-        private void bOpenFolder_Click(object sender, EventArgs e)
+        private void ShowFolderConvertDialog()
         {
             using var folderConvert = new FolderConvert();
             folderConvert.ShowDialog(this);
+        }
+
+        /// <summary>
+        /// Modern rounded Fluent card control with smooth hover highlight and accent indicator.
+        /// </summary>
+        private sealed class ActionCard : Panel
+        {
+            private readonly bool _isPrimaryAccent;
+            private bool _isHovered;
+
+            public event EventHandler CardClicked;
+
+            public ActionCard(string title, string description, Image icon, bool isPrimaryAccent = false)
+            {
+                _isPrimaryAccent = isPrimaryAccent;
+                DoubleBuffered = true;
+                BackColor = ModernTheme.Surface;
+                Cursor = Cursors.Hand;
+                Tag = "PreserveColors";
+
+                var iconContainer = new Panel
+                {
+                    Location = new Point(18, 18),
+                    Size = new Size(46, 46),
+                    BackColor = isPrimaryAccent ? ModernTheme.AccentSubtle : ModernTheme.SurfaceElevated,
+                    Tag = "PreserveColors",
+                    Cursor = Cursors.Hand
+                };
+                ModernTheme.ApplyRoundedRegion(iconContainer, 10);
+
+                var pic = new PictureBox
+                {
+                    Image = icon,
+                    SizeMode = PictureBoxSizeMode.Zoom,
+                    Location = new Point(7, 7),
+                    Size = new Size(32, 32),
+                    BackColor = Color.Transparent,
+                    Cursor = Cursors.Hand
+                };
+                iconContainer.Controls.Add(pic);
+
+                var lblTitle = new Label
+                {
+                    Text = title,
+                    Font = ModernTheme.CreateFont(11.5f, FontStyle.Bold),
+                    ForeColor = ModernTheme.TextPrimary,
+                    Location = new Point(16, 76),
+                    Size = new Size(184, 24),
+                    BackColor = Color.Transparent,
+                    Tag = "PreserveColors",
+                    Cursor = Cursors.Hand
+                };
+
+                var lblDesc = new Label
+                {
+                    Text = description,
+                    Font = ModernTheme.CreateFont(8.8f, FontStyle.Regular),
+                    ForeColor = ModernTheme.TextSecondary,
+                    Location = new Point(16, 102),
+                    Size = new Size(184, 42),
+                    BackColor = Color.Transparent,
+                    Tag = "PreserveColors",
+                    Cursor = Cursors.Hand
+                };
+
+                Controls.AddRange(new Control[] { iconContainer, lblTitle, lblDesc });
+
+                WireInteractions(this);
+                WireInteractions(iconContainer);
+                WireInteractions(pic);
+                WireInteractions(lblTitle);
+                WireInteractions(lblDesc);
+            }
+
+            private void WireInteractions(Control ctrl)
+            {
+                ctrl.MouseEnter += (s, e) =>
+                {
+                    if (!Enabled) return;
+                    _isHovered = true;
+                    Invalidate();
+                };
+                ctrl.MouseLeave += (s, e) =>
+                {
+                    if (!ClientRectangle.Contains(PointToClient(Cursor.Position)))
+                    {
+                        _isHovered = false;
+                        Invalidate();
+                    }
+                };
+                ctrl.Click += (s, e) =>
+                {
+                    if (Enabled)
+                        CardClicked?.Invoke(this, EventArgs.Empty);
+                };
+            }
+
+            protected override void OnEnabledChanged(EventArgs e)
+            {
+                base.OnEnabledChanged(e);
+                if (!Enabled) _isHovered = false;
+                Cursor = Enabled ? Cursors.Hand : Cursors.Default;
+                Invalidate();
+            }
+
+            protected override void OnPaint(PaintEventArgs e)
+            {
+                var g = e.Graphics;
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.Clear(Parent?.BackColor ?? ModernTheme.Background);
+
+                var rect = new Rectangle(1, 1, Width - 3, Height - 3);
+                using var path = ModernTheme.CreateRoundedRectanglePath(rect, 10);
+
+                Color fillColor = !Enabled
+                    ? Color.FromArgb(25, 27, 33)
+                    : _isHovered ? ModernTheme.SurfaceElevated : ModernTheme.Surface;
+
+                Color borderColor = !Enabled
+                    ? Color.FromArgb(40, 44, 54)
+                    : _isHovered
+                        ? ModernTheme.Accent
+                        : _isPrimaryAccent ? Color.FromArgb(65, 95, 150) : ModernTheme.Border;
+
+                using var brush = new SolidBrush(fillColor);
+                using var pen = new Pen(borderColor, _isHovered ? 1.8f : 1f);
+                g.FillPath(brush, path);
+                g.DrawPath(pen, path);
+            }
         }
     }
 }

@@ -53,6 +53,11 @@ namespace qimc
             // OCR settings
             txtOCRDataPath.Text = string.IsNullOrEmpty(settings.OCRDataPath) ? "-" : settings.OCRDataPath;
             cbEnableOCR.Checked = settings.OCREnabled;
+
+            bCaptionColor.Tag = "ColorSwatch";
+            label3.Tag = "Muted";
+            ModernTheme.Apply(this, bOK);
+            UpdateCaptionColorButton();
         }
 
         private void UpdateCaptionFontButton()

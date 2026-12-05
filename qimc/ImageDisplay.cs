@@ -10,6 +10,9 @@ namespace qimc
         private const double MinZoom = 0.1;
         private const double MaxZoom = 10.0;
         private const int MaxZoomBitmapDimension = 16384;
+        private const int MaxUndoSteps = 10;
+
+        private readonly LinkedList<MagickImage> _undoHistory = new();
 
         private Bitmap _baseBitmap;
         private double _zoomFactor = 1.0;
@@ -33,6 +36,13 @@ namespace qimc
         private Point _captionDragOffsetImg;
         private ToolStripLabel _captionPositionLabel;
 
+        // Modern bottom status bar
+        private StatusStrip _statusStrip;
+        private ToolStripStatusLabel _statusDimsLabel;
+        private ToolStripStatusLabel _statusFormatLabel;
+        private ToolStripStatusLabel _statusZoomLabel;
+        private ToolStripStatusLabel _statusUndoLabel;
+
         public Cursor ColorPickerCursor { get; set; }
 
         public ImageDisplay()
@@ -40,6 +50,7 @@ namespace qimc
             InitializeComponent();
             fitToWindowToolStripMenuItem.CheckOnClick = true;
 
+            InitializeModernStudioChrome();
             SetOCRMenuItemState(Globals.OCREnabled);
 
             Globals.myImage?.AutoOrient();
@@ -53,9 +64,73 @@ namespace qimc
             imageDisplayBox.Paint += imageDisplayBox_Paint;
         }
 
+        private void InitializeModernStudioChrome()
+        {
+            panel1.Tag = "Canvas";
+            panel1.BackColor = ModernTheme.Canvas;
+            panel1.BorderStyle = BorderStyle.None;
+            imageDisplayBox.BackColor = ModernTheme.Canvas;
+
+            _statusStrip = new StatusStrip
+            {
+                Dock = DockStyle.Bottom,
+                SizingGrip = false
+            };
+
+            _statusDimsLabel = new ToolStripStatusLabel { Text = "—", Margin = new Padding(4, 0, 12, 0) };
+            _statusFormatLabel = new ToolStripStatusLabel { Text = "—", Margin = new Padding(0, 0, 12, 0) };
+            _statusZoomLabel = new ToolStripStatusLabel { Text = "Fit to Window", Margin = new Padding(0, 0, 12, 0) };
+            _statusUndoLabel = new ToolStripStatusLabel
+            {
+                Text = "Ctrl+Z to Undo",
+                Spring = true,
+                TextAlign = ContentAlignment.MiddleRight,
+                ForeColor = ModernTheme.TextSecondary,
+                Tag = "PreserveColors"
+            };
+
+            _statusStrip.Items.AddRange(new ToolStripItem[]
+            {
+                _statusDimsLabel,
+                new ToolStripSeparator(),
+                _statusFormatLabel,
+                new ToolStripSeparator(),
+                _statusZoomLabel,
+                _statusUndoLabel
+            });
+
+            Controls.Add(_statusStrip);
+            _statusStrip.SendToBack();
+            menuStrip1.SendToBack();
+            panel1.BringToFront();
+
+            ModernTheme.Apply(this);
+        }
+
+        private void UpdateStatusBar()
+        {
+            if (_statusStrip == null || IsDisposed)
+                return;
+
+            if (Globals.myImage != null)
+            {
+                _statusDimsLabel.Text = $"{Globals.myImage.Width} × {Globals.myImage.Height} px";
+                _statusFormatLabel.Text = $"{Globals.myImage.Format}  •  {Globals.myImage.ColorSpace}  •  16-bit";
+            }
+
+            _statusZoomLabel.Text = fitToWindowToolStripMenuItem.Checked
+                ? "Fit to Window"
+                : $"Zoom: {Math.Round(_zoomFactor * 100)}%";
+
+            _statusUndoLabel.Text = _undoHistory.Count > 0
+                ? $"Undo history: {_undoHistory.Count} (Ctrl+Z)"
+                : "No unsaved edits";
+        }
+
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
             ClearActiveOverlay();
+            ClearUndoHistory();
 
             var displayed = imageDisplayBox.Image;
             imageDisplayBox.Image = null;
@@ -152,6 +227,7 @@ namespace qimc
             }
             oldBase?.Dispose();
             imageDisplayBox.Refresh();
+            UpdateStatusBar();
         }
 
         private static Bitmap CreateScaledBitmap(Bitmap source, double zoom)
@@ -170,11 +246,62 @@ namespace qimc
             return scaled;
         }
 
+        public void PushUndoState()
+        {
+            if (Globals.myImage == null)
+                return;
+
+            _undoHistory.AddLast((MagickImage)Globals.myImage.Clone());
+            while (_undoHistory.Count > MaxUndoSteps)
+            {
+                var oldest = _undoHistory.First.Value;
+                _undoHistory.RemoveFirst();
+                oldest.Dispose();
+            }
+            UpdateUndoMenuState();
+        }
+
+        private void ClearUndoHistory()
+        {
+            foreach (var img in _undoHistory)
+            {
+                img.Dispose();
+            }
+            _undoHistory.Clear();
+            UpdateUndoMenuState();
+        }
+
+        private void UpdateUndoMenuState()
+        {
+            if (undoToolStripMenuItem != null && !IsDisposed)
+            {
+                undoToolStripMenuItem.Enabled = _undoHistory.Count > 0;
+                undoToolStripMenuItem.Text = _undoHistory.Count > 0
+                    ? $"Undo ({_undoHistory.Count})"
+                    : "Undo";
+            }
+            UpdateStatusBar();
+        }
+
+        private void undoToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (_undoHistory.Count == 0)
+                return;
+
+            ClearActiveOverlay();
+            var previous = _undoHistory.Last.Value;
+            _undoHistory.RemoveLast();
+            Globals.SetImage(previous);
+            RefreshFromMagickImage();
+            UpdateUndoMenuState();
+        }
+
         private void ApplyImageOperation(Action<MagickImage> operation, string successMessage = null)
         {
             if (Globals.myImage == null)
                 return;
 
+            PushUndoState();
             Cursor.Current = Cursors.WaitCursor;
             try
             {
@@ -183,6 +310,15 @@ namespace qimc
             }
             catch (Exception ex)
             {
+                // Restore previous image state on failure
+                if (_undoHistory.Count > 0)
+                {
+                    var previous = _undoHistory.Last.Value;
+                    _undoHistory.RemoveLast();
+                    Globals.SetImage(previous);
+                    RefreshFromMagickImage();
+                    UpdateUndoMenuState();
+                }
                 MessageBox.Show($"Error processing image: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
@@ -269,6 +405,7 @@ namespace qimc
                         : CreateScaledBitmap(_baseBitmap, _zoomFactor));
                 }
             }
+            UpdateStatusBar();
         }
 
         private void ImageDisplay_Load(object sender, EventArgs e)
@@ -347,6 +484,7 @@ namespace qimc
                 SetPictureBoxImage(CreateScaledBitmap(_baseBitmap, _zoomFactor));
             }
             imageDisplayBox.Refresh();
+            UpdateStatusBar();
         }
 
         private void ImageDisplayBox_MouseWheelZoom(object sender, MouseEventArgs e)
@@ -647,19 +785,96 @@ namespace qimc
         private void negateToolStripMenuItem_Click(object sender, EventArgs e) => ApplyImageOperation(img => img.Negate());
         private void adaptiveSharpenToolStripMenuItem_Click(object sender, EventArgs e) => ApplyImageOperation(img => img.AdaptiveSharpen());
         private void adaptiveBlurToolStripMenuItem_Click(object sender, EventArgs e) => ApplyImageOperation(img => img.AdaptiveBlur());
+        private void enhanceToolStripMenuItem_Click(object sender, EventArgs e) => ApplyImageOperation(img => img.Enhance());
         private void despeckleToolStripMenuItem_Click(object sender, EventArgs e) => ApplyImageOperation(img => img.Despeckle());
         private void embossToolStripMenuItem_Click(object sender, EventArgs e) => ApplyImageOperation(img => img.Emboss());
         private void oilPaintToolStripMenuItem_Click(object sender, EventArgs e) => ApplyImageOperation(img => img.OilPaint());
+        private void charcoalToolStripMenuItem_Click(object sender, EventArgs e) => ApplyImageOperation(img => img.Charcoal());
         private void solarizeToolStripMenuItem_Click(object sender, EventArgs e) => ApplyImageOperation(img => img.Solarize());
         private void toolStripMenuItem1_Click(object sender, EventArgs e) => ApplyImageOperation(img => img.AutoGamma());
         private void rotate90ToolStripMenuItem1_Click(object sender, EventArgs e) => ApplyImageOperation(img => img.Rotate(90));
+        private void rotate270ToolStripMenuItem_Click(object sender, EventArgs e) => ApplyImageOperation(img => img.Rotate(-90));
         private void rotate180ToolStripMenuItem_Click(object sender, EventArgs e) => ApplyImageOperation(img => img.Rotate(180));
+        private void flipHorizontalToolStripMenuItem_Click(object sender, EventArgs e) => ApplyImageOperation(img => img.Flop());
+        private void flipVerticalToolStripMenuItem_Click(object sender, EventArgs e) => ApplyImageOperation(img => img.Flip());
         private void autoLevelToolStripMenuItem_Click(object sender, EventArgs e) => ApplyImageOperation(img => img.AutoLevel());
         private void sepiaToneToolStripMenuItem_Click(object sender, EventArgs e) => ApplyImageOperation(img => img.SepiaTone());
         private void deSkewToolStripMenuItem_Click(object sender, EventArgs e) => ApplyImageOperation(img => img.Deskew(new Percentage(Globals.mySkewPct)));
         private void vignetteToolStripMenuItem_Click(object sender, EventArgs e) => ApplyImageOperation(img => img.Vignette());
         private void cMYKToolStripMenuItem_Click(object sender, EventArgs e) => ApplyImageOperation(img => img.ColorSpace = ColorSpace.CMYK, "Color space changed to CMYK");
         private void sRGBToolStripMenuItem_Click(object sender, EventArgs e) => ApplyImageOperation(img => img.ColorSpace = ColorSpace.sRGB, "Color space changed to sRGB");
+
+        private void brightnessContrastToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (Globals.myImage == null)
+                return;
+
+            using var dlg = new BrightnessContrastForm(Globals.myImage);
+            if (dlg.ShowDialog(this) == DialogResult.OK)
+            {
+                int b = dlg.BrightnessValue;
+                int c = dlg.ContrastValue;
+                int s = dlg.SaturationValue;
+                int h = dlg.HueValue;
+                if (b != 0 || c != 0 || s != 100 || h != 100)
+                {
+                    ApplyImageOperation(img => BrightnessContrastForm.ApplyAdjustments(img, b, c, s, h));
+                }
+            }
+        }
+
+        private void autoTrimToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            ApplyImageOperation(img =>
+            {
+                var prevFuzz = img.ColorFuzz;
+                try
+                {
+                    img.ColorFuzz = new Percentage(5);
+                    img.Trim();
+                    img.ResetPage();
+                }
+                finally
+                {
+                    img.ColorFuzz = prevFuzz;
+                }
+            });
+        }
+
+        private void addBorderToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (Globals.myImage == null)
+                return;
+
+            using var dlg = new BorderForm();
+            if (dlg.ShowDialog(this) == DialogResult.OK)
+            {
+                uint bw = dlg.BorderWidth;
+                uint bh = dlg.BorderHeight;
+                var borderColor = Globals.ColorToMagickColor(dlg.BorderColor);
+                ApplyImageOperation(img =>
+                {
+                    img.BorderColor = borderColor;
+                    img.Border(bw, bh);
+                });
+            }
+        }
+
+        private void stripMetadataToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (Globals.myImage == null)
+                return;
+
+            var confirm = MessageBox.Show(
+                "Remove all embedded metadata (EXIF, GPS location, camera info, IPTC/XMP) from this image?",
+                "Strip Metadata",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+            if (confirm != DialogResult.Yes)
+                return;
+
+            ApplyImageOperation(img => img.Strip(), "All embedded metadata has been stripped.");
+        }
 
         private void cartoonifyToolStripMenuItem_Click(object sender, EventArgs e)
         {
@@ -687,6 +902,8 @@ namespace qimc
             {
                 var reloaded = new MagickImage(Globals.originalFilename);
                 reloaded.AutoOrient();
+                ClearActiveOverlay();
+                ClearUndoHistory();
                 Globals.SetImage(reloaded);
                 RefreshFromMagickImage(resetZoom: true);
             }
@@ -882,20 +1099,15 @@ namespace qimc
                 var adjustmentsToolbar = new ToolStrip
                 {
                     Dock = DockStyle.Top,
-                    GripStyle = ToolStripGripStyle.Hidden,
-                    BackColor = Color.LightGray
+                    GripStyle = ToolStripGripStyle.Hidden
                 };
 
                 var applyButton = new ToolStripButton("Apply Watermark")
                 {
-                    ForeColor = Color.Black,
-                    BackColor = Color.White
+                    Tag = "Primary",
+                    ForeColor = Color.White
                 };
-                var cancelButton = new ToolStripButton("Cancel")
-                {
-                    ForeColor = Color.Black,
-                    BackColor = Color.White
-                };
+                var cancelButton = new ToolStripButton("Cancel");
 
                 applyButton.Click += (s, args) =>
                 {
@@ -917,6 +1129,7 @@ namespace qimc
                         double alphaValue = Math.Clamp(1.0 - (Globals.waterMarkTransparency / 100.0), 0.0, 1.0);
                         resizedWatermark.Evaluate(Channels.Alpha, EvaluateOperator.Multiply, alphaValue);
 
+                        PushUndoState();
                         Globals.myImage.Composite(resizedWatermark, imagePos.X, imagePos.Y, CompositeOperator.Over);
 
                         ClearActiveOverlay();
@@ -949,10 +1162,12 @@ namespace qimc
 
         private void AttachOverlayToolbar(ToolStrip toolbar)
         {
+            ModernTheme.StyleToolStrip(toolbar);
             Controls.Add(toolbar);
-            // Dock order in WinForms is back-to-front: menuStrip1 (top) -> toolbar (below menu) -> panel1 (fill)
+            // Dock order in WinForms is back-to-front: menuStrip1 (top) -> toolbar (below menu) -> _statusStrip (bottom) -> panel1 (fill)
             toolbar.SendToBack();
             menuStrip1.SendToBack();
+            _statusStrip?.SendToBack();
             panel1.BringToFront();
         }
 
@@ -1035,8 +1250,7 @@ namespace qimc
             var toolbar = new ToolStrip
             {
                 Dock = DockStyle.Top,
-                GripStyle = ToolStripGripStyle.Hidden,
-                BackColor = Color.LightGray
+                GripStyle = ToolStripGripStyle.Hidden
             };
 
             var applyFont = new Font(Font, FontStyle.Bold);
@@ -1044,8 +1258,8 @@ namespace qimc
 
             var applyButton = new ToolStripButton("Apply Caption")
             {
+                Tag = "Primary",
                 ForeColor = Color.White,
-                BackColor = Color.FromArgb(0, 120, 215),
                 Font = applyFont
             };
 
@@ -1056,24 +1270,12 @@ namespace qimc
                 Width = 105,
                 ToolTipText = "Snap caption to preset position"
             };
-            posCombo.Items.AddRange(new object[]
-            {
-                "Center", "Top Left", "Top Center", "Top Right",
-                "Bottom Left", "Bottom Center", "Bottom Right"
-            });
+            posCombo.Items.AddRange(CaptionRenderer.PositionPresets);
             posCombo.SelectedIndex = 0;
 
-            var editTextButton = new ToolStripButton("Edit Text...")
-            {
-                ForeColor = Color.Black,
-                BackColor = Color.White
-            };
+            var editTextButton = new ToolStripButton("Edit Text...");
 
-            var fontButton = new ToolStripButton($"Font: {_activeOverlayFont.Name}")
-            {
-                ForeColor = Color.Black,
-                BackColor = Color.White
-            };
+            var fontButton = new ToolStripButton($"Font: {_activeOverlayFont.Name}");
 
             var sizeCombo = new ToolStripComboBox
             {
@@ -1086,22 +1288,18 @@ namespace qimc
 
             var colorButton = new ToolStripButton("Colour")
             {
+                Tag = "PreserveColors",
                 BackColor = _captionColor,
-                ForeColor = (0.299 * _captionColor.R + 0.587 * _captionColor.G + 0.114 * _captionColor.B) / 255.0 > 0.5
-                    ? Color.Black
-                    : Color.White
+                ForeColor = ModernTheme.GetContrastingTextColor(_captionColor)
             };
 
-            var cancelButton = new ToolStripButton("Cancel")
-            {
-                ForeColor = Color.Black,
-                BackColor = Color.White
-            };
+            var cancelButton = new ToolStripButton("Cancel");
 
             _captionPositionLabel = new ToolStripLabel
             {
                 Alignment = ToolStripItemAlignment.Right,
-                ForeColor = Color.FromArgb(40, 40, 40)
+                ForeColor = ModernTheme.TextSecondary,
+                Tag = "PreserveColors"
             };
 
             void UpdateColorButtonAppearance()
@@ -1191,6 +1389,7 @@ namespace qimc
                         RebuildCaptionPreview();
                     }
 
+                    PushUndoState();
                     Globals.myImage.Composite(_captionMagickImage, _captionImageLocation.X, _captionImageLocation.Y, CompositeOperator.Over);
 
                     ClearActiveOverlay();
@@ -1325,8 +1524,9 @@ namespace qimc
                 using var textForm = new Form
                 {
                     Text = "OCR Result",
-                    Size = new Size(600, 400),
-                    StartPosition = FormStartPosition.CenterParent
+                    Size = new Size(640, 440),
+                    StartPosition = FormStartPosition.CenterParent,
+                    Padding = new Padding(12)
                 };
                 using var font = new Font("Consolas", 10);
                 var textBox = new TextBox
@@ -1336,15 +1536,13 @@ namespace qimc
                     Dock = DockStyle.Fill,
                     ScrollBars = ScrollBars.Both,
                     Text = text,
-                    Font = font,
-                    BackColor = Color.White,
-                    ForeColor = Color.Black
+                    Font = font
                 };
                 var copyButton = new Button
                 {
                     Text = "Copy to Clipboard",
                     Dock = DockStyle.Bottom,
-                    Height = 30
+                    Height = 36
                 };
                 copyButton.Click += (s, args) =>
                 {
@@ -1356,6 +1554,7 @@ namespace qimc
 
                 textForm.Controls.Add(textBox);
                 textForm.Controls.Add(copyButton);
+                ModernTheme.Apply(textForm, copyButton);
                 textForm.ShowDialog(this);
             }
             catch (Exception ex)

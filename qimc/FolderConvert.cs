@@ -69,6 +69,10 @@ namespace qimc
             UpdateCaptionFontButton();
             UpdateCaptionColorButton();
             UpdateCaptionControlsEnabled();
+
+            bCaptionColor.Tag = "ColorSwatch";
+            ModernTheme.Apply(this, bOK);
+            UpdateCaptionColorButton();
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)
@@ -127,6 +131,7 @@ namespace qimc
             cbFolderExtSelTarget.Enabled = enabled;
             cbFileAppend.Enabled = enabled;
             txtAppend.Enabled = enabled;
+            cbStripMetadata.Enabled = enabled;
             cbAddCaption.Enabled = enabled;
             UpdateCaptionControlsEnabled();
         }
@@ -199,6 +204,7 @@ namespace qimc
             }
 
             bool addCaption = cbAddCaption.Checked;
+            bool stripMetadata = cbStripMetadata.Checked;
             string captionText = txtCaptionText.Text;
             string captionPosition = cbCaptionPosition.SelectedItem?.ToString() ?? "Bottom Right";
 
@@ -252,7 +258,10 @@ namespace qimc
             string captionSummary = addCaption
                 ? $"\nCaption: \"{captionText}\" ({captionPosition})"
                 : string.Empty;
-            string confirmTxt = $"Convert {files.Count} {sourceSpec.DisplayName} image(s) to {targetSpec.DisplayName} in folder:\n{folderPath}{captionSummary}?";
+            string stripSummary = stripMetadata
+                ? "\nMetadata: Strip EXIF / GPS"
+                : string.Empty;
+            string confirmTxt = $"Convert {files.Count} {sourceSpec.DisplayName} image(s) to {targetSpec.DisplayName} in folder:\n{folderPath}{captionSummary}{stripSummary}?";
             if (MessageBox.Show(confirmTxt, "Confirm", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
             {
                 return;
@@ -309,9 +318,13 @@ namespace qimc
                         try
                         {
                             using var tmpImg = new MagickImage(file);
-                            if (renderedCaption != null)
+                            if (renderedCaption != null || stripMetadata)
                             {
                                 tmpImg.AutoOrient();
+                            }
+
+                            if (renderedCaption != null)
+                            {
                                 var pos = CaptionRenderer.CalculatePresetPosition(
                                     (int)tmpImg.Width,
                                     (int)tmpImg.Height,
@@ -319,6 +332,11 @@ namespace qimc
                                     (int)renderedCaption.Height,
                                     captionPosition);
                                 tmpImg.Composite(renderedCaption, pos.X, pos.Y, CompositeOperator.Over);
+                            }
+
+                            if (stripMetadata)
+                            {
+                                tmpImg.Strip();
                             }
 
                             tmpImg.Format = targetSpec.Format;
