@@ -56,7 +56,7 @@ namespace qimc
             };
 
             var version = Assembly.GetExecutingAssembly().GetName().Version;
-            string verStr = version != null ? $"v{version.Major}.{version.Minor}.{Math.Max(0, version.Build)}" : "v6.0.0";
+            string verStr = version != null ? $"v{version.Major}.{version.Minor}.{Math.Max(0, version.Build)}" : "v6.1.0";
 
             var badgeLabel = new Label
             {

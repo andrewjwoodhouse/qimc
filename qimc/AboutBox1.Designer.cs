@@ -123,7 +123,7 @@
             lVerTxt.Name = "lVerTxt";
             lVerTxt.Size = new Size(51, 21);
             lVerTxt.TabIndex = 9;
-            lVerTxt.Text = "v6.0.0";
+            lVerTxt.Text = "v6.1.0";
             // 
             // label5
             // 
