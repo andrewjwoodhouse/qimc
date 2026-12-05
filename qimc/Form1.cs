@@ -274,24 +274,49 @@ namespace qimc
             OpenSpecificImageFile(openFileDialog1.FileName);
         }
 
-        private void OpenSpecificImageFile(string fileNameToOpen)
+        private async void OpenSpecificImageFile(string fileNameToOpen)
         {
-            MagickImage loadedImage = null;
+            if (_isImageOpen)
+                return;
 
+            _isImageOpen = true;
+            _cardOpenImage.Enabled = false;
+            openToolStripMenuItem.Enabled = false;
+            pasteClipboardToolStripMenuItem.Enabled = false;
+            string prevHint = _dropZoneLabel.Text;
+            _dropZoneLabel.Text = $"Loading {Path.GetFileName(fileNameToOpen)}...";
             Cursor = Cursors.WaitCursor;
+
+            MagickImage loadedImage = null;
             try
             {
-                loadedImage = ImageFormatCatalog.LoadImage(fileNameToOpen);
+                loadedImage = await Task.Run(() =>
+                {
+                    var img = ImageFormatCatalog.LoadImage(fileNameToOpen);
+                    img.AutoOrient();
+                    return img;
+                });
             }
             catch (Exception ex)
             {
                 loadedImage?.Dispose();
+                _isImageOpen = false;
+                _cardOpenImage.Enabled = true;
+                openToolStripMenuItem.Enabled = true;
+                pasteClipboardToolStripMenuItem.Enabled = true;
+                _dropZoneLabel.Text = prevHint;
+                Cursor = Cursors.Default;
                 MessageBox.Show($"Error loading image file:\n{ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
-            finally
+
+            _dropZoneLabel.Text = prevHint;
+            Cursor = Cursors.Default;
+
+            if (IsDisposed)
             {
-                Cursor = Cursors.Default;
+                loadedImage?.Dispose();
+                return;
             }
 
             LaunchImageDisplay(loadedImage, fileNameToOpen);

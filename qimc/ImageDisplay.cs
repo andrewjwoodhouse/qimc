@@ -12,9 +12,11 @@ namespace qimc
         private const double MaxZoom = 10.0;
         private const int MaxZoomBitmapDimension = 16384;
         private const int MaxUndoSteps = 10;
+        private const long MaxInMemoryUndoBytes = 256L * 1024 * 1024; // Spill older snapshots to temp MIFF above 256 MB
+        private const long MaxPreloadImageBytes = 192L * 1024 * 1024; // Skip preloading for > ~24MP images
 
-        private readonly LinkedList<MagickImage> _undoHistory = new();
-        private readonly LinkedList<MagickImage> _redoHistory = new();
+        private readonly LinkedList<UndoSnapshot> _undoHistory = new();
+        private readonly LinkedList<UndoSnapshot> _redoHistory = new();
         private int _editsFromOriginal;
         private bool _originalEvictedFromUndo;
         private bool _hasUnsavedChanges;
@@ -22,10 +24,27 @@ namespace qimc
 
         private bool HasChangesFromOriginal => _originalEvictedFromUndo || _editsFromOriginal > 0;
 
-        private Bitmap _baseBitmap;
+        // Fast screen-sized display proxy (<= 2560px) + lazy full-res bitmap (only built if zoomed past proxy or blurring)
+        private Bitmap _displayBitmap;
+        private Bitmap _fullBitmap;
+        private int _imageWidth;
+        private int _imageHeight;
         private double _zoomFactor = 1.0;
         private bool _isPanning;
         private Point _lastPanScreenPoint;
+
+        // Cached folder sibling list (avoids re-scanning disk on every zoom/edit)
+        private string _cachedSiblingDir;
+        private List<string> _cachedSiblings = new();
+
+        // Non-blocking busy indicator & background sibling pre-loader
+        private bool _isBusy;
+        private string _busyMessage;
+        private readonly object _preloadLock = new();
+        private CancellationTokenSource _preloadCts;
+        private string _preloadedPath;
+        private MagickImage _preloadedImage;
+        private Bitmap _preloadedDisplayBitmap;
 
         // Active watermark/caption overlay state (only one at a time)
         private Control _activeOverlayControl;
@@ -55,7 +74,8 @@ namespace qimc
         private Graphics _paintLayerGraphics;
         private Point _lastPaintImagePoint;
         private Point? _paintCursorControlPoint;
-        private readonly LinkedList<Bitmap> _paintStrokeUndoStack = new();
+        private readonly LinkedList<TiledStrokeSnapshot> _paintStrokeUndoStack = new();
+        private TiledStrokeSnapshot _activePaintStrokeSnapshot;
         private ToolStripButton _paintUndoStrokeButton;
         private ToolStripButton _paintColorButton;
         private ToolStripComboBox _paintBrushCombo;
@@ -74,7 +94,9 @@ namespace qimc
         private Bitmap _blurOverlayBitmap;
         private Point _lastBlurImagePoint;
         private Point? _blurCursorControlPoint;
-        private readonly LinkedList<(Bitmap Working, Bitmap Overlay)> _blurStrokeUndoStack = new();
+        private readonly LinkedList<(TiledStrokeSnapshot Working, TiledStrokeSnapshot Overlay)> _blurStrokeUndoStack = new();
+        private TiledStrokeSnapshot _activeBlurWorkingSnapshot;
+        private TiledStrokeSnapshot _activeBlurOverlaySnapshot;
         private ToolStripButton _blurUndoStrokeButton;
         private ToolStripComboBox _blurSizeCombo;
         private bool _blurHasStrokes;
@@ -84,7 +106,15 @@ namespace qimc
         private ToolStripStatusLabel _statusDimsLabel;
         private ToolStripStatusLabel _statusFormatLabel;
         private ToolStripStatusLabel _statusZoomLabel;
+        private ToolStripSeparator _statusNavSeparator;
+        private ToolStripStatusLabel _statusNavLabel;
         private ToolStripStatusLabel _statusUndoLabel;
+
+        // Brief auto-fading folder navigation cue shown after opening an image
+        private System.Windows.Forms.Timer _folderHintTimer;
+        private string _folderHintText;
+        private float _folderHintOpacity;
+        private int _folderHintHoldTicks;
 
         public Cursor ColorPickerCursor { get; set; }
 
@@ -124,6 +154,13 @@ namespace qimc
             _statusDimsLabel = new ToolStripStatusLabel { Text = "—", Margin = new Padding(4, 0, 12, 0) };
             _statusFormatLabel = new ToolStripStatusLabel { Text = "—", Margin = new Padding(0, 0, 12, 0) };
             _statusZoomLabel = new ToolStripStatusLabel { Text = "Fit to Window", Margin = new Padding(0, 0, 12, 0) };
+            _statusNavSeparator = new ToolStripSeparator { Visible = false };
+            _statusNavLabel = new ToolStripStatusLabel
+            {
+                Text = string.Empty,
+                Margin = new Padding(0, 0, 12, 0),
+                Visible = false
+            };
             _statusUndoLabel = new ToolStripStatusLabel
             {
                 Text = "Ctrl+Z to Undo",
@@ -140,6 +177,8 @@ namespace qimc
                 _statusFormatLabel,
                 new ToolStripSeparator(),
                 _statusZoomLabel,
+                _statusNavSeparator,
+                _statusNavLabel,
                 _statusUndoLabel
             });
 
@@ -169,6 +208,22 @@ namespace qimc
             if (viewLocationOnMapToolStripMenuItem != null)
             {
                 viewLocationOnMapToolStripMenuItem.Enabled = ExifGpsHelper.TryExtractGps(Globals.myImage, out _);
+            }
+
+            var siblings = GetCachedSiblingImages();
+            if (siblings.Count > 1 && !string.IsNullOrEmpty(Globals.originalFilename))
+            {
+                string currentFull = Path.GetFullPath(Globals.originalFilename);
+                int idx = siblings.FindIndex(f => string.Equals(Path.GetFullPath(f), currentFull, StringComparison.OrdinalIgnoreCase));
+                int displayIndex = idx >= 0 ? idx + 1 : 1;
+                _statusNavLabel.Text = $"Image {displayIndex} / {siblings.Count}  •  Press ← / → for other images";
+                _statusNavSeparator.Visible = true;
+                _statusNavLabel.Visible = true;
+            }
+            else
+            {
+                _statusNavSeparator.Visible = false;
+                _statusNavLabel.Visible = false;
             }
 
             string historyInfo = (_undoHistory.Count, _redoHistory.Count) switch
@@ -203,6 +258,12 @@ namespace qimc
 
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
+            if (_isBusy)
+            {
+                e.Cancel = true;
+                return;
+            }
+
             if (!ConfirmUnsavedChangesBeforeLeaving())
             {
                 e.Cancel = true;
@@ -214,24 +275,34 @@ namespace qimc
 
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
+            CancelAndClearPreload();
+            DismissFolderNavigationHint();
+            _folderHintTimer?.Dispose();
+            _folderHintTimer = null;
+
             ClearActiveOverlay();
             ClearUndoHistory();
 
             var displayed = imageDisplayBox.Image;
             imageDisplayBox.Image = null;
-            if (displayed != null && !ReferenceEquals(displayed, _baseBitmap))
+            if (displayed != null && !ReferenceEquals(displayed, _displayBitmap) && !ReferenceEquals(displayed, _fullBitmap))
             {
                 displayed.Dispose();
             }
 
-            _baseBitmap?.Dispose();
-            _baseBitmap = null;
+            _displayBitmap?.Dispose();
+            _displayBitmap = null;
+
+            _fullBitmap?.Dispose();
+            _fullBitmap = null;
 
             base.OnFormClosed(e);
         }
 
         private void ClearActiveOverlay()
         {
+            DismissFolderNavigationHint();
+
             if (_activeOverlayControl != null)
             {
                 imageDisplayBox.Controls.Remove(_activeOverlayControl);
@@ -308,60 +379,102 @@ namespace qimc
             }
         }
 
-        private void SetPictureBoxImage(Image newImage)
+        private List<string> GetCachedSiblingImages(bool forceRefresh = false)
         {
-            var oldImage = imageDisplayBox.Image;
-            imageDisplayBox.Image = newImage;
-
-            if (oldImage != null && !ReferenceEquals(oldImage, newImage) && !ReferenceEquals(oldImage, _baseBitmap))
+            if (string.IsNullOrWhiteSpace(Globals.originalFilename))
             {
-                oldImage.Dispose();
+                _cachedSiblingDir = null;
+                _cachedSiblings = new List<string>();
+                return _cachedSiblings;
+            }
+
+            string dir = Path.GetDirectoryName(Globals.originalFilename);
+            if (forceRefresh || !string.Equals(dir, _cachedSiblingDir, StringComparison.OrdinalIgnoreCase))
+            {
+                _cachedSiblingDir = dir;
+                _cachedSiblings = ImageFormatCatalog.GetSiblingImages(Globals.originalFilename);
+            }
+
+            return _cachedSiblings;
+        }
+
+        private void SetBusy(bool busy, string message = null)
+        {
+            _isBusy = busy;
+            _busyMessage = busy ? (message ?? "Processing...") : null;
+            if (!IsDisposed)
+            {
+                menuStrip1.Enabled = !busy;
+                if (_activeOverlayToolbar != null)
+                {
+                    _activeOverlayToolbar.Enabled = !busy;
+                }
+                Cursor = busy ? Cursors.WaitCursor : Cursors.Default;
+                imageDisplayBox.Invalidate();
             }
         }
 
-        private void RefreshFromMagickImage(bool resetZoom = false)
+        private Bitmap EnsureFullBitmap()
+        {
+            if (Globals.myImage == null)
+                return null;
+
+            if (_fullBitmap != null)
+                return _fullBitmap;
+
+            if (_displayBitmap != null &&
+                _displayBitmap.Width == (int)Globals.myImage.Width &&
+                _displayBitmap.Height == (int)Globals.myImage.Height)
+            {
+                return _displayBitmap;
+            }
+
+            _fullBitmap = Globals.myImage.ToBitmap();
+            return _fullBitmap;
+        }
+
+        private void UpdateZoomedCanvasSize()
+        {
+            if (_imageWidth <= 0 || _imageHeight <= 0 || fitToWindowToolStripMenuItem.Checked)
+                return;
+
+            int scaledW = Math.Clamp((int)Math.Round(_imageWidth * _zoomFactor), 1, MaxZoomBitmapDimension);
+            int scaledH = Math.Clamp((int)Math.Round(_imageHeight * _zoomFactor), 1, MaxZoomBitmapDimension);
+            imageDisplayBox.Size = new Size(scaledW, scaledH);
+        }
+
+        private void RefreshFromMagickImage(bool resetZoom = false, Bitmap prebuiltDisplayBitmap = null)
         {
             if (Globals.myImage == null)
                 return;
 
-            var oldBase = _baseBitmap;
-            var oldDisplayed = imageDisplayBox.Image;
+            var oldDisplay = _displayBitmap;
+            var oldFull = _fullBitmap;
 
-            _baseBitmap = Globals.myImage.ToBitmap();
+            _imageWidth = (int)Globals.myImage.Width;
+            _imageHeight = (int)Globals.myImage.Height;
+            _displayBitmap = prebuiltDisplayBitmap ?? ImagePerformanceHelpers.CreateDisplayBitmap(Globals.myImage);
+            _fullBitmap = null;
 
-            if (resetZoom || fitToWindowToolStripMenuItem.Checked || Math.Abs(_zoomFactor - 1.0) < 0.001)
+            if (resetZoom || fitToWindowToolStripMenuItem.Checked)
             {
                 _zoomFactor = 1.0;
-                imageDisplayBox.Image = _baseBitmap;
+            }
+
+            if (fitToWindowToolStripMenuItem.Checked)
+            {
+                imageDisplayBox.Image = _displayBitmap;
             }
             else
             {
-                imageDisplayBox.Image = CreateScaledBitmap(_baseBitmap, _zoomFactor);
+                imageDisplayBox.Image = null;
+                UpdateZoomedCanvasSize();
             }
 
-            if (oldDisplayed != null && !ReferenceEquals(oldDisplayed, oldBase) && !ReferenceEquals(oldDisplayed, imageDisplayBox.Image))
-            {
-                oldDisplayed.Dispose();
-            }
-            oldBase?.Dispose();
-            imageDisplayBox.Refresh();
+            oldFull?.Dispose();
+            oldDisplay?.Dispose();
+            imageDisplayBox.Invalidate();
             UpdateStatusBar();
-        }
-
-        private static Bitmap CreateScaledBitmap(Bitmap source, double zoom)
-        {
-            int newWidth = Math.Clamp((int)Math.Round(source.Width * zoom), 1, MaxZoomBitmapDimension);
-            int newHeight = Math.Clamp((int)Math.Round(source.Height * zoom), 1, MaxZoomBitmapDimension);
-
-            var scaled = new Bitmap(newWidth, newHeight);
-            using (var g = Graphics.FromImage(scaled))
-            {
-                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-                g.PixelOffsetMode = PixelOffsetMode.HighQuality;
-                g.CompositingQuality = CompositingQuality.HighQuality;
-                g.DrawImage(source, new Rectangle(0, 0, newWidth, newHeight));
-            }
-            return scaled;
         }
 
         public void PushUndoState()
@@ -371,7 +484,7 @@ namespace qimc
 
             ClearRedoHistory();
 
-            _undoHistory.AddLast((MagickImage)Globals.myImage.Clone());
+            _undoHistory.AddLast(new UndoSnapshot((MagickImage)Globals.myImage.Clone()));
             while (_undoHistory.Count > MaxUndoSteps)
             {
                 var oldest = _undoHistory.First.Value;
@@ -380,25 +493,60 @@ namespace qimc
                 _originalEvictedFromUndo = true;
             }
 
+            EnforceUndoMemoryBudget();
+
             _editsFromOriginal++;
             _hasUnsavedChanges = true;
             UpdateModificationState();
         }
 
+        private void EnforceUndoMemoryBudget()
+        {
+            long totalInMem = 0;
+            foreach (var snap in _undoHistory)
+            {
+                if (snap.IsInMemory) totalInMem += snap.EstimatedMemoryBytes;
+            }
+            foreach (var snap in _redoHistory)
+            {
+                if (snap.IsInMemory) totalInMem += snap.EstimatedMemoryBytes;
+            }
+
+            if (totalInMem <= MaxInMemoryUndoBytes)
+                return;
+
+            // Spill oldest redo snapshots first, then oldest undo snapshots (keeping the newest undo in RAM when possible)
+            for (var node = _redoHistory.First; node != null && totalInMem > MaxInMemoryUndoBytes; node = node.Next)
+            {
+                if (node.Value.IsInMemory && node.Value.TrySpillToDisk())
+                {
+                    totalInMem -= node.Value.EstimatedMemoryBytes;
+                }
+            }
+
+            for (var node = _undoHistory.First; node != null && node != _undoHistory.Last && totalInMem > MaxInMemoryUndoBytes; node = node.Next)
+            {
+                if (node.Value.IsInMemory && node.Value.TrySpillToDisk())
+                {
+                    totalInMem -= node.Value.EstimatedMemoryBytes;
+                }
+            }
+        }
+
         private void ClearRedoHistory()
         {
-            foreach (var img in _redoHistory)
+            foreach (var snap in _redoHistory)
             {
-                img.Dispose();
+                snap.Dispose();
             }
             _redoHistory.Clear();
         }
 
         private void ClearUndoHistory()
         {
-            foreach (var img in _undoHistory)
+            foreach (var snap in _undoHistory)
             {
-                img.Dispose();
+                snap.Dispose();
             }
             _undoHistory.Clear();
             ClearRedoHistory();
@@ -432,7 +580,7 @@ namespace qimc
                                                  File.Exists(Globals.originalFilename);
                 }
 
-                bool hasSiblings = ImageFormatCatalog.GetSiblingImages(Globals.originalFilename).Count > 1;
+                bool hasSiblings = GetCachedSiblingImages().Count > 1;
                 if (prevImageToolStripMenuItem != null)
                     prevImageToolStripMenuItem.Enabled = hasSiblings;
                 if (nextImageToolStripMenuItem != null)
@@ -447,16 +595,16 @@ namespace qimc
             UpdateStatusBar();
         }
 
-        private void undoToolStripMenuItem_Click(object sender, EventArgs e)
+        private async void undoToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            if (_undoHistory.Count == 0)
+            if (_isBusy || _undoHistory.Count == 0)
                 return;
 
             ClearActiveOverlay();
 
             if (Globals.myImage != null)
             {
-                _redoHistory.AddLast((MagickImage)Globals.myImage.Clone());
+                _redoHistory.AddLast(new UndoSnapshot((MagickImage)Globals.myImage.Clone()));
                 while (_redoHistory.Count > MaxUndoSteps)
                 {
                     var oldestRedo = _redoHistory.First.Value;
@@ -465,30 +613,58 @@ namespace qimc
                 }
             }
 
-            var previous = _undoHistory.Last.Value;
+            var snapshot = _undoHistory.Last.Value;
             _undoHistory.RemoveLast();
-            Globals.SetImage(previous);
 
-            if (_editsFromOriginal > 0)
+            SetBusy(true, "Undoing...");
+            try
             {
-                _editsFromOriginal--;
-            }
+                var (restored, proxy) = await Task.Run(() =>
+                {
+                    var img = snapshot.RestoreAndDispose();
+                    var bmp = ImagePerformanceHelpers.CreateDisplayBitmap(img);
+                    return (img, bmp);
+                });
 
-            _hasUnsavedChanges = HasChangesFromOriginal || _hasSavedSinceOpen;
-            RefreshFromMagickImage();
-            UpdateModificationState();
+                if (IsDisposed)
+                {
+                    proxy?.Dispose();
+                    restored?.Dispose();
+                    return;
+                }
+
+                Globals.SetImage(restored);
+                EnforceUndoMemoryBudget();
+
+                if (_editsFromOriginal > 0)
+                {
+                    _editsFromOriginal--;
+                }
+
+                _hasUnsavedChanges = HasChangesFromOriginal || _hasSavedSinceOpen;
+                RefreshFromMagickImage(prebuiltDisplayBitmap: proxy);
+                UpdateModificationState();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error undoing edit: {ex.Message}", "Undo Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                SetBusy(false);
+            }
         }
 
-        private void redoToolStripMenuItem_Click(object sender, EventArgs e)
+        private async void redoToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            if (_redoHistory.Count == 0)
+            if (_isBusy || _redoHistory.Count == 0)
                 return;
 
             ClearActiveOverlay();
 
             if (Globals.myImage != null)
             {
-                _undoHistory.AddLast((MagickImage)Globals.myImage.Clone());
+                _undoHistory.AddLast(new UndoSnapshot((MagickImage)Globals.myImage.Clone()));
                 while (_undoHistory.Count > MaxUndoSteps)
                 {
                     var oldestUndo = _undoHistory.First.Value;
@@ -498,37 +674,84 @@ namespace qimc
                 }
             }
 
-            var next = _redoHistory.Last.Value;
+            var snapshot = _redoHistory.Last.Value;
             _redoHistory.RemoveLast();
-            Globals.SetImage(next);
 
-            _editsFromOriginal++;
-            _hasUnsavedChanges = true;
-            RefreshFromMagickImage();
-            UpdateModificationState();
+            SetBusy(true, "Redoing...");
+            try
+            {
+                var (restored, proxy) = await Task.Run(() =>
+                {
+                    var img = snapshot.RestoreAndDispose();
+                    var bmp = ImagePerformanceHelpers.CreateDisplayBitmap(img);
+                    return (img, bmp);
+                });
+
+                if (IsDisposed)
+                {
+                    proxy?.Dispose();
+                    restored?.Dispose();
+                    return;
+                }
+
+                Globals.SetImage(restored);
+                EnforceUndoMemoryBudget();
+
+                _editsFromOriginal++;
+                _hasUnsavedChanges = true;
+                RefreshFromMagickImage(prebuiltDisplayBitmap: proxy);
+                UpdateModificationState();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error redoing edit: {ex.Message}", "Redo Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                SetBusy(false);
+            }
         }
 
-        private void ApplyImageOperation(Action<MagickImage> operation, string successMessage = null)
+        private async void ApplyImageOperation(Action<MagickImage> operation, string successMessage = null)
         {
-            if (Globals.myImage == null)
+            if (_isBusy || Globals.myImage == null)
                 return;
 
             bool prevUnsaved = _hasUnsavedChanges;
             PushUndoState();
-            Cursor.Current = Cursors.WaitCursor;
+            SetBusy(true, "Processing...");
             try
             {
-                operation(Globals.myImage);
-                RefreshFromMagickImage();
+                var img = Globals.myImage;
+                var proxy = await Task.Run(() =>
+                {
+                    operation(img);
+                    return ImagePerformanceHelpers.CreateDisplayBitmap(img);
+                });
+
+                if (IsDisposed)
+                {
+                    proxy?.Dispose();
+                    return;
+                }
+
+                RefreshFromMagickImage(prebuiltDisplayBitmap: proxy);
             }
             catch (Exception ex)
             {
                 // Restore previous image state on failure
                 if (_undoHistory.Count > 0)
                 {
-                    var previous = _undoHistory.Last.Value;
+                    var snap = _undoHistory.Last.Value;
                     _undoHistory.RemoveLast();
-                    Globals.SetImage(previous);
+                    try
+                    {
+                        Globals.SetImage(snap.RestoreAndDispose());
+                    }
+                    catch
+                    {
+                        snap.Dispose();
+                    }
                     if (_editsFromOriginal > 0)
                         _editsFromOriginal--;
                     _hasUnsavedChanges = prevUnsaved;
@@ -540,7 +763,7 @@ namespace qimc
             }
             finally
             {
-                Cursor.Current = Cursors.Default;
+                SetBusy(false);
             }
 
             if (!string.IsNullOrEmpty(successMessage))
@@ -549,18 +772,89 @@ namespace qimc
             }
         }
 
-        private bool SaveImageAs(MagickFormat format, string filter, bool applyJpegQuality = false)
+        private async void SaveImageAs(MagickFormat format, string filter, bool applyJpegQuality = false)
         {
-            if (Globals.myImage == null)
-                return false;
+            if (_isBusy || Globals.myImage == null)
+                return;
 
             saveFileDialog1.Filter = filter;
             saveFileDialog1.FileName = string.Empty;
 
             if (saveFileDialog1.ShowDialog(this) != DialogResult.OK)
+                return;
+
+            await WriteImageToFileAsync(saveFileDialog1.FileName, format, applyJpegQuality);
+        }
+
+        private async Task<bool> WriteImageToFileAsync(string filePath, MagickFormat? formatOverride = null, bool applyJpegQuality = false)
+        {
+            if (Globals.myImage == null || string.IsNullOrWhiteSpace(filePath))
                 return false;
 
-            return WriteImageToFile(saveFileDialog1.FileName, format, applyJpegQuality);
+            var img = Globals.myImage;
+            var previousFormat = img.Format;
+            uint quality = Properties.Settings.Default.JpegQuality;
+            SetBusy(true, "Saving...");
+            try
+            {
+                await Task.Run(() => WriteMagickImageCore(img, filePath, formatOverride, applyJpegQuality, quality));
+
+                bool overwroteOriginal = !string.IsNullOrEmpty(Globals.originalFilename) &&
+                    string.Equals(Path.GetFullPath(filePath), Path.GetFullPath(Globals.originalFilename), StringComparison.OrdinalIgnoreCase);
+
+                if (overwroteOriginal)
+                {
+                    _editsFromOriginal = 0;
+                    _originalEvictedFromUndo = false;
+                }
+
+                _hasUnsavedChanges = false;
+                _hasSavedSinceOpen = true;
+                UpdateModificationState();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                img.Format = previousFormat;
+                MessageBox.Show($"Error saving file: {ex.Message}", "Save Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+            finally
+            {
+                SetBusy(false);
+            }
+        }
+
+        private static void WriteMagickImageCore(MagickImage img, string filePath, MagickFormat? formatOverride, bool applyJpegQuality, uint jpegQuality)
+        {
+            bool isIco = formatOverride == MagickFormat.Ico ||
+                         filePath.EndsWith(".ico", StringComparison.OrdinalIgnoreCase);
+
+            if (isIco)
+            {
+                ImageFormatCatalog.WriteMultiSizeIcon(img, filePath);
+                return;
+            }
+
+            if (formatOverride.HasValue)
+            {
+                img.Format = formatOverride.Value;
+            }
+
+            bool usesQuality = applyJpegQuality ||
+                               img.Format == MagickFormat.Jpeg ||
+                               img.Format == MagickFormat.Jpg ||
+                               img.Format == MagickFormat.WebP ||
+                               img.Format == MagickFormat.Avif ||
+                               img.Format == MagickFormat.Jxl ||
+                               filePath.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) ||
+                               filePath.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase);
+            if (usesQuality)
+            {
+                img.Quality = jpegQuality;
+            }
+
+            img.Write(filePath);
         }
 
         private bool WriteImageToFile(string filePath, MagickFormat? formatOverride = null, bool applyJpegQuality = false)
@@ -572,35 +866,7 @@ namespace qimc
             Cursor.Current = Cursors.WaitCursor;
             try
             {
-                bool isIco = formatOverride == MagickFormat.Ico ||
-                             filePath.EndsWith(".ico", StringComparison.OrdinalIgnoreCase);
-
-                if (isIco)
-                {
-                    ImageFormatCatalog.WriteMultiSizeIcon(Globals.myImage, filePath);
-                }
-                else
-                {
-                    if (formatOverride.HasValue)
-                    {
-                        Globals.myImage.Format = formatOverride.Value;
-                    }
-
-                    bool usesQuality = applyJpegQuality ||
-                                       Globals.myImage.Format == MagickFormat.Jpeg ||
-                                       Globals.myImage.Format == MagickFormat.Jpg ||
-                                       Globals.myImage.Format == MagickFormat.WebP ||
-                                       Globals.myImage.Format == MagickFormat.Avif ||
-                                       Globals.myImage.Format == MagickFormat.Jxl ||
-                                       filePath.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) ||
-                                       filePath.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase);
-                    if (usesQuality)
-                    {
-                        Globals.myImage.Quality = Properties.Settings.Default.JpegQuality;
-                    }
-
-                    Globals.myImage.Write(filePath);
-                }
+                WriteMagickImageCore(Globals.myImage, filePath, formatOverride, applyJpegQuality, Properties.Settings.Default.JpegQuality);
 
                 bool overwroteOriginal = !string.IsNullOrEmpty(Globals.originalFilename) &&
                     string.Equals(Path.GetFullPath(filePath), Path.GetFullPath(Globals.originalFilename), StringComparison.OrdinalIgnoreCase);
@@ -718,26 +984,20 @@ namespace qimc
                 zoomInToolStripMenuItem.Enabled = false;
                 zoomOutToolStripMenuItem.Enabled = false;
                 resetZoomToolStripMenuItem.Enabled = false;
-                if (_baseBitmap != null)
-                {
-                    SetPictureBoxImage(_baseBitmap);
-                }
+                imageDisplayBox.Image = _displayBitmap;
             }
             else
             {
                 panel1.AutoScroll = true;
                 imageDisplayBox.Dock = DockStyle.None;
                 imageDisplayBox.Location = new Point(0, 0);
-                imageDisplayBox.SizeMode = PictureBoxSizeMode.AutoSize;
+                imageDisplayBox.SizeMode = PictureBoxSizeMode.Normal;
+                imageDisplayBox.Image = null;
                 zoomInToolStripMenuItem.Enabled = true;
                 zoomOutToolStripMenuItem.Enabled = true;
                 resetZoomToolStripMenuItem.Enabled = true;
-                if (_baseBitmap != null)
-                {
-                    SetPictureBoxImage(Math.Abs(_zoomFactor - 1.0) < 0.001
-                        ? _baseBitmap
-                        : CreateScaledBitmap(_baseBitmap, _zoomFactor));
-                }
+                UpdateZoomedCanvasSize();
+                imageDisplayBox.Invalidate();
             }
             UpdateStatusBar();
         }
@@ -748,13 +1008,68 @@ namespace qimc
             SetFitToWindow(fitToWindowToolStripMenuItem.Checked);
             SizeWindowToImage();
             UpdateModificationState();
+            ShowFolderNavigationHintIfAvailable();
+            StartBackgroundPreloadForCurrentFolder(+1);
 
             imageDisplayBox.Focus();
         }
 
+        private void ShowFolderNavigationHintIfAvailable()
+        {
+            var siblings = GetCachedSiblingImages();
+            if (siblings.Count <= 1 || string.IsNullOrEmpty(Globals.originalFilename))
+                return;
+
+            string currentFull = Path.GetFullPath(Globals.originalFilename);
+            int idx = siblings.FindIndex(f => string.Equals(Path.GetFullPath(f), currentFull, StringComparison.OrdinalIgnoreCase));
+            int displayIndex = idx >= 0 ? idx + 1 : 1;
+
+            _folderHintText = $"← / →   Press Left or Right arrow to open other images in this folder  ({displayIndex} of {siblings.Count})";
+            _folderHintOpacity = 1f;
+            _folderHintHoldTicks = 110; // ~4.4s visible before smooth fade-out
+
+            if (_folderHintTimer == null)
+            {
+                _folderHintTimer = new System.Windows.Forms.Timer { Interval = 40 };
+                _folderHintTimer.Tick += (s, args) =>
+                {
+                    if (_folderHintHoldTicks > 0)
+                    {
+                        _folderHintHoldTicks--;
+                        return;
+                    }
+
+                    _folderHintOpacity -= 0.05f;
+                    if (_folderHintOpacity <= 0f)
+                    {
+                        DismissFolderNavigationHint();
+                    }
+                    else
+                    {
+                        imageDisplayBox?.Invalidate();
+                    }
+                };
+            }
+
+            _folderHintTimer.Start();
+            imageDisplayBox.Invalidate();
+        }
+
+        private void DismissFolderNavigationHint()
+        {
+            _folderHintTimer?.Stop();
+            bool hadHint = _folderHintOpacity > 0f;
+            _folderHintOpacity = 0f;
+            _folderHintText = null;
+            if (hadHint && !IsDisposed)
+            {
+                imageDisplayBox?.Invalidate();
+            }
+        }
+
         private void SizeWindowToImage()
         {
-            if (_baseBitmap == null)
+            if (_imageWidth <= 0 || _imageHeight <= 0)
                 return;
 
             WindowState = FormWindowState.Normal;
@@ -767,11 +1082,11 @@ namespace qimc
             int maxImageHeight = Math.Max(200, (int)(workArea.Height * 0.85) - chromeHeight);
 
             double scale = Math.Min(1.0, Math.Min(
-                (double)maxImageWidth / _baseBitmap.Width,
-                (double)maxImageHeight / _baseBitmap.Height));
+                (double)maxImageWidth / _imageWidth,
+                (double)maxImageHeight / _imageHeight));
 
-            int targetImageWidth = (int)Math.Round(_baseBitmap.Width * scale);
-            int targetImageHeight = (int)Math.Round(_baseBitmap.Height * scale);
+            int targetImageWidth = (int)Math.Round(_imageWidth * scale);
+            int targetImageHeight = (int)Math.Round(_imageHeight * scale);
 
             Width = Math.Clamp(targetImageWidth + chromeWidth, MinimumSize.Width, workArea.Width);
             Height = Math.Clamp(targetImageHeight + chromeHeight, MinimumSize.Height, workArea.Height);
@@ -780,40 +1095,33 @@ namespace qimc
 
         private void ResetImageToOriginalSize()
         {
-            if (_baseBitmap == null)
+            if (_imageWidth <= 0 || _imageHeight <= 0)
                 return;
 
             _zoomFactor = 1.0;
-            SetPictureBoxImage(_baseBitmap);
-            imageDisplayBox.SizeMode = PictureBoxSizeMode.AutoSize;
+            UpdateZoomedCanvasSize();
             SizeWindowToImage();
+            imageDisplayBox.Invalidate();
+            UpdateStatusBar();
         }
 
         private void ZoomImage(double factor)
         {
-            if (_baseBitmap == null || fitToWindowToolStripMenuItem.Checked)
+            if (_imageWidth <= 0 || _imageHeight <= 0 || fitToWindowToolStripMenuItem.Checked)
                 return;
 
             double targetZoom = Math.Clamp(_zoomFactor * factor, MinZoom, MaxZoom);
             if (Math.Abs(targetZoom - _zoomFactor) < 0.0001)
                 return;
 
-            int newWidth = (int)Math.Round(_baseBitmap.Width * targetZoom);
-            int newHeight = (int)Math.Round(_baseBitmap.Height * targetZoom);
+            int newWidth = (int)Math.Round(_imageWidth * targetZoom);
+            int newHeight = (int)Math.Round(_imageHeight * targetZoom);
             if (newWidth < 1 || newHeight < 1 || newWidth > MaxZoomBitmapDimension || newHeight > MaxZoomBitmapDimension)
                 return;
 
             _zoomFactor = targetZoom;
-
-            if (Math.Abs(_zoomFactor - 1.0) < 0.001)
-            {
-                SetPictureBoxImage(_baseBitmap);
-            }
-            else
-            {
-                SetPictureBoxImage(CreateScaledBitmap(_baseBitmap, _zoomFactor));
-            }
-            imageDisplayBox.Refresh();
+            UpdateZoomedCanvasSize();
+            imageDisplayBox.Invalidate();
             UpdateStatusBar();
         }
 
@@ -862,37 +1170,37 @@ namespace qimc
 
         private RectangleF GetDisplayedImageRect()
         {
-            if (_baseBitmap == null || imageDisplayBox.ClientSize.Width <= 0 || imageDisplayBox.ClientSize.Height <= 0)
+            if (_imageWidth <= 0 || _imageHeight <= 0 || imageDisplayBox.ClientSize.Width <= 0 || imageDisplayBox.ClientSize.Height <= 0)
                 return RectangleF.Empty;
 
-            if (imageDisplayBox.SizeMode == PictureBoxSizeMode.Zoom)
+            if (fitToWindowToolStripMenuItem.Checked)
             {
-                double scaleX = (double)_baseBitmap.Width / imageDisplayBox.ClientSize.Width;
-                double scaleY = (double)_baseBitmap.Height / imageDisplayBox.ClientSize.Height;
+                double scaleX = (double)_imageWidth / imageDisplayBox.ClientSize.Width;
+                double scaleY = (double)_imageHeight / imageDisplayBox.ClientSize.Height;
                 double scale = Math.Max(scaleX, scaleY);
 
-                float displayedWidth = (float)(_baseBitmap.Width / scale);
-                float displayedHeight = (float)(_baseBitmap.Height / scale);
+                float displayedWidth = (float)(_imageWidth / scale);
+                float displayedHeight = (float)(_imageHeight / scale);
                 float offsetX = (imageDisplayBox.ClientSize.Width - displayedWidth) / 2f;
                 float offsetY = (imageDisplayBox.ClientSize.Height - displayedHeight) / 2f;
                 return new RectangleF(offsetX, offsetY, displayedWidth, displayedHeight);
             }
             else
             {
-                return new RectangleF(0f, 0f, (float)(_baseBitmap.Width * _zoomFactor), (float)(_baseBitmap.Height * _zoomFactor));
+                return new RectangleF(0f, 0f, imageDisplayBox.Width, imageDisplayBox.Height);
             }
         }
 
         private RectangleF GetCaptionControlRect()
         {
-            if (!_isCaptionPreviewActive || _captionPreviewBitmap == null || _baseBitmap == null)
+            if (!_isCaptionPreviewActive || _captionPreviewBitmap == null || _imageWidth <= 0)
                 return RectangleF.Empty;
 
             var dispRect = GetDisplayedImageRect();
             if (dispRect.Width <= 0 || dispRect.Height <= 0)
                 return RectangleF.Empty;
 
-            float scale = dispRect.Width / _baseBitmap.Width;
+            float scale = dispRect.Width / _imageWidth;
             return new RectangleF(
                 dispRect.X + _captionImageLocation.X * scale,
                 dispRect.Y + _captionImageLocation.Y * scale,
@@ -903,47 +1211,116 @@ namespace qimc
         private bool TryMapControlPointToImagePoint(Point controlPoint, out Point imagePoint, bool clampToBounds = false)
         {
             imagePoint = Point.Empty;
-            if (_baseBitmap == null)
+            if (_imageWidth <= 0 || _imageHeight <= 0)
                 return false;
 
             var dispRect = GetDisplayedImageRect();
             if (dispRect.Width <= 0 || dispRect.Height <= 0)
                 return false;
 
-            float scale = dispRect.Width / _baseBitmap.Width;
+            float scale = dispRect.Width / _imageWidth;
             int x = (int)Math.Floor((controlPoint.X - dispRect.X) / scale);
             int y = (int)Math.Floor((controlPoint.Y - dispRect.Y) / scale);
 
             if (clampToBounds)
             {
                 imagePoint = new Point(
-                    Math.Clamp(x, 0, Math.Max(0, _baseBitmap.Width - 1)),
-                    Math.Clamp(y, 0, Math.Max(0, _baseBitmap.Height - 1)));
+                    Math.Clamp(x, 0, Math.Max(0, _imageWidth - 1)),
+                    Math.Clamp(y, 0, Math.Max(0, _imageHeight - 1)));
                 return true;
             }
 
-            if (x < 0 || y < 0 || x >= _baseBitmap.Width || y >= _baseBitmap.Height)
+            if (x < 0 || y < 0 || x >= _imageWidth || y >= _imageHeight)
                 return false;
 
             imagePoint = new Point(x, y);
             return true;
         }
 
+        private void InvalidateBrushRegion(Point? prevCursorCtrl, Point currentCursorCtrl, int brushDiameterImgPx, int extraImgMarginPx = 0)
+        {
+            var dispRect = GetDisplayedImageRect();
+            if (dispRect.Width <= 0 || _imageWidth <= 0)
+            {
+                imageDisplayBox.Invalidate();
+                return;
+            }
+
+            float scale = dispRect.Width / _imageWidth;
+            int pad = Math.Max(14, (int)Math.Ceiling((brushDiameterImgPx * 0.5f + extraImgMarginPx) * scale) + 10);
+
+            int minX = currentCursorCtrl.X;
+            int minY = currentCursorCtrl.Y;
+            int maxX = currentCursorCtrl.X;
+            int maxY = currentCursorCtrl.Y;
+
+            if (prevCursorCtrl.HasValue)
+            {
+                minX = Math.Min(minX, prevCursorCtrl.Value.X);
+                minY = Math.Min(minY, prevCursorCtrl.Value.Y);
+                maxX = Math.Max(maxX, prevCursorCtrl.Value.X);
+                maxY = Math.Max(maxY, prevCursorCtrl.Value.Y);
+            }
+
+            var dirtyCtrlRect = Rectangle.FromLTRB(minX - pad, minY - pad, maxX + pad, maxY + pad);
+            dirtyCtrlRect.Intersect(imageDisplayBox.ClientRectangle);
+            if (!dirtyCtrlRect.IsEmpty)
+            {
+                imageDisplayBox.Invalidate(dirtyCtrlRect);
+            }
+        }
+
         private void imageDisplayBox_Paint(object sender, PaintEventArgs e)
         {
-            if (_isBlurModeActive && _blurOverlayBitmap != null && _baseBitmap != null)
+            // Zero-allocation viewport rendering when in Zoom/Scroll mode (draws only the visible clip rect!)
+            if (!fitToWindowToolStripMenuItem.Checked && _imageWidth > 0 && _imageHeight > 0 && _displayBitmap != null)
+            {
+                double proxyScale = (double)_displayBitmap.Width / _imageWidth;
+                Bitmap srcBmp = (_zoomFactor <= proxyScale * 1.15) ? _displayBitmap : (EnsureFullBitmap() ?? _displayBitmap);
+
+                Rectangle clip = e.ClipRectangle;
+                var canvasRect = new Rectangle(0, 0, imageDisplayBox.Width, imageDisplayBox.Height);
+                clip.Intersect(canvasRect);
+
+                if (clip.Width > 0 && clip.Height > 0 && canvasRect.Width > 0 && canvasRect.Height > 0)
+                {
+                    float sx = (float)srcBmp.Width / canvasRect.Width;
+                    float sy = (float)srcBmp.Height / canvasRect.Height;
+                    var srcRect = new RectangleF(clip.X * sx, clip.Y * sy, clip.Width * sx, clip.Height * sy);
+
+                    var gZoom = e.Graphics;
+                    gZoom.InterpolationMode = _zoomFactor >= 4.0
+                        ? InterpolationMode.NearestNeighbor
+                        : InterpolationMode.HighQualityBilinear;
+                    gZoom.PixelOffsetMode = PixelOffsetMode.Half;
+                    gZoom.DrawImage(srcBmp, clip, srcRect, GraphicsUnit.Pixel);
+                }
+            }
+
+            if (_isBlurModeActive && _blurOverlayBitmap != null && _imageWidth > 0)
             {
                 var dispRect = GetDisplayedImageRect();
                 if (dispRect.Width > 0 && dispRect.Height > 0)
                 {
                     var gBlur = e.Graphics;
-                    gBlur.InterpolationMode = InterpolationMode.HighQualityBicubic;
-                    gBlur.PixelOffsetMode = PixelOffsetMode.HighQuality;
-                    gBlur.DrawImage(_blurOverlayBitmap, dispRect);
+                    gBlur.InterpolationMode = InterpolationMode.HighQualityBilinear;
+                    gBlur.PixelOffsetMode = PixelOffsetMode.Half;
+
+                    // Draw only the visible clipped slice of the overlay bitmap for snappy brush response on 50MP images
+                    RectangleF clip = e.ClipRectangle;
+                    clip.Intersect(dispRect);
+                    if (clip.Width > 0 && clip.Height > 0)
+                    {
+                        float ox = (clip.X - dispRect.X) * (_blurOverlayBitmap.Width / dispRect.Width);
+                        float oy = (clip.Y - dispRect.Y) * (_blurOverlayBitmap.Height / dispRect.Height);
+                        float ow = clip.Width * (_blurOverlayBitmap.Width / dispRect.Width);
+                        float oh = clip.Height * (_blurOverlayBitmap.Height / dispRect.Height);
+                        gBlur.DrawImage(_blurOverlayBitmap, clip, new RectangleF(ox, oy, ow, oh), GraphicsUnit.Pixel);
+                    }
 
                     if (_blurCursorControlPoint.HasValue)
                     {
-                        float scale = dispRect.Width / _baseBitmap.Width;
+                        float scale = dispRect.Width / _imageWidth;
                         float displayDiameter = Math.Max(6f, _activeBlurDiameter * scale);
                         float r = displayDiameter / 2f;
                         var cursorPt = _blurCursorControlPoint.Value;
@@ -956,23 +1333,34 @@ namespace qimc
                         gBlur.DrawEllipse(innerPen, ringRect);
                     }
                 }
+                DrawBusyOverlay(e.Graphics);
                 return;
             }
 
-            if (_isPaintModeActive && _paintLayerBitmap != null && _baseBitmap != null)
+            if (_isPaintModeActive && _paintLayerBitmap != null && _imageWidth > 0)
             {
                 var dispRect = GetDisplayedImageRect();
                 if (dispRect.Width > 0 && dispRect.Height > 0)
                 {
                     var gPaint = e.Graphics;
-                    gPaint.InterpolationMode = InterpolationMode.HighQualityBicubic;
-                    gPaint.PixelOffsetMode = PixelOffsetMode.HighQuality;
-                    gPaint.DrawImage(_paintLayerBitmap, dispRect);
+                    gPaint.InterpolationMode = InterpolationMode.HighQualityBilinear;
+                    gPaint.PixelOffsetMode = PixelOffsetMode.Half;
+
+                    RectangleF clip = e.ClipRectangle;
+                    clip.Intersect(dispRect);
+                    if (clip.Width > 0 && clip.Height > 0)
+                    {
+                        float ox = (clip.X - dispRect.X) * (_paintLayerBitmap.Width / dispRect.Width);
+                        float oy = (clip.Y - dispRect.Y) * (_paintLayerBitmap.Height / dispRect.Height);
+                        float ow = clip.Width * (_paintLayerBitmap.Width / dispRect.Width);
+                        float oh = clip.Height * (_paintLayerBitmap.Height / dispRect.Height);
+                        gPaint.DrawImage(_paintLayerBitmap, clip, new RectangleF(ox, oy, ow, oh), GraphicsUnit.Pixel);
+                    }
 
                     // Draw live scaled circular brush size indicator at cursor
                     if (_paintCursorControlPoint.HasValue)
                     {
-                        float scale = dispRect.Width / _baseBitmap.Width;
+                        float scale = dispRect.Width / _imageWidth;
                         float displayDiameter = Math.Max(4f, _activeBrushThickness * scale);
                         float r = displayDiameter / 2f;
                         var cursorPt = _paintCursorControlPoint.Value;
@@ -985,11 +1373,16 @@ namespace qimc
                         gPaint.DrawEllipse(innerPen, ringRect);
                     }
                 }
+                DrawBusyOverlay(e.Graphics);
                 return;
             }
 
-            if (!_isCaptionPreviewActive || _captionPreviewBitmap == null || _baseBitmap == null)
+            if (!_isCaptionPreviewActive || _captionPreviewBitmap == null || _imageWidth <= 0)
+            {
+                DrawFolderNavigationHint(e.Graphics);
+                DrawBusyOverlay(e.Graphics);
                 return;
+            }
 
             var targetRect = GetCaptionControlRect();
             if (targetRect.Width <= 0 || targetRect.Height <= 0)
@@ -1031,13 +1424,113 @@ namespace qimc
             }
         }
 
-        private void ClampCaptionLocation()
+        private void DrawFolderNavigationHint(Graphics g)
         {
-            if (_baseBitmap == null || _captionPreviewBitmap == null)
+            if (_folderHintOpacity <= 0.01f || string.IsNullOrEmpty(_folderHintText))
                 return;
 
-            int maxX = Math.Max(0, _baseBitmap.Width - _captionPreviewBitmap.Width);
-            int maxY = Math.Max(0, _baseBitmap.Height - _captionPreviewBitmap.Height);
+            // Anchor pill cleanly inside the currently visible portion of the canvas
+            int viewLeft = imageDisplayBox.Dock == DockStyle.Fill ? 0 : -panel1.AutoScrollPosition.X;
+            int viewTop = imageDisplayBox.Dock == DockStyle.Fill ? 0 : -panel1.AutoScrollPosition.Y;
+            int viewWidth = imageDisplayBox.Dock == DockStyle.Fill ? imageDisplayBox.ClientSize.Width : panel1.ClientSize.Width;
+            int viewHeight = imageDisplayBox.Dock == DockStyle.Fill ? imageDisplayBox.ClientSize.Height : panel1.ClientSize.Height;
+
+            if (viewWidth < 220 || viewHeight < 80)
+                return;
+
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+
+            using var font = ModernTheme.CreateFont(9.5f, FontStyle.Regular);
+            var textSize = g.MeasureString(_folderHintText, font);
+            float padX = 18f;
+            float padY = 9f;
+            float pillW = Math.Min(viewWidth - 24f, textSize.Width + padX * 2f);
+            float pillH = textSize.Height + padY * 2f;
+            float pillX = viewLeft + (viewWidth - pillW) / 2f;
+            float pillY = viewTop + viewHeight - pillH - 22f;
+
+            var pillRect = new RectangleF(pillX, pillY, pillW, pillH);
+            float radius = pillH / 2f;
+
+            using var path = new GraphicsPath();
+            path.AddArc(pillRect.X, pillRect.Y, radius * 2f, radius * 2f, 180, 90);
+            path.AddArc(pillRect.Right - radius * 2f, pillRect.Y, radius * 2f, radius * 2f, 270, 90);
+            path.AddArc(pillRect.Right - radius * 2f, pillRect.Bottom - radius * 2f, radius * 2f, radius * 2f, 0, 90);
+            path.AddArc(pillRect.X, pillRect.Bottom - radius * 2f, radius * 2f, radius * 2f, 90, 90);
+            path.CloseFigure();
+
+            int bgAlpha = Math.Clamp((int)Math.Round(225 * _folderHintOpacity), 0, 255);
+            int borderAlpha = Math.Clamp((int)Math.Round(190 * _folderHintOpacity), 0, 255);
+            int textAlpha = Math.Clamp((int)Math.Round(255 * _folderHintOpacity), 0, 255);
+
+            using var bgBrush = new SolidBrush(Color.FromArgb(bgAlpha, 20, 24, 32));
+            using var borderPen = new Pen(Color.FromArgb(borderAlpha, ModernTheme.Accent), 1.25f);
+            using var textBrush = new SolidBrush(Color.FromArgb(textAlpha, ModernTheme.TextPrimary));
+            using var sf = new StringFormat
+            {
+                Alignment = StringAlignment.Center,
+                LineAlignment = StringAlignment.Center,
+                Trimming = StringTrimming.EllipsisCharacter,
+                FormatFlags = StringFormatFlags.NoWrap
+            };
+
+            g.FillPath(bgBrush, path);
+            g.DrawPath(borderPen, path);
+            g.DrawString(_folderHintText, font, textBrush, pillRect, sf);
+        }
+
+        private void DrawBusyOverlay(Graphics g)
+        {
+            if (!_isBusy || string.IsNullOrEmpty(_busyMessage))
+                return;
+
+            int viewLeft = imageDisplayBox.Dock == DockStyle.Fill ? 0 : -panel1.AutoScrollPosition.X;
+            int viewTop = imageDisplayBox.Dock == DockStyle.Fill ? 0 : -panel1.AutoScrollPosition.Y;
+            int viewWidth = imageDisplayBox.Dock == DockStyle.Fill ? imageDisplayBox.ClientSize.Width : panel1.ClientSize.Width;
+            int viewHeight = imageDisplayBox.Dock == DockStyle.Fill ? imageDisplayBox.ClientSize.Height : panel1.ClientSize.Height;
+
+            if (viewWidth < 120 || viewHeight < 60)
+                return;
+
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+
+            using var font = ModernTheme.CreateFont(10.5f, FontStyle.Bold);
+            var textSize = g.MeasureString(_busyMessage, font);
+            float pillW = Math.Max(150f, textSize.Width + 44f);
+            float pillH = textSize.Height + 22f;
+            var pillRect = new RectangleF(
+                viewLeft + (viewWidth - pillW) / 2f,
+                viewTop + (viewHeight - pillH) / 2f,
+                pillW,
+                pillH);
+
+            float radius = pillH / 2f;
+            using var path = new GraphicsPath();
+            path.AddArc(pillRect.X, pillRect.Y, radius * 2f, radius * 2f, 180, 90);
+            path.AddArc(pillRect.Right - radius * 2f, pillRect.Y, radius * 2f, radius * 2f, 270, 90);
+            path.AddArc(pillRect.Right - radius * 2f, pillRect.Bottom - radius * 2f, radius * 2f, radius * 2f, 0, 90);
+            path.AddArc(pillRect.X, pillRect.Bottom - radius * 2f, radius * 2f, radius * 2f, 90, 90);
+            path.CloseFigure();
+
+            using var bgBrush = new SolidBrush(Color.FromArgb(230, 18, 22, 30));
+            using var borderPen = new Pen(ModernTheme.Accent, 1.5f);
+            using var textBrush = new SolidBrush(ModernTheme.TextPrimary);
+            using var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
+
+            g.FillPath(bgBrush, path);
+            g.DrawPath(borderPen, path);
+            g.DrawString(_busyMessage, font, textBrush, pillRect, sf);
+        }
+
+        private void ClampCaptionLocation()
+        {
+            if (_imageWidth <= 0 || _imageHeight <= 0 || _captionPreviewBitmap == null)
+                return;
+
+            int maxX = Math.Max(0, _imageWidth - _captionPreviewBitmap.Width);
+            int maxY = Math.Max(0, _imageHeight - _captionPreviewBitmap.Height);
             _captionImageLocation = new Point(
                 Math.Clamp(_captionImageLocation.X, 0, maxX),
                 Math.Clamp(_captionImageLocation.Y, 0, maxY));
@@ -1054,6 +1547,9 @@ namespace qimc
 
         private void imageDisplayBox_MouseDown(object sender, MouseEventArgs e)
         {
+            if (_isBusy)
+                return;
+
             if (_isBlurModeActive && _blurWorkingBitmap != null && _blurOverlayBitmap != null)
             {
                 ActiveControl = null;
@@ -1061,7 +1557,8 @@ namespace qimc
                 {
                     if (TryMapControlPointToImagePoint(e.Location, out Point imgPt, clampToBounds: true))
                     {
-                        PushBlurStrokeSnapshot();
+                        BeginBlurStrokeSnapshot();
+                        CaptureBlurTilesForSegment(imgPt, imgPt);
                         _isBlurringStroke = true;
                         _lastBlurImagePoint = imgPt;
                         _blurHasStrokes = true;
@@ -1086,7 +1583,7 @@ namespace qimc
                                 _activeBlurStrength,
                                 _activeBlurThreshold);
                         }
-                        imageDisplayBox.Invalidate();
+                        InvalidateBrushRegion(_blurCursorControlPoint, e.Location, _activeBlurDiameter, _isPixelateSubMode ? _activePixelateBlockSize : _activeBlurStrength);
                     }
                 }
                 return;
@@ -1099,20 +1596,21 @@ namespace qimc
                 {
                     if (TryMapControlPointToImagePoint(e.Location, out Point imgPt, clampToBounds: true))
                     {
-                        PushPaintStrokeSnapshot();
+                        BeginPaintStrokeSnapshot();
+                        CapturePaintTilesForSegment(imgPt, imgPt);
                         _isPaintingStroke = true;
                         _lastPaintImagePoint = imgPt;
                         _paintHasStrokes = true;
                         PaintBrushEngine.DrawStrokeSegment(_paintLayerGraphics, imgPt, imgPt, _activeBrushType, _activeBrushColor, _activeBrushThickness);
-                        imageDisplayBox.Invalidate();
+                        InvalidateBrushRegion(_paintCursorControlPoint, e.Location, _activeBrushThickness, 8);
                     }
                 }
-                else if (e.Button == MouseButtons.Right && _baseBitmap != null)
+                else if (e.Button == MouseButtons.Right && Globals.myImage != null)
                 {
-                    // Quick eyedropper: right-click picks brush colour from image
+                    // Quick eyedropper: right-click picks brush colour directly from Q16 image
                     if (TryMapControlPointToImagePoint(e.Location, out Point imgPt))
                     {
-                        SetActiveBrushColor(_baseBitmap.GetPixel(imgPt.X, imgPt.Y));
+                        SetActiveBrushColor(ImagePerformanceHelpers.SamplePixelColor(Globals.myImage, imgPt.X, imgPt.Y));
                     }
                 }
                 return;
@@ -1149,7 +1647,7 @@ namespace qimc
                 return;
             }
 
-            if (e.Button == MouseButtons.Left && !fitToWindowToolStripMenuItem.Checked && imageDisplayBox.SizeMode == PictureBoxSizeMode.AutoSize)
+            if (e.Button == MouseButtons.Left && !fitToWindowToolStripMenuItem.Checked)
             {
                 var container = imageDisplayBox.Parent;
                 if (container is ScrollableControl && (imageDisplayBox.Width > container.Width || imageDisplayBox.Height > container.Height))
@@ -1159,11 +1657,11 @@ namespace qimc
                     imageDisplayBox.Cursor = Cursors.Hand;
                 }
             }
-            else if (e.Button == MouseButtons.Right && _baseBitmap != null)
+            else if (e.Button == MouseButtons.Right && Globals.myImage != null)
             {
                 if (TryMapControlPointToImagePoint(e.Location, out Point imgPt))
                 {
-                    Color pixelColor = _baseBitmap.GetPixel(imgPt.X, imgPt.Y);
+                    Color pixelColor = ImagePerformanceHelpers.SamplePixelColor(Globals.myImage, imgPt.X, imgPt.Y);
                     if (Application.OpenForms["ImageAdjustments"] is ImageAdjustments imageAdjustments)
                     {
                         imageAdjustments.SetPickedColor(pixelColor, ModifierKeys.HasFlag(Keys.Shift));
@@ -1174,13 +1672,18 @@ namespace qimc
 
         private void imageDisplayBox_MouseMove(object sender, MouseEventArgs e)
         {
+            if (_isBusy)
+                return;
+
             if (_isBlurModeActive && _blurWorkingBitmap != null && _blurOverlayBitmap != null)
             {
+                var prevCursor = _blurCursorControlPoint;
                 _blurCursorControlPoint = e.Location;
                 if (_isBlurringStroke && e.Button == MouseButtons.Left)
                 {
                     if (TryMapControlPointToImagePoint(e.Location, out Point imgPt, clampToBounds: true))
                     {
+                        CaptureBlurTilesForSegment(_lastBlurImagePoint, imgPt);
                         if (_isPixelateSubMode)
                         {
                             BlurBrushEngine.ApplyPixelateStroke(
@@ -1205,22 +1708,24 @@ namespace qimc
                         _lastBlurImagePoint = imgPt;
                     }
                 }
-                imageDisplayBox.Invalidate();
+                InvalidateBrushRegion(prevCursor, e.Location, _activeBlurDiameter, _isPixelateSubMode ? _activePixelateBlockSize : _activeBlurStrength);
                 return;
             }
 
             if (_isPaintModeActive && _paintLayerBitmap != null && _paintLayerGraphics != null)
             {
+                var prevCursor = _paintCursorControlPoint;
                 _paintCursorControlPoint = e.Location;
                 if (_isPaintingStroke && e.Button == MouseButtons.Left)
                 {
                     if (TryMapControlPointToImagePoint(e.Location, out Point imgPt, clampToBounds: true))
                     {
+                        CapturePaintTilesForSegment(_lastPaintImagePoint, imgPt);
                         PaintBrushEngine.DrawStrokeSegment(_paintLayerGraphics, _lastPaintImagePoint, imgPt, _activeBrushType, _activeBrushColor, _activeBrushThickness);
                         _lastPaintImagePoint = imgPt;
                     }
                 }
-                imageDisplayBox.Invalidate();
+                InvalidateBrushRegion(prevCursor, e.Location, _activeBrushThickness, 8);
                 return;
             }
 
@@ -1263,12 +1768,14 @@ namespace qimc
             if (_isBlurringStroke && e.Button == MouseButtons.Left)
             {
                 _isBlurringStroke = false;
+                CommitBlurStrokeSnapshot();
                 return;
             }
 
             if (_isPaintingStroke && e.Button == MouseButtons.Left)
             {
                 _isPaintingStroke = false;
+                CommitPaintStrokeSnapshot();
                 return;
             }
 
@@ -1409,10 +1916,131 @@ namespace qimc
         private void prevImageToolStripMenuItem_Click(object sender, EventArgs e) => NavigateFolderImage(-1);
         private void nextImageToolStripMenuItem_Click(object sender, EventArgs e) => NavigateFolderImage(1);
 
-        private void NavigateFolderImage(int delta)
+        private void CancelAndClearPreload()
         {
-            var siblings = ImageFormatCatalog.GetSiblingImages(Globals.originalFilename);
+            CancellationTokenSource oldCts;
+            MagickImage oldImg;
+            Bitmap oldBmp;
+            lock (_preloadLock)
+            {
+                oldCts = _preloadCts;
+                _preloadCts = null;
+                oldImg = _preloadedImage;
+                _preloadedImage = null;
+                oldBmp = _preloadedDisplayBitmap;
+                _preloadedDisplayBitmap = null;
+                _preloadedPath = null;
+            }
+            try { oldCts?.Cancel(); } catch { }
+            oldCts?.Dispose();
+            oldImg?.Dispose();
+            oldBmp?.Dispose();
+        }
+
+        private bool TryTakePreloaded(string targetPath, out MagickImage image, out Bitmap displayBitmap)
+        {
+            lock (_preloadLock)
+            {
+                if (_preloadedImage != null && _preloadedDisplayBitmap != null &&
+                    !string.IsNullOrEmpty(_preloadedPath) &&
+                    string.Equals(Path.GetFullPath(_preloadedPath), Path.GetFullPath(targetPath), StringComparison.OrdinalIgnoreCase))
+                {
+                    image = _preloadedImage;
+                    displayBitmap = _preloadedDisplayBitmap;
+                    _preloadedImage = null;
+                    _preloadedDisplayBitmap = null;
+                    _preloadedPath = null;
+                    return true;
+                }
+            }
+            image = null;
+            displayBitmap = null;
+            return false;
+        }
+
+        private void StartBackgroundPreloadForCurrentFolder(int direction)
+        {
+            CancelAndClearPreload();
+
+            if (IsDisposed || string.IsNullOrEmpty(Globals.originalFilename))
+                return;
+
+            // Avoid extra memory pressure when browsing giant >24MP photos
+            if (ImagePerformanceHelpers.EstimatePixelMemoryBytes(Globals.myImage) > MaxPreloadImageBytes)
+                return;
+
+            var siblings = GetCachedSiblingImages();
             if (siblings.Count <= 1)
+                return;
+
+            string currentFull = Path.GetFullPath(Globals.originalFilename);
+            int idx = siblings.FindIndex(f => string.Equals(Path.GetFullPath(f), currentFull, StringComparison.OrdinalIgnoreCase));
+            if (idx < 0)
+                idx = 0;
+
+            int nextIdx = (idx + (direction >= 0 ? 1 : -1) + siblings.Count) % siblings.Count;
+            string preloadPath = siblings[nextIdx];
+
+            var cts = new CancellationTokenSource();
+            lock (_preloadLock)
+            {
+                _preloadCts = cts;
+            }
+            var token = cts.Token;
+
+            _ = Task.Run(() =>
+            {
+                MagickImage img = null;
+                Bitmap proxy = null;
+                try
+                {
+                    token.ThrowIfCancellationRequested();
+                    img = ImageFormatCatalog.LoadImage(preloadPath);
+                    token.ThrowIfCancellationRequested();
+                    if (ImagePerformanceHelpers.EstimatePixelMemoryBytes(img) > MaxPreloadImageBytes)
+                    {
+                        img.Dispose();
+                        return;
+                    }
+                    img.AutoOrient();
+                    token.ThrowIfCancellationRequested();
+                    proxy = ImagePerformanceHelpers.CreateDisplayBitmap(img);
+                    token.ThrowIfCancellationRequested();
+
+                    lock (_preloadLock)
+                    {
+                        if (token.IsCancellationRequested || !ReferenceEquals(_preloadCts, cts))
+                        {
+                            proxy.Dispose();
+                            img.Dispose();
+                            return;
+                        }
+                        _preloadedImage?.Dispose();
+                        _preloadedDisplayBitmap?.Dispose();
+                        _preloadedPath = preloadPath;
+                        _preloadedImage = img;
+                        _preloadedDisplayBitmap = proxy;
+                        img = null;
+                        proxy = null;
+                    }
+                }
+                catch
+                {
+                    proxy?.Dispose();
+                    img?.Dispose();
+                }
+            }, token);
+        }
+
+        private async void NavigateFolderImage(int delta)
+        {
+            if (_isBusy)
+                return;
+
+            DismissFolderNavigationHint();
+
+            var siblings = GetCachedSiblingImages();
+            if (siblings.Count <= 1 || string.IsNullOrEmpty(Globals.originalFilename))
                 return;
 
             string currentFull = Path.GetFullPath(Globals.originalFilename);
@@ -1426,11 +2054,41 @@ namespace qimc
             if (!ConfirmUnsavedChangesBeforeLeaving())
                 return;
 
-            Cursor.Current = Cursors.WaitCursor;
+            if (TryTakePreloaded(nextPath, out var preloadedImg, out var preloadedBmp))
+            {
+                ClearActiveOverlay();
+                _editsFromOriginal = 0;
+                _originalEvictedFromUndo = false;
+                _hasUnsavedChanges = false;
+                _hasSavedSinceOpen = false;
+                ClearUndoHistory();
+
+                Globals.originalFilename = nextPath;
+                Globals.SetImage(preloadedImg);
+                RefreshFromMagickImage(resetZoom: true, prebuiltDisplayBitmap: preloadedBmp);
+                UpdateModificationState();
+                StartBackgroundPreloadForCurrentFolder(delta);
+                return;
+            }
+
+            CancelAndClearPreload();
+            SetBusy(true, $"Loading {Path.GetFileName(nextPath)}...");
             try
             {
-                var loaded = ImageFormatCatalog.LoadImage(nextPath);
-                loaded.AutoOrient();
+                var (loaded, proxy) = await Task.Run(() =>
+                {
+                    var img = ImageFormatCatalog.LoadImage(nextPath);
+                    img.AutoOrient();
+                    var bmp = ImagePerformanceHelpers.CreateDisplayBitmap(img);
+                    return (img, bmp);
+                });
+
+                if (IsDisposed)
+                {
+                    proxy?.Dispose();
+                    loaded?.Dispose();
+                    return;
+                }
 
                 ClearActiveOverlay();
                 _editsFromOriginal = 0;
@@ -1441,8 +2099,9 @@ namespace qimc
 
                 Globals.originalFilename = nextPath;
                 Globals.SetImage(loaded);
-                RefreshFromMagickImage(resetZoom: true);
+                RefreshFromMagickImage(resetZoom: true, prebuiltDisplayBitmap: proxy);
                 UpdateModificationState();
+                StartBackgroundPreloadForCurrentFolder(delta);
             }
             catch (Exception ex)
             {
@@ -1450,7 +2109,7 @@ namespace qimc
             }
             finally
             {
-                Cursor.Current = Cursors.Default;
+                SetBusy(false);
             }
         }
 
@@ -1579,19 +2238,36 @@ namespace qimc
             });
         }
 
-        private void toolStripMenuItem2_Click(object sender, EventArgs e)
+        private async void toolStripMenuItem2_Click(object sender, EventArgs e)
         {
+            if (_isBusy)
+                return;
+
             if (string.IsNullOrEmpty(Globals.originalFilename) || !File.Exists(Globals.originalFilename))
             {
                 MessageBox.Show("Original image file could not be found.", "Revert Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            Cursor.Current = Cursors.WaitCursor;
+            string path = Globals.originalFilename;
+            SetBusy(true, "Reverting...");
             try
             {
-                var reloaded = ImageFormatCatalog.LoadImage(Globals.originalFilename);
-                reloaded.AutoOrient();
+                var (reloaded, proxy) = await Task.Run(() =>
+                {
+                    var img = ImageFormatCatalog.LoadImage(path);
+                    img.AutoOrient();
+                    var bmp = ImagePerformanceHelpers.CreateDisplayBitmap(img);
+                    return (img, bmp);
+                });
+
+                if (IsDisposed)
+                {
+                    proxy?.Dispose();
+                    reloaded?.Dispose();
+                    return;
+                }
+
                 ClearActiveOverlay();
                 _editsFromOriginal = 0;
                 _originalEvictedFromUndo = false;
@@ -1599,7 +2275,7 @@ namespace qimc
                 _hasSavedSinceOpen = false;
                 ClearUndoHistory();
                 Globals.SetImage(reloaded);
-                RefreshFromMagickImage(resetZoom: true);
+                RefreshFromMagickImage(resetZoom: true, prebuiltDisplayBitmap: proxy);
                 UpdateModificationState();
             }
             catch (Exception ex)
@@ -1608,7 +2284,7 @@ namespace qimc
             }
             finally
             {
-                Cursor.Current = Cursors.Default;
+                SetBusy(false);
             }
         }
 
@@ -1851,42 +2527,68 @@ namespace qimc
 
         private void ClearPaintStrokeHistory()
         {
-            foreach (var bmp in _paintStrokeUndoStack)
+            _activePaintStrokeSnapshot?.Dispose();
+            _activePaintStrokeSnapshot = null;
+
+            foreach (var snap in _paintStrokeUndoStack)
             {
-                bmp.Dispose();
+                snap.Dispose();
             }
             _paintStrokeUndoStack.Clear();
             UpdatePaintUndoButton();
         }
 
-        private void PushPaintStrokeSnapshot()
+        private void BeginPaintStrokeSnapshot()
         {
-            if (_paintLayerBitmap == null)
+            _activePaintStrokeSnapshot?.Dispose();
+            _activePaintStrokeSnapshot = new TiledStrokeSnapshot();
+        }
+
+        private void CapturePaintTilesForSegment(Point from, Point to)
+        {
+            if (_activePaintStrokeSnapshot == null || _paintLayerBitmap == null)
                 return;
 
-            _paintStrokeUndoStack.AddLast((Bitmap)_paintLayerBitmap.Clone());
-            while (_paintStrokeUndoStack.Count > MaxPaintStrokeUndos)
+            int pad = Math.Max(8, _activeBrushThickness + 8);
+            int left = Math.Min(from.X, to.X) - pad;
+            int top = Math.Min(from.Y, to.Y) - pad;
+            int right = Math.Max(from.X, to.X) + pad;
+            int bottom = Math.Max(from.Y, to.Y) + pad;
+            _activePaintStrokeSnapshot.CaptureRegion(_paintLayerBitmap, Rectangle.FromLTRB(left, top, right, bottom));
+        }
+
+        private void CommitPaintStrokeSnapshot()
+        {
+            if (_activePaintStrokeSnapshot == null)
+                return;
+
+            if (_activePaintStrokeSnapshot.HasCapturedTiles)
             {
-                var oldest = _paintStrokeUndoStack.First.Value;
-                _paintStrokeUndoStack.RemoveFirst();
-                oldest.Dispose();
+                _paintStrokeUndoStack.AddLast(_activePaintStrokeSnapshot);
+                while (_paintStrokeUndoStack.Count > MaxPaintStrokeUndos)
+                {
+                    var oldest = _paintStrokeUndoStack.First.Value;
+                    _paintStrokeUndoStack.RemoveFirst();
+                    oldest.Dispose();
+                }
             }
+            else
+            {
+                _activePaintStrokeSnapshot.Dispose();
+            }
+            _activePaintStrokeSnapshot = null;
             UpdatePaintUndoButton();
         }
 
         private void UndoLastPaintStroke()
         {
-            if (_paintStrokeUndoStack.Count == 0 || !_isPaintModeActive)
+            if (_paintStrokeUndoStack.Count == 0 || !_isPaintModeActive || _paintLayerBitmap == null)
                 return;
 
-            var previousLayer = _paintStrokeUndoStack.Last.Value;
+            using var snapshot = _paintStrokeUndoStack.Last.Value;
             _paintStrokeUndoStack.RemoveLast();
 
-            _paintLayerGraphics?.Dispose();
-            _paintLayerBitmap?.Dispose();
-
-            _paintLayerBitmap = previousLayer;
-            _paintLayerGraphics = Graphics.FromImage(_paintLayerBitmap);
+            snapshot.RestoreTo(_paintLayerBitmap);
             _paintHasStrokes = _paintStrokeUndoStack.Count > 0;
 
             UpdatePaintUndoButton();
@@ -1925,12 +2627,12 @@ namespace qimc
 
         private void paintbrushToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            if (Globals.myImage == null || _baseBitmap == null)
+            if (_isBusy || Globals.myImage == null || _imageWidth <= 0 || _imageHeight <= 0)
                 return;
 
             ClearActiveOverlay();
 
-            _paintLayerBitmap = new Bitmap(_baseBitmap.Width, _baseBitmap.Height, PixelFormat.Format32bppArgb);
+            _paintLayerBitmap = new Bitmap(_imageWidth, _imageHeight, PixelFormat.Format32bppArgb);
             _paintLayerGraphics = Graphics.FromImage(_paintLayerBitmap);
             _paintLayerGraphics.Clear(Color.Transparent);
             _isPaintModeActive = true;
@@ -2132,10 +2834,12 @@ namespace qimc
             };
             clearButton.Click += (s, args) =>
             {
-                if (_paintLayerGraphics == null)
+                if (_paintLayerGraphics == null || _paintLayerBitmap == null)
                     return;
 
-                PushPaintStrokeSnapshot();
+                BeginPaintStrokeSnapshot();
+                _activePaintStrokeSnapshot.CaptureRegion(_paintLayerBitmap, new Rectangle(0, 0, _paintLayerBitmap.Width, _paintLayerBitmap.Height));
+                CommitPaintStrokeSnapshot();
                 _paintLayerGraphics.Clear(Color.Transparent);
                 _paintHasStrokes = false;
                 imageDisplayBox.Invalidate();
@@ -2144,38 +2848,49 @@ namespace qimc
             var cancelButton = new ToolStripButton("Cancel");
             cancelButton.Click += (s, args) => ClearActiveOverlay();
 
-            applyButton.Click += (s, args) =>
+            applyButton.Click += async (s, args) =>
             {
+                if (_isBusy)
+                    return;
+
+                if (!_paintHasStrokes || _paintLayerBitmap == null)
+                {
+                    ClearActiveOverlay();
+                    return;
+                }
+
+                SetBusy(true, "Applying painting...");
                 try
                 {
-                    if (!_paintHasStrokes || _paintLayerBitmap == null)
+                    using var ms = new MemoryStream();
+                    _paintLayerBitmap.Save(ms, ImageFormat.Png);
+                    byte[] overlayPng = ms.ToArray();
+
+                    PushUndoState();
+                    var img = Globals.myImage;
+                    var proxy = await Task.Run(() =>
                     {
-                        ClearActiveOverlay();
+                        using var paintOverlay = new MagickImage(overlayPng);
+                        img.Composite(paintOverlay, CompositeOperator.Over);
+                        return ImagePerformanceHelpers.CreateDisplayBitmap(img);
+                    });
+
+                    if (IsDisposed)
+                    {
+                        proxy?.Dispose();
                         return;
                     }
 
-                    Cursor.Current = Cursors.WaitCursor;
-                    try
-                    {
-                        using var ms = new MemoryStream();
-                        _paintLayerBitmap.Save(ms, ImageFormat.Png);
-                        ms.Position = 0;
-
-                        using var paintOverlay = new MagickImage(ms);
-                        PushUndoState();
-                        Globals.myImage.Composite(paintOverlay, CompositeOperator.Over);
-                    }
-                    finally
-                    {
-                        Cursor.Current = Cursors.Default;
-                    }
-
                     ClearActiveOverlay();
-                    RefreshFromMagickImage();
+                    RefreshFromMagickImage(prebuiltDisplayBitmap: proxy);
                 }
                 catch (Exception ex)
                 {
                     MessageBox.Show($"Error applying painting: {ex.Message}", "Paint Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+                finally
+                {
+                    SetBusy(false);
                 }
             };
 
@@ -2221,6 +2936,11 @@ namespace qimc
 
         private void ClearBlurStrokeHistory()
         {
+            _activeBlurWorkingSnapshot?.Dispose();
+            _activeBlurWorkingSnapshot = null;
+            _activeBlurOverlaySnapshot?.Dispose();
+            _activeBlurOverlaySnapshot = null;
+
             foreach (var entry in _blurStrokeUndoStack)
             {
                 entry.Working.Dispose();
@@ -2230,35 +2950,73 @@ namespace qimc
             UpdateBlurUndoButton();
         }
 
-        private void PushBlurStrokeSnapshot()
+        private void BeginBlurStrokeSnapshot()
         {
-            if (_blurWorkingBitmap == null || _blurOverlayBitmap == null)
+            _activeBlurWorkingSnapshot?.Dispose();
+            _activeBlurOverlaySnapshot?.Dispose();
+            _activeBlurWorkingSnapshot = new TiledStrokeSnapshot();
+            _activeBlurOverlaySnapshot = new TiledStrokeSnapshot();
+        }
+
+        private void CaptureBlurTilesForSegment(Point from, Point to)
+        {
+            if (_activeBlurWorkingSnapshot == null || _activeBlurOverlaySnapshot == null || _blurWorkingBitmap == null || _blurOverlayBitmap == null)
                 return;
 
-            _blurStrokeUndoStack.AddLast(((Bitmap)_blurWorkingBitmap.Clone(), (Bitmap)_blurOverlayBitmap.Clone()));
-            while (_blurStrokeUndoStack.Count > MaxPaintStrokeUndos)
+            int pad = (_activeBlurDiameter / 2) + Math.Max(_activeBlurStrength, _activePixelateBlockSize) + 12;
+            int left = Math.Min(from.X, to.X) - pad;
+            int top = Math.Min(from.Y, to.Y) - pad;
+            int right = Math.Max(from.X, to.X) + pad;
+            int bottom = Math.Max(from.Y, to.Y) + pad;
+            var rect = Rectangle.FromLTRB(left, top, right, bottom);
+
+            if (!_isPixelateSubMode)
             {
-                var oldest = _blurStrokeUndoStack.First.Value;
-                _blurStrokeUndoStack.RemoveFirst();
-                oldest.Working.Dispose();
-                oldest.Overlay.Dispose();
+                _activeBlurWorkingSnapshot.CaptureRegion(_blurWorkingBitmap, rect);
             }
+            _activeBlurOverlaySnapshot.CaptureRegion(_blurOverlayBitmap, rect);
+        }
+
+        private void CommitBlurStrokeSnapshot()
+        {
+            if (_activeBlurWorkingSnapshot == null || _activeBlurOverlaySnapshot == null)
+                return;
+
+            if (_activeBlurOverlaySnapshot.HasCapturedTiles || _activeBlurWorkingSnapshot.HasCapturedTiles)
+            {
+                _blurStrokeUndoStack.AddLast((_activeBlurWorkingSnapshot, _activeBlurOverlaySnapshot));
+                while (_blurStrokeUndoStack.Count > MaxPaintStrokeUndos)
+                {
+                    var oldest = _blurStrokeUndoStack.First.Value;
+                    _blurStrokeUndoStack.RemoveFirst();
+                    oldest.Working.Dispose();
+                    oldest.Overlay.Dispose();
+                }
+            }
+            else
+            {
+                _activeBlurWorkingSnapshot.Dispose();
+                _activeBlurOverlaySnapshot.Dispose();
+            }
+
+            _activeBlurWorkingSnapshot = null;
+            _activeBlurOverlaySnapshot = null;
             UpdateBlurUndoButton();
         }
 
         private void UndoLastBlurStroke()
         {
-            if (_blurStrokeUndoStack.Count == 0 || !_isBlurModeActive)
+            if (_blurStrokeUndoStack.Count == 0 || !_isBlurModeActive || _blurWorkingBitmap == null || _blurOverlayBitmap == null)
                 return;
 
             var previous = _blurStrokeUndoStack.Last.Value;
             _blurStrokeUndoStack.RemoveLast();
 
-            _blurWorkingBitmap?.Dispose();
-            _blurOverlayBitmap?.Dispose();
+            previous.Working.RestoreTo(_blurWorkingBitmap);
+            previous.Overlay.RestoreTo(_blurOverlayBitmap);
+            previous.Working.Dispose();
+            previous.Overlay.Dispose();
 
-            _blurWorkingBitmap = previous.Working;
-            _blurOverlayBitmap = previous.Overlay;
             _blurHasStrokes = _blurStrokeUndoStack.Count > 0;
 
             UpdateBlurUndoButton();
@@ -2289,22 +3047,31 @@ namespace qimc
 
         private void StartBlurOrPixelateMode(bool pixelateMode)
         {
-            if (Globals.myImage == null || _baseBitmap == null)
+            if (_isBusy || Globals.myImage == null || _imageWidth <= 0 || _imageHeight <= 0)
                 return;
 
             ClearActiveOverlay();
 
             // Working bitmap starts as 32bpp copy of the current image; overlay stores only brushed pixels
-            _blurWorkingBitmap = new Bitmap(_baseBitmap.Width, _baseBitmap.Height, PixelFormat.Format32bppArgb);
-            using (var gInit = Graphics.FromImage(_blurWorkingBitmap))
+            Cursor.Current = Cursors.WaitCursor;
+            try
             {
-                gInit.DrawImage(_baseBitmap, 0, 0, _baseBitmap.Width, _baseBitmap.Height);
-            }
+                var fullSource = EnsureFullBitmap();
+                _blurWorkingBitmap = new Bitmap(_imageWidth, _imageHeight, PixelFormat.Format32bppArgb);
+                using (var gInit = Graphics.FromImage(_blurWorkingBitmap))
+                {
+                    gInit.DrawImage(fullSource, 0, 0, _imageWidth, _imageHeight);
+                }
 
-            _blurOverlayBitmap = new Bitmap(_baseBitmap.Width, _baseBitmap.Height, PixelFormat.Format32bppArgb);
-            using (var gOver = Graphics.FromImage(_blurOverlayBitmap))
+                _blurOverlayBitmap = new Bitmap(_imageWidth, _imageHeight, PixelFormat.Format32bppArgb);
+                using (var gOver = Graphics.FromImage(_blurOverlayBitmap))
+                {
+                    gOver.Clear(Color.Transparent);
+                }
+            }
+            finally
             {
-                gOver.Clear(Color.Transparent);
+                Cursor.Current = Cursors.Default;
             }
 
             _isBlurModeActive = true;
@@ -2471,10 +3238,20 @@ namespace qimc
                 if (_blurWorkingBitmap == null || _blurOverlayBitmap == null)
                     return;
 
-                PushBlurStrokeSnapshot();
-                using (var gW = Graphics.FromImage(_blurWorkingBitmap))
+                BeginBlurStrokeSnapshot();
+                var fullRect = new Rectangle(0, 0, _blurWorkingBitmap.Width, _blurWorkingBitmap.Height);
+                if (!pixelateMode)
                 {
-                    gW.DrawImage(_baseBitmap, 0, 0, _baseBitmap.Width, _baseBitmap.Height);
+                    _activeBlurWorkingSnapshot.CaptureRegion(_blurWorkingBitmap, fullRect);
+                }
+                _activeBlurOverlaySnapshot.CaptureRegion(_blurOverlayBitmap, fullRect);
+                CommitBlurStrokeSnapshot();
+
+                if (!pixelateMode)
+                {
+                    var fullSource = EnsureFullBitmap();
+                    using var gW = Graphics.FromImage(_blurWorkingBitmap);
+                    gW.DrawImage(fullSource, 0, 0, _imageWidth, _imageHeight);
                 }
                 using (var gO = Graphics.FromImage(_blurOverlayBitmap))
                 {
@@ -2487,38 +3264,49 @@ namespace qimc
             var cancelButton = new ToolStripButton("Cancel");
             cancelButton.Click += (s, args) => ClearActiveOverlay();
 
-            applyButton.Click += (s, args) =>
+            applyButton.Click += async (s, args) =>
             {
+                if (_isBusy)
+                    return;
+
+                if (!_blurHasStrokes || _blurOverlayBitmap == null)
+                {
+                    ClearActiveOverlay();
+                    return;
+                }
+
+                SetBusy(true, pixelateMode ? "Applying pixelation..." : "Applying blur...");
                 try
                 {
-                    if (!_blurHasStrokes || _blurOverlayBitmap == null)
+                    using var ms = new MemoryStream();
+                    _blurOverlayBitmap.Save(ms, ImageFormat.Png);
+                    byte[] overlayPng = ms.ToArray();
+
+                    PushUndoState();
+                    var img = Globals.myImage;
+                    var proxy = await Task.Run(() =>
                     {
-                        ClearActiveOverlay();
+                        using var overlay = new MagickImage(overlayPng);
+                        img.Composite(overlay, CompositeOperator.Over);
+                        return ImagePerformanceHelpers.CreateDisplayBitmap(img);
+                    });
+
+                    if (IsDisposed)
+                    {
+                        proxy?.Dispose();
                         return;
                     }
 
-                    Cursor.Current = Cursors.WaitCursor;
-                    try
-                    {
-                        using var ms = new MemoryStream();
-                        _blurOverlayBitmap.Save(ms, ImageFormat.Png);
-                        ms.Position = 0;
-
-                        using var overlay = new MagickImage(ms);
-                        PushUndoState();
-                        Globals.myImage.Composite(overlay, CompositeOperator.Over);
-                    }
-                    finally
-                    {
-                        Cursor.Current = Cursors.Default;
-                    }
-
                     ClearActiveOverlay();
-                    RefreshFromMagickImage();
+                    RefreshFromMagickImage(prebuiltDisplayBitmap: proxy);
                 }
                 catch (Exception ex)
                 {
                     MessageBox.Show($"Error applying {(pixelateMode ? "pixelation" : "blur")}: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+                finally
+                {
+                    SetBusy(false);
                 }
             };
 
@@ -2771,7 +3559,7 @@ namespace qimc
 
         private void RebuildCaptionPreview(bool centerInViewport = false)
         {
-            if (!_isCaptionPreviewActive || _activeOverlayFont == null || string.IsNullOrEmpty(_captionText) || _baseBitmap == null)
+            if (!_isCaptionPreviewActive || _activeOverlayFont == null || string.IsNullOrEmpty(_captionText) || _imageWidth <= 0 || _imageHeight <= 0)
                 return;
 
             var oldMagick = _captionMagickImage;
@@ -2788,8 +3576,8 @@ namespace qimc
                 if (fitToWindowToolStripMenuItem.Checked)
                 {
                     _captionImageLocation = new Point(
-                        (_baseBitmap.Width - _captionPreviewBitmap.Width) / 2,
-                        (_baseBitmap.Height - _captionPreviewBitmap.Height) / 2);
+                        (_imageWidth - _captionPreviewBitmap.Width) / 2,
+                        (_imageHeight - _captionPreviewBitmap.Height) / 2);
                 }
                 else
                 {
@@ -2807,12 +3595,12 @@ namespace qimc
 
         private void ApplyCaptionPositionPreset(string preset)
         {
-            if (!_isCaptionPreviewActive || _baseBitmap == null || _captionPreviewBitmap == null)
+            if (!_isCaptionPreviewActive || _imageWidth <= 0 || _imageHeight <= 0 || _captionPreviewBitmap == null)
                 return;
 
             _captionImageLocation = CaptionRenderer.CalculatePresetPosition(
-                _baseBitmap.Width,
-                _baseBitmap.Height,
+                _imageWidth,
+                _imageHeight,
                 _captionPreviewBitmap.Width,
                 _captionPreviewBitmap.Height,
                 preset);
@@ -2823,7 +3611,7 @@ namespace qimc
 
         private void textWatermarkToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            if (Globals.myImage == null || _baseBitmap == null)
+            if (_isBusy || Globals.myImage == null || _imageWidth <= 0 || _imageHeight <= 0)
                 return;
 
             ClearActiveOverlay();

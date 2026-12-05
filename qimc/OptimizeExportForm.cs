@@ -56,7 +56,7 @@ namespace qimc
                 SizeMode = PictureBoxSizeMode.Zoom,
                 BackColor = ModernTheme.Canvas,
                 BorderStyle = BorderStyle.FixedSingle,
-                Image = sourceImage.ToBitmap()
+                Image = ImagePerformanceHelpers.CreateDisplayBitmap(sourceImage, 640)
             };
 
             int rx = 476;
@@ -203,6 +203,8 @@ namespace qimc
         private void ScheduleEstimate()
         {
             _lblEstimatedSize.Text = "Calculating...";
+            var fmt = ExportFormats[_cbFormat.SelectedIndex].Format;
+            _debounceTimer.Interval = (fmt == MagickFormat.Avif || fmt == MagickFormat.Jxl) ? 450 : 180;
             _debounceTimer.Stop();
             _debounceTimer.Start();
         }
@@ -241,7 +243,7 @@ namespace qimc
                     token.ThrowIfCancellationRequested();
 
                     using var decoded = new MagickImage(encoded);
-                    return (encoded, decoded.ToBitmap());
+                    return (encoded, ImagePerformanceHelpers.CreateDisplayBitmap(decoded, 640));
                 }, token);
 
                 if (token.IsCancellationRequested || IsDisposed)

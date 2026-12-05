@@ -334,67 +334,90 @@ namespace qimc
             {
                 await Task.Run(() =>
                 {
-                    using var renderedCaption = addCaption
+                    using var masterCaption = addCaption
                         ? CaptionRenderer.RenderCaption(captionText, captionFontSnapshot, captionColorSnapshot, captionTransparency)
                         : null;
 
                     int processed = 0;
-                    foreach (var file in files)
+                    int maxParallel = Math.Clamp(Environment.ProcessorCount / 2, 2, 4);
+                    var parallelOpts = new ParallelOptions
                     {
-                        if (token.IsCancellationRequested)
-                        {
-                            canceled = true;
-                            break;
-                        }
+                        MaxDegreeOfParallelism = maxParallel,
+                        CancellationToken = token
+                    };
 
-                        try
-                        {
-                            using var tmpImg = ImageFormatCatalog.LoadImage(file);
-                            if (renderedCaption != null || stripMetadata || batchResize)
+                    try
+                    {
+                        Parallel.ForEach(
+                            files,
+                            parallelOpts,
+                            () => masterCaption != null ? (MagickImage)masterCaption.Clone() : null,
+                            (file, loopState, threadCaption) =>
                             {
-                                tmpImg.AutoOrient();
-                            }
+                                if (token.IsCancellationRequested)
+                                {
+                                    loopState.Stop();
+                                    return threadCaption;
+                                }
 
-                            if (batchResize && (tmpImg.Width > maxWidth || tmpImg.Height > maxHeight))
-                            {
-                                var fitGeom = new MagickGeometry(maxWidth, maxHeight) { Greater = true };
-                                tmpImg.Resize(fitGeom);
-                            }
+                                try
+                                {
+                                    using var tmpImg = batchResize
+                                        ? ImageFormatCatalog.LoadImage(file, maxWidth, maxHeight)
+                                        : ImageFormatCatalog.LoadImage(file);
 
-                            if (renderedCaption != null)
-                            {
-                                var pos = CaptionRenderer.CalculatePresetPosition(
-                                    (int)tmpImg.Width,
-                                    (int)tmpImg.Height,
-                                    (int)renderedCaption.Width,
-                                    (int)renderedCaption.Height,
-                                    captionPosition);
-                                tmpImg.Composite(renderedCaption, pos.X, pos.Y, CompositeOperator.Over);
-                            }
+                                    if (threadCaption != null || stripMetadata || batchResize)
+                                    {
+                                        tmpImg.AutoOrient();
+                                    }
 
-                            if (stripMetadata)
-                            {
-                                tmpImg.Strip();
-                            }
+                                    if (batchResize && (tmpImg.Width > maxWidth || tmpImg.Height > maxHeight))
+                                    {
+                                        var fitGeom = new MagickGeometry(maxWidth, maxHeight) { Greater = true };
+                                        tmpImg.Resize(fitGeom);
+                                    }
 
-                            string dir = Path.GetDirectoryName(file) ?? folderPath;
-                            string baseName = Path.GetFileNameWithoutExtension(file);
-                            string newFile = Path.Combine(dir, $"{baseName}{appendText}.{targetSpec.OutputExtension}");
+                                    if (threadCaption != null)
+                                    {
+                                        var pos = CaptionRenderer.CalculatePresetPosition(
+                                            (int)tmpImg.Width,
+                                            (int)tmpImg.Height,
+                                            (int)threadCaption.Width,
+                                            (int)threadCaption.Height,
+                                            captionPosition);
+                                        tmpImg.Composite(threadCaption, pos.X, pos.Y, CompositeOperator.Over);
+                                    }
 
-                            ImageFormatCatalog.WriteImage(tmpImg, newFile, targetSpec.Format.Value, jpegQuality);
-                            Interlocked.Increment(ref successCount);
-                        }
-                        catch (Exception ex)
-                        {
-                            Interlocked.Increment(ref failCount);
-                            lock (errors)
-                            {
-                                errors.Add($"{Path.GetFileName(file)}: {ex.Message}");
-                            }
-                        }
+                                    if (stripMetadata)
+                                    {
+                                        tmpImg.Strip();
+                                    }
 
-                        processed++;
-                        ((IProgress<int>)progress).Report(processed);
+                                    string dir = Path.GetDirectoryName(file) ?? folderPath;
+                                    string baseName = Path.GetFileNameWithoutExtension(file);
+                                    string newFile = Path.Combine(dir, $"{baseName}{appendText}.{targetSpec.OutputExtension}");
+
+                                    ImageFormatCatalog.WriteImage(tmpImg, newFile, targetSpec.Format.Value, jpegQuality);
+                                    Interlocked.Increment(ref successCount);
+                                }
+                                catch (Exception ex)
+                                {
+                                    Interlocked.Increment(ref failCount);
+                                    lock (errors)
+                                    {
+                                        errors.Add($"{Path.GetFileName(file)}: {ex.Message}");
+                                    }
+                                }
+
+                                int done = Interlocked.Increment(ref processed);
+                                ((IProgress<int>)progress).Report(done);
+                                return threadCaption;
+                            },
+                            threadCaption => threadCaption?.Dispose());
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        canceled = true;
                     }
                 });
             }

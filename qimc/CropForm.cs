@@ -1,5 +1,4 @@
 using ImageMagick;
-using System.Drawing.Drawing2D;
 
 namespace qimc
 {
@@ -10,32 +9,39 @@ namespace qimc
         private readonly Button resetButton;
         private readonly Button cancelButton;
         private readonly Label selectionInfoLabel;
-        private Rectangle cropRectangle;
+        private readonly int _sourceWidth;
+        private readonly int _sourceHeight;
+
+        private Rectangle cropImageRectangle; // Stored in full-resolution source image coordinates
         private bool isSelecting;
-        private Point startPoint;
+        private Point startImagePoint;
 
         public CropForm()
         {
             Text = "Crop Image — Drag to select (hold Shift for 1:1 square)";
             WindowState = FormWindowState.Maximized;
 
-            var scrollablePanel = new Panel
+            _sourceWidth = (int)(Globals.myImage?.Width ?? 0);
+            _sourceHeight = (int)(Globals.myImage?.Height ?? 0);
+
+            var canvasPanel = new Panel
             {
                 Dock = DockStyle.Fill,
-                AutoScroll = true,
                 Tag = "Canvas",
                 BackColor = ModernTheme.Canvas
             };
 
+            // Fast screen-resolution proxy fits the entire large photo cleanly without multi-hundred-MB lag
             pictureBox = new CustomPictureBox
             {
-                Image = Globals.myImage?.ToBitmap(),
-                SizeMode = PictureBoxSizeMode.AutoSize,
+                Image = ImagePerformanceHelpers.CreateDisplayBitmap(Globals.myImage, 1920),
+                Dock = DockStyle.Fill,
+                SizeMode = PictureBoxSizeMode.Zoom,
                 Cursor = Cursors.Cross,
                 BackColor = ModernTheme.Canvas
             };
 
-            scrollablePanel.Controls.Add(pictureBox);
+            canvasPanel.Controls.Add(pictureBox);
 
             // Modern bottom action bar
             var actionBar = new Panel
@@ -93,7 +99,7 @@ namespace qimc
             actionBar.Controls.AddRange(new Control[] { selectionInfoLabel, cancelButton, resetButton, cropButton });
             PositionActionButtons();
 
-            Controls.Add(scrollablePanel);
+            Controls.Add(canvasPanel);
             Controls.Add(actionBar);
 
             CancelButton = cancelButton;
@@ -115,17 +121,51 @@ namespace qimc
             base.OnFormClosed(e);
         }
 
-        private Point ClampToPictureBox(Point pt)
+        private RectangleF GetDisplayedImageRect()
         {
-            int maxX = Math.Max(0, pictureBox.ClientSize.Width);
-            int maxY = Math.Max(0, pictureBox.ClientSize.Height);
-            return new Point(Math.Clamp(pt.X, 0, maxX), Math.Clamp(pt.Y, 0, maxY));
+            if (_sourceWidth <= 0 || _sourceHeight <= 0 || pictureBox.ClientSize.Width <= 0 || pictureBox.ClientSize.Height <= 0)
+                return RectangleF.Empty;
+
+            float scale = Math.Min(
+                (float)pictureBox.ClientSize.Width / _sourceWidth,
+                (float)pictureBox.ClientSize.Height / _sourceHeight);
+            float dispW = _sourceWidth * scale;
+            float dispH = _sourceHeight * scale;
+            float ox = (pictureBox.ClientSize.Width - dispW) / 2f;
+            float oy = (pictureBox.ClientSize.Height - dispH) / 2f;
+            return new RectangleF(ox, oy, dispW, dispH);
+        }
+
+        private Point MapControlPointToImagePoint(Point ctrlPt)
+        {
+            var dispRect = GetDisplayedImageRect();
+            if (dispRect.Width <= 0 || dispRect.Height <= 0)
+                return Point.Empty;
+
+            int x = (int)Math.Round((ctrlPt.X - dispRect.X) / dispRect.Width * _sourceWidth);
+            int y = (int)Math.Round((ctrlPt.Y - dispRect.Y) / dispRect.Height * _sourceHeight);
+            return new Point(Math.Clamp(x, 0, _sourceWidth), Math.Clamp(y, 0, _sourceHeight));
+        }
+
+        private Rectangle MapImageRectToControlRect(Rectangle imgRect)
+        {
+            var dispRect = GetDisplayedImageRect();
+            if (dispRect.Width <= 0 || dispRect.Height <= 0 || _sourceWidth <= 0 || _sourceHeight <= 0)
+                return Rectangle.Empty;
+
+            float sx = dispRect.Width / _sourceWidth;
+            float sy = dispRect.Height / _sourceHeight;
+            int left = (int)Math.Round(dispRect.X + imgRect.Left * sx);
+            int top = (int)Math.Round(dispRect.Y + imgRect.Top * sy);
+            int right = (int)Math.Round(dispRect.X + imgRect.Right * sx);
+            int bottom = (int)Math.Round(dispRect.Y + imgRect.Bottom * sy);
+            return Rectangle.FromLTRB(left, top, right, bottom);
         }
 
         private void UpdateSelectionInfo()
         {
-            selectionInfoLabel.Text = cropRectangle.Width > 0 && cropRectangle.Height > 0
-                ? $"Selection: {cropRectangle.Width} × {cropRectangle.Height} px  (at X: {cropRectangle.X}, Y: {cropRectangle.Y})"
+            selectionInfoLabel.Text = cropImageRectangle.Width > 0 && cropImageRectangle.Height > 0
+                ? $"Selection: {cropImageRectangle.Width} × {cropImageRectangle.Height} px  (at X: {cropImageRectangle.X}, Y: {cropImageRectangle.Y})"
                 : "Drag on the image to select a crop region (hold Shift for 1:1 square)";
         }
 
@@ -134,8 +174,8 @@ namespace qimc
             if (e.Button == MouseButtons.Left)
             {
                 isSelecting = true;
-                startPoint = ClampToPictureBox(e.Location);
-                cropRectangle = new Rectangle(startPoint, Size.Empty);
+                startImagePoint = MapControlPointToImagePoint(e.Location);
+                cropImageRectangle = new Rectangle(startImagePoint, Size.Empty);
                 UpdateSelectionInfo();
                 pictureBox.Invalidate();
             }
@@ -146,9 +186,9 @@ namespace qimc
             if (!isSelecting)
                 return;
 
-            var endPoint = ClampToPictureBox(e.Location);
-            int dx = endPoint.X - startPoint.X;
-            int dy = endPoint.Y - startPoint.Y;
+            var endPoint = MapControlPointToImagePoint(e.Location);
+            int dx = endPoint.X - startImagePoint.X;
+            int dy = endPoint.Y - startImagePoint.Y;
             int width = Math.Abs(dx);
             int height = Math.Abs(dy);
 
@@ -159,10 +199,10 @@ namespace qimc
                 height = side;
             }
 
-            int x = dx >= 0 ? startPoint.X : startPoint.X - width;
-            int y = dy >= 0 ? startPoint.Y : startPoint.Y - height;
+            int x = dx >= 0 ? startImagePoint.X : startImagePoint.X - width;
+            int y = dy >= 0 ? startImagePoint.Y : startImagePoint.Y - height;
 
-            cropRectangle = new Rectangle(x, y, width, height);
+            cropImageRectangle = new Rectangle(x, y, width, height);
             UpdateSelectionInfo();
             pictureBox.Invalidate();
         }
@@ -172,7 +212,7 @@ namespace qimc
             if (e.Button == MouseButtons.Left && isSelecting)
             {
                 isSelecting = false;
-                bool hasSelection = cropRectangle.Width > 0 && cropRectangle.Height > 0;
+                bool hasSelection = cropImageRectangle.Width > 0 && cropImageRectangle.Height > 0;
                 cropButton.Enabled = hasSelection;
                 resetButton.Enabled = hasSelection;
                 UpdateSelectionInfo();
@@ -181,45 +221,50 @@ namespace qimc
 
         private void PictureBox_Paint(object sender, PaintEventArgs e)
         {
-            if (cropRectangle.Width <= 0 || cropRectangle.Height <= 0)
+            if (cropImageRectangle.Width <= 0 || cropImageRectangle.Height <= 0)
+                return;
+
+            var dispRect = Rectangle.Round(GetDisplayedImageRect());
+            var ctrlCrop = MapImageRectToControlRect(cropImageRectangle);
+            if (ctrlCrop.Width <= 0 || ctrlCrop.Height <= 0)
                 return;
 
             var g = e.Graphics;
 
-            // Dim area outside the crop selection (modern photo editor overlay)
-            using (var dimBrush = new SolidBrush(Color.FromArgb(125, 0, 0, 0)))
-            using (var region = new Region(pictureBox.ClientRectangle))
+            // Dim area outside the crop selection over the displayed image
+            using (var dimBrush = new SolidBrush(Color.FromArgb(135, 0, 0, 0)))
+            using (var region = new Region(dispRect))
             {
-                region.Exclude(cropRectangle);
+                region.Exclude(ctrlCrop);
                 g.FillRegion(dimBrush, region);
             }
 
             // Rule-of-thirds subtle guide lines inside the crop box
-            if (cropRectangle.Width > 45 && cropRectangle.Height > 45)
+            if (ctrlCrop.Width > 45 && ctrlCrop.Height > 45)
             {
-                using var gridPen = new Pen(Color.FromArgb(90, Color.White), 1f);
-                int thirdW = cropRectangle.Width / 3;
-                int thirdH = cropRectangle.Height / 3;
-                g.DrawLine(gridPen, cropRectangle.Left + thirdW, cropRectangle.Top, cropRectangle.Left + thirdW, cropRectangle.Bottom);
-                g.DrawLine(gridPen, cropRectangle.Left + thirdW * 2, cropRectangle.Top, cropRectangle.Left + thirdW * 2, cropRectangle.Bottom);
-                g.DrawLine(gridPen, cropRectangle.Left, cropRectangle.Top + thirdH, cropRectangle.Right, cropRectangle.Top + thirdH);
-                g.DrawLine(gridPen, cropRectangle.Left, cropRectangle.Top + thirdH * 2, cropRectangle.Right, cropRectangle.Top + thirdH * 2);
+                using var gridPen = new Pen(Color.FromArgb(95, Color.White), 1f);
+                int thirdW = ctrlCrop.Width / 3;
+                int thirdH = ctrlCrop.Height / 3;
+                g.DrawLine(gridPen, ctrlCrop.Left + thirdW, ctrlCrop.Top, ctrlCrop.Left + thirdW, ctrlCrop.Bottom);
+                g.DrawLine(gridPen, ctrlCrop.Left + thirdW * 2, ctrlCrop.Top, ctrlCrop.Left + thirdW * 2, ctrlCrop.Bottom);
+                g.DrawLine(gridPen, ctrlCrop.Left, ctrlCrop.Top + thirdH, ctrlCrop.Right, ctrlCrop.Top + thirdH);
+                g.DrawLine(gridPen, ctrlCrop.Left, ctrlCrop.Top + thirdH * 2, ctrlCrop.Right, ctrlCrop.Top + thirdH * 2);
             }
 
             // High-contrast crisp accent border
             using (var borderPen = new Pen(ModernTheme.Accent, 2f))
             {
-                g.DrawRectangle(borderPen, cropRectangle);
+                g.DrawRectangle(borderPen, ctrlCrop);
             }
         }
 
         private void CropButton_Click(object sender, EventArgs e)
         {
-            if (Globals.myImage == null || cropRectangle.Width <= 0 || cropRectangle.Height <= 0)
+            if (Globals.myImage == null || cropImageRectangle.Width <= 0 || cropImageRectangle.Height <= 0)
                 return;
 
             var imageBounds = new Rectangle(0, 0, (int)Globals.myImage.Width, (int)Globals.myImage.Height);
-            var cropArea = Rectangle.Intersect(cropRectangle, imageBounds);
+            var cropArea = Rectangle.Intersect(cropImageRectangle, imageBounds);
 
             if (cropArea.Width <= 0 || cropArea.Height <= 0)
             {
@@ -266,8 +311,7 @@ namespace qimc
 
         private void ResetButton_Click(object sender, EventArgs e)
         {
-            cropRectangle = Rectangle.Empty;
-            isSelecting = false;
+            cropImageRectangle = Rectangle.Empty;
             cropButton.Enabled = false;
             resetButton.Enabled = false;
             UpdateSelectionInfo();

@@ -35,9 +35,10 @@ namespace qimc
         }
 
         /// <summary>
-        /// Loads an image file with format-appropriate read settings (e.g., high-DPI transparent SVG rasterization).
+        /// Loads an image file with format-appropriate read settings (e.g., high-DPI transparent SVG rasterization
+        /// or fast libjpeg DCT shrink-on-load when downscaling JPEGs).
         /// </summary>
-        public static MagickImage LoadImage(string filePath)
+        public static MagickImage LoadImage(string filePath, uint? targetMaxWidth = null, uint? targetMaxHeight = null)
         {
             string ext = Path.GetExtension(filePath);
             if (ext.Equals(".svg", StringComparison.OrdinalIgnoreCase))
@@ -47,6 +48,15 @@ namespace qimc
                     BackgroundColor = MagickColors.Transparent,
                     Density = new Density(300, 300)
                 };
+                return new MagickImage(filePath, readSettings);
+            }
+
+            if (targetMaxWidth.HasValue && targetMaxHeight.HasValue &&
+                (ext.Equals(".jpg", StringComparison.OrdinalIgnoreCase) || ext.Equals(".jpeg", StringComparison.OrdinalIgnoreCase)))
+            {
+                // Hint libjpeg to decode at a smaller DCT scale (2x-8x faster & much lower RAM when downscaling)
+                var readSettings = new MagickReadSettings();
+                readSettings.SetDefine(MagickFormat.Jpeg, "size", $"{targetMaxWidth.Value * 2}x{targetMaxHeight.Value * 2}");
                 return new MagickImage(filePath, readSettings);
             }
 
