@@ -1794,7 +1794,8 @@ namespace qimc
             }
         }
 
-        // Save As handlers
+        // File / Save As handlers
+        private void closeToolStripMenuItem_Click(object sender, EventArgs e) => Close();
         private void jPEGToolStripMenuItem_Click(object sender, EventArgs e) => SaveImageAs(MagickFormat.Jpeg, "JPEG Files|*.jpg;*.jpeg", applyJpegQuality: true);
         private void pNGToolStripMenuItem_Click(object sender, EventArgs e) => SaveImageAs(MagickFormat.Png, "PNG Files|*.png");
         private void tIFFToolStripMenuItem_Click(object sender, EventArgs e) => SaveImageAs(MagickFormat.Tiff, "TIFF Files|*.tif;*.tiff");
@@ -2377,8 +2378,17 @@ namespace qimc
 
         private void resizeToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            using var resizeForm = new ResizeForm();
-            resizeForm.ShowDialog(this);
+            if (_isBusy || Globals.myImage == null)
+                return;
+
+            using var resizeForm = new ResizeForm(Globals.myImage);
+            if (resizeForm.ShowDialog(this) == DialogResult.OK && resizeForm.HasSizeChanged)
+            {
+                uint targetW = resizeForm.TargetWidth;
+                uint targetH = resizeForm.TargetHeight;
+                var filter = resizeForm.ResampleFilter;
+                ApplyImageOperation(img => ResizeForm.ApplyResize(img, targetW, targetH, filter));
+            }
         }
 
         private void settingToolStripMenuItem_Click(object sender, EventArgs e)

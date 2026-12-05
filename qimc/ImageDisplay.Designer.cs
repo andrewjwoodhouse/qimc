@@ -31,7 +31,9 @@
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(ImageDisplay));
             imageDisplayBox = new CustomPictureBox();
             menuStrip1 = new MenuStrip();
+            fileToolStripMenuItem = new ToolStripMenuItem();
             convertToolStripMenuItem = new ToolStripMenuItem();
+            closeToolStripMenuItem = new ToolStripMenuItem();
             jPEGToolStripMenuItem = new ToolStripMenuItem();
             pNGToolStripMenuItem = new ToolStripMenuItem();
             tIFFToolStripMenuItem = new ToolStripMenuItem();
@@ -140,12 +142,25 @@
             // menuStrip1
             // 
             menuStrip1.BackColor = SystemColors.MenuBar;
-            menuStrip1.Items.AddRange(new ToolStripItem[] { convertToolStripMenuItem, editToolStripMenuItem, adjustmentsToolStripMenuItem, effectsToolStripMenuItem, toolsToolStripMenuItem, viewToolStripMenuItem });
+            menuStrip1.Items.AddRange(new ToolStripItem[] { fileToolStripMenuItem, editToolStripMenuItem, adjustmentsToolStripMenuItem, effectsToolStripMenuItem, toolsToolStripMenuItem, viewToolStripMenuItem });
             menuStrip1.Location = new Point(0, 0);
             menuStrip1.Name = "menuStrip1";
             menuStrip1.Size = new Size(1372, 24);
             menuStrip1.TabIndex = 4;
             menuStrip1.Text = "menuStrip1";
+            // 
+            // fileToolStripMenuItem
+            // 
+            fileToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[]
+            {
+                convertToolStripMenuItem,
+                optimizeExportToolStripMenuItem,
+                saveSep1,
+                closeToolStripMenuItem
+            });
+            fileToolStripMenuItem.Name = "fileToolStripMenuItem";
+            fileToolStripMenuItem.Size = new Size(37, 20);
+            fileToolStripMenuItem.Text = "File";
             // 
             // convertToolStripMenuItem
             // 
@@ -162,13 +177,19 @@
                 tGAToolStripMenuItem,
                 iCOToolStripMenuItem,
                 PBMToolStripMenuItem,
-                pDFToolStripMenuItem,
-                saveSep1,
-                optimizeExportToolStripMenuItem
+                pDFToolStripMenuItem
             });
             convertToolStripMenuItem.Name = "convertToolStripMenuItem";
-            convertToolStripMenuItem.Size = new Size(68, 20);
-            convertToolStripMenuItem.Text = "Save As...";
+            convertToolStripMenuItem.Size = new Size(220, 22);
+            convertToolStripMenuItem.Text = "Save As";
+            // 
+            // closeToolStripMenuItem
+            // 
+            closeToolStripMenuItem.Name = "closeToolStripMenuItem";
+            closeToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.W;
+            closeToolStripMenuItem.Size = new Size(220, 22);
+            closeToolStripMenuItem.Text = "Close";
+            closeToolStripMenuItem.Click += closeToolStripMenuItem_Click;
             // 
             // jPEGToolStripMenuItem
             // 
@@ -836,7 +857,9 @@
 
         #endregion
         private MenuStrip menuStrip1;
+        private ToolStripMenuItem fileToolStripMenuItem;
         private ToolStripMenuItem convertToolStripMenuItem;
+        private ToolStripMenuItem closeToolStripMenuItem;
         private ToolStripMenuItem jPEGToolStripMenuItem;
         private ToolStripMenuItem pNGToolStripMenuItem;
         private ToolStripMenuItem tIFFToolStripMenuItem;

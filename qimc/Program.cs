@@ -12,6 +12,9 @@ namespace qimc
         {
             ApplicationConfiguration.Initialize();
 
+            // Ensure Tesseract locates its native x64 DLLs cleanly when published as a single-file self-extracting .exe
+            Tesseract.TesseractEnviornment.CustomSearchPath = AppContext.BaseDirectory;
+
             // Initialize globals and safe defaults before showing any form
             Globals.LoadFromSettings();
 
