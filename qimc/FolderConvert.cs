@@ -339,7 +339,7 @@ namespace qimc
                         : null;
 
                     int processed = 0;
-                    int maxParallel = Math.Clamp(Environment.ProcessorCount / 2, 2, 4);
+                    int maxParallel = Globals.GetEffectiveBatchWorkerCount();
                     var parallelOpts = new ParallelOptions
                     {
                         MaxDegreeOfParallelism = maxParallel,

@@ -25,6 +25,20 @@ namespace qimc
         public static string ocrDataPath = "";
         public static string ocrLang = "eng";
         public static bool OCREnabled = false;
+        public static int batchWorkerThreads = 0; // 0 = Auto
+
+        /// <summary>
+        /// Returns the effective number of parallel workers to use for Convert Folder batch jobs.
+        /// </summary>
+        public static int GetEffectiveBatchWorkerCount()
+        {
+            int cores = Math.Max(1, Environment.ProcessorCount);
+            if (batchWorkerThreads > 0)
+            {
+                return Math.Clamp(batchWorkerThreads, 1, cores);
+            }
+            return Math.Clamp(cores / 2, 1, 4);
+        }
 
         /// <summary>
         /// Safely replaces Globals.myImage, disposing the previous instance if different.
@@ -100,6 +114,7 @@ namespace qimc
             captionColor = ColorToMagickColor(settings.CaptionColor);
             ocrDataPath = settings.OCRDataPath ?? string.Empty;
             OCREnabled = settings.OCREnabled;
+            batchWorkerThreads = Math.Clamp(settings.BatchWorkerThreads, 0, Math.Max(1, Environment.ProcessorCount));
         }
 
         /// <summary>

@@ -12,6 +12,8 @@ namespace qimc
         private Font _selectedCaptionFont;
         private Font _captionColorButtonPreviewFont;
         private Color _selectedCaptionColor;
+        private ComboBox _cbBatchWorkers;
+        private readonly List<int> _batchWorkerValues = new();
 
         public fSettings()
         {
@@ -56,6 +58,7 @@ namespace qimc
             txtOCRDataPath.Text = string.IsNullOrEmpty(settings.OCRDataPath) ? "-" : settings.OCRDataPath;
             cbEnableOCR.Checked = settings.OCREnabled;
 
+            InitializeBatchWorkersControls(settings.BatchWorkerThreads);
             AddSettingInfoButtons();
 
             bCaptionColor.Tag = "ColorSwatch";
@@ -129,6 +132,89 @@ namespace qimc
                 "1. Click 'Download Training Data' and download 'eng.traineddata'.\n" +
                 "2. Save it in a folder on your PC, then click 'Select' to choose that folder.\n" +
                 "3. Tick 'Enable OCR' and click OK.");
+        }
+
+        private void InitializeBatchWorkersControls(int savedWorkers)
+        {
+            int cores = Math.Max(1, Environment.ProcessorCount);
+            int autoCount = Math.Clamp(cores / 2, 1, 4);
+
+            var lblBatchWorkers = new Label
+            {
+                Text = "Batch Workers",
+                AutoSize = true,
+                Location = new Point(17, 178)
+            };
+
+            _cbBatchWorkers = new ComboBox
+            {
+                Location = new Point(166, 174),
+                Size = new Size(231, 23),
+                DropDownStyle = ComboBoxStyle.DropDownList
+            };
+            toolTip1.SetToolTip(_cbBatchWorkers, "Number of images converted simultaneously during Convert Folder");
+
+            _batchWorkerValues.Clear();
+            _batchWorkerValues.Add(0);
+            _cbBatchWorkers.Items.Add($"Auto (Recommended — {autoCount} workers)");
+
+            _batchWorkerValues.Add(1);
+            _cbBatchWorkers.Items.Add("1 (Sequential — lowest RAM)");
+
+            int[] candidates = { 2, 3, 4, 6, 8, 12, 16, 24, 32 };
+            foreach (int c in candidates)
+            {
+                if (c <= cores && !_batchWorkerValues.Contains(c))
+                {
+                    _batchWorkerValues.Add(c);
+                    _cbBatchWorkers.Items.Add($"{c} workers");
+                }
+            }
+            if (cores > 1 && !_batchWorkerValues.Contains(cores))
+            {
+                _batchWorkerValues.Add(cores);
+                _cbBatchWorkers.Items.Add($"{cores} workers (all cores)");
+            }
+
+            int selectedIdx = _batchWorkerValues.IndexOf(savedWorkers);
+            if (selectedIdx < 0 && savedWorkers > 0)
+            {
+                int clamped = Math.Clamp(savedWorkers, 1, cores);
+                _batchWorkerValues.Add(clamped);
+                _cbBatchWorkers.Items.Add($"{clamped} workers");
+                selectedIdx = _batchWorkerValues.Count - 1;
+            }
+            _cbBatchWorkers.SelectedIndex = Math.Max(0, selectedIdx);
+
+            var lblCpuCoresTitle = new Label
+            {
+                Text = "CPU Cores Available",
+                AutoSize = true,
+                Location = new Point(445, 178)
+            };
+
+            var lblCpuCoresVal = new Label
+            {
+                Text = cores.ToString(),
+                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                AutoSize = true,
+                Location = new Point(578, 178)
+            };
+
+            groupBox1.Controls.AddRange(new Control[]
+            {
+                lblBatchWorkers, _cbBatchWorkers, lblCpuCoresTitle, lblCpuCoresVal
+            });
+
+            AddInfoButton(
+                groupBox1,
+                new Point(116, 173),
+                "What does Batch Workers control?",
+                "About Batch Workers",
+                $"Controls how many images Convert Folder processes at the same time (this PC has {cores} logical CPU cores).\n\n" +
+                $"• Auto (Recommended): Uses {autoCount} workers for a fast, balanced speedup without overloading memory.\n" +
+                "• Higher values: Faster batch conversion on multi-core PCs, but uses more CPU and RAM.\n" +
+                "• 1 (Sequential): Converts one image at a time — best for huge 50+ MP RAW/TIFF files or keeping your PC quiet.");
         }
 
         private void AddInfoButton(Control parent, Point location, string tooltip, string title, string message)
@@ -258,6 +344,9 @@ namespace qimc
             settings.CaptionColor = _selectedCaptionColor;
             settings.OCREnabled = cbEnableOCR.Checked;
             settings.OCRDataPath = ocrPath;
+            settings.BatchWorkerThreads = (_cbBatchWorkers != null && _cbBatchWorkers.SelectedIndex >= 0 && _cbBatchWorkers.SelectedIndex < _batchWorkerValues.Count)
+                ? _batchWorkerValues[_cbBatchWorkers.SelectedIndex]
+                : 0;
             settings.Save();
 
             // Refresh Globals and apply runtime configuration

@@ -137,10 +137,10 @@
             groupBox1.Controls.Add(label1);
             groupBox1.Location = new Point(12, 12);
             groupBox1.Name = "groupBox1";
-            groupBox1.Size = new Size(755, 198);
+            groupBox1.Size = new Size(755, 218);
             groupBox1.TabIndex = 9;
             groupBox1.TabStop = false;
-            groupBox1.Text = "Memory and Storage Settings";
+            groupBox1.Text = "Memory, Storage && Performance Settings";
             // 
             // button1
             // 

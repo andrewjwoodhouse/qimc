@@ -190,5 +190,17 @@ namespace qimc.Properties {
                 this["OCREnabled"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public int BatchWorkerThreads {
+            get {
+                return ((int)(this["BatchWorkerThreads"]));
+            }
+            set {
+                this["BatchWorkerThreads"] = value;
+            }
+        }
     }
 }
