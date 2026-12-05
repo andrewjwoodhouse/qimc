@@ -11,15 +11,82 @@ namespace qimc
         {
             InitializeComponent();
 
-            _headerFont = new Font("Segoe UI", 10, FontStyle.Bold);
-            _cellFont = new Font("Segoe UI", 10);
+            _headerFont = ModernTheme.CreateFont(10f, FontStyle.Bold);
+            _cellFont = ModernTheme.CreateFont(9.5f, FontStyle.Regular);
+
+            var exifProfile = Globals.myImage?.GetExifProfile();
+            bool hasGps = ExifGpsHelper.TryExtractGps(exifProfile, out GpsLocation gpsLocation);
 
             var tableLayout = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
-                RowCount = 2,
+                RowCount = hasGps ? 3 : 2,
                 ColumnCount = 1,
+                Padding = new Padding(10)
             };
+
+            Button mapButton = null;
+            int gridRow = 0;
+
+            if (hasGps)
+            {
+                tableLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+                gridRow = 1;
+
+                var gpsBanner = new Panel
+                {
+                    Dock = DockStyle.Fill,
+                    Height = 52,
+                    Margin = new Padding(0, 0, 0, 10),
+                    Padding = new Padding(12, 8, 12, 8),
+                    BackColor = ModernTheme.Surface,
+                    Tag = "PreserveColors"
+                };
+
+                var lblGps = new Label
+                {
+                    Text = $"GPS Location:  {gpsLocation.FormattedCoordinates}",
+                    Font = ModernTheme.CreateFont(9.5f, FontStyle.Bold),
+                    ForeColor = ModernTheme.TextPrimary,
+                    AutoSize = true,
+                    Location = new Point(12, 16),
+                    Tag = "PreserveColors"
+                };
+
+                mapButton = new Button
+                {
+                    Text = "Open in Google Maps",
+                    Size = new Size(160, 32),
+                    Anchor = AnchorStyles.Top | AnchorStyles.Right
+                };
+                mapButton.Click += (s, e) => ExifGpsHelper.OpenInGoogleMaps(gpsLocation, this);
+
+                var copyCoordsButton = new Button
+                {
+                    Text = "Copy Coords",
+                    Size = new Size(105, 32),
+                    Anchor = AnchorStyles.Top | AnchorStyles.Right
+                };
+                copyCoordsButton.Click += (s, e) =>
+                {
+                    Clipboard.SetText(gpsLocation.DecimalPair);
+                    copyCoordsButton.Text = "Copied!";
+                };
+
+                void PositionGpsButtons()
+                {
+                    int right = gpsBanner.ClientSize.Width - 10;
+                    mapButton.Location = new Point(right - mapButton.Width, 10);
+                    copyCoordsButton.Location = new Point(mapButton.Left - copyCoordsButton.Width - 8, 10);
+                }
+
+                gpsBanner.Resize += (s, e) => PositionGpsButtons();
+                gpsBanner.Controls.AddRange(new Control[] { lblGps, copyCoordsButton, mapButton });
+                PositionGpsButtons();
+
+                tableLayout.Controls.Add(gpsBanner, 0, 0);
+            }
+
             tableLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             tableLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
@@ -30,10 +97,6 @@ namespace qimc
             dataGridView0.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dataGridView0.ColumnHeadersDefaultCellStyle.Font = _headerFont;
             dataGridView0.DefaultCellStyle.Font = _cellFont;
-            dataGridView0.DefaultCellStyle.BackColor = Color.White;
-            dataGridView0.DefaultCellStyle.ForeColor = Color.Black;
-            dataGridView0.EnableHeadersVisualStyles = false;
-            dataGridView0.ColumnHeadersDefaultCellStyle.BackColor = Color.LightGray;
             dataGridView0.RowHeadersVisible = false;
             dataGridView0.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dataGridView0.AllowUserToAddRows = false;
@@ -43,7 +106,12 @@ namespace qimc
             dataGridView0.Columns[0].Name = "Tag";
             dataGridView0.Columns[1].Name = "Value";
 
-            var exifProfile = Globals.myImage?.GetExifProfile();
+            if (hasGps)
+            {
+                dataGridView0.Rows.Add("GPS Coordinates (Decimal)", gpsLocation.DecimalPair);
+                dataGridView0.Rows.Add("Google Maps Link", gpsLocation.GoogleMapsUrl);
+            }
+
             if (exifProfile != null)
             {
                 foreach (var value in exifProfile.Values)
@@ -58,22 +126,24 @@ namespace qimc
                 Text = "OK",
                 Dock = DockStyle.Right,
                 Size = new Size(90, 32),
-                Margin = new Padding(8)
+                Margin = new Padding(0, 10, 0, 0)
             };
             okButton.Click += button1_Click;
             AcceptButton = okButton;
             CancelButton = okButton;
 
-            tableLayout.Padding = new Padding(8, 8, 8, 8);
-            tableLayout.Controls.Add(dataGridView0, 0, 0);
-            tableLayout.Controls.Add(okButton, 0, 1);
+            tableLayout.Controls.Add(dataGridView0, 0, gridRow);
+            tableLayout.Controls.Add(okButton, 0, gridRow + 1);
 
             Controls.Add(tableLayout);
             // Ensure tableLayout docks below menuStrip1 rather than overlapping it
             tableLayout.BringToFront();
 
             StartPosition = FormStartPosition.CenterParent;
-            ModernTheme.Apply(this, okButton);
+            if (mapButton != null)
+                ModernTheme.Apply(this, okButton, mapButton);
+            else
+                ModernTheme.Apply(this, okButton);
         }
 
         private static string FormatExifValue(IExifValue value)

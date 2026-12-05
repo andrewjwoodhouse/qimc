@@ -2,6 +2,7 @@
 using ImageMagick.Drawing;
 using InfoBox;
 using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
 
 namespace qimc
 {
@@ -13,6 +14,12 @@ namespace qimc
         private const int MaxUndoSteps = 10;
 
         private readonly LinkedList<MagickImage> _undoHistory = new();
+        private int _editsFromOriginal;
+        private bool _originalEvictedFromUndo;
+        private bool _hasUnsavedChanges;
+        private bool _hasSavedSinceOpen;
+
+        private bool HasChangesFromOriginal => _originalEvictedFromUndo || _editsFromOriginal > 0;
 
         private Bitmap _baseBitmap;
         private double _zoomFactor = 1.0;
@@ -35,6 +42,24 @@ namespace qimc
         private bool _isDraggingCaption;
         private Point _captionDragOffsetImg;
         private ToolStripLabel _captionPositionLabel;
+
+        // Live Paintbrush mode state
+        private const int MaxPaintStrokeUndos = 15;
+        private bool _isPaintModeActive;
+        private bool _isPaintingStroke;
+        private BrushType _activeBrushType = BrushType.Paintbrush;
+        private Color _activeBrushColor = Color.FromArgb(239, 68, 68);
+        private int _activeBrushThickness = 20;
+        private Bitmap _paintLayerBitmap;
+        private Graphics _paintLayerGraphics;
+        private Point _lastPaintImagePoint;
+        private Point? _paintCursorControlPoint;
+        private readonly LinkedList<Bitmap> _paintStrokeUndoStack = new();
+        private ToolStripButton _paintUndoStrokeButton;
+        private ToolStripButton _paintColorButton;
+        private ToolStripComboBox _paintBrushCombo;
+        private ToolStripComboBox _paintSizeCombo;
+        private bool _paintHasStrokes;
 
         // Modern bottom status bar
         private StatusStrip _statusStrip;
@@ -122,9 +147,51 @@ namespace qimc
                 ? "Fit to Window"
                 : $"Zoom: {Math.Round(_zoomFactor * 100)}%";
 
-            _statusUndoLabel.Text = _undoHistory.Count > 0
-                ? $"Undo history: {_undoHistory.Count} (Ctrl+Z)"
-                : "No unsaved edits";
+            if (viewLocationOnMapToolStripMenuItem != null)
+            {
+                viewLocationOnMapToolStripMenuItem.Enabled = ExifGpsHelper.TryExtractGps(Globals.myImage, out _);
+            }
+
+            _statusUndoLabel.Text = _hasUnsavedChanges
+                ? (_undoHistory.Count > 0 ? $"Unsaved changes  •  Undo: {_undoHistory.Count} (Ctrl+Z)" : "Unsaved changes")
+                : (_undoHistory.Count > 0 ? $"Saved  •  Undo: {_undoHistory.Count} (Ctrl+Z)" : "No unsaved edits");
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            if (_hasUnsavedChanges && Globals.myImage != null)
+            {
+                using var prompt = new UnsavedChangesDialog(Globals.originalFilename);
+                prompt.ShowDialog(this);
+
+                switch (prompt.SelectedAction)
+                {
+                    case UnsavedChangesAction.SaveAsNew:
+                        if (!SaveAsNewImage())
+                        {
+                            e.Cancel = true;
+                            return;
+                        }
+                        break;
+
+                    case UnsavedChangesAction.OverwriteOriginal:
+                        if (!OverwriteOriginalImage())
+                        {
+                            e.Cancel = true;
+                            return;
+                        }
+                        break;
+
+                    case UnsavedChangesAction.DontSave:
+                        break;
+
+                    default:
+                        e.Cancel = true;
+                        return;
+                }
+            }
+
+            base.OnFormClosing(e);
         }
 
         protected override void OnFormClosed(FormClosedEventArgs e)
@@ -183,6 +250,23 @@ namespace qimc
 
             _captionMagickImage?.Dispose();
             _captionMagickImage = null;
+
+            _isPaintModeActive = false;
+            _isPaintingStroke = false;
+            _paintHasStrokes = false;
+            _paintCursorControlPoint = null;
+            _paintUndoStrokeButton = null;
+            _paintColorButton = null;
+            _paintBrushCombo = null;
+            _paintSizeCombo = null;
+
+            _paintLayerGraphics?.Dispose();
+            _paintLayerGraphics = null;
+
+            _paintLayerBitmap?.Dispose();
+            _paintLayerBitmap = null;
+
+            ClearPaintStrokeHistory();
 
             if (!IsDisposed && imageDisplayBox != null)
             {
@@ -257,8 +341,12 @@ namespace qimc
                 var oldest = _undoHistory.First.Value;
                 _undoHistory.RemoveFirst();
                 oldest.Dispose();
+                _originalEvictedFromUndo = true;
             }
-            UpdateUndoMenuState();
+
+            _editsFromOriginal++;
+            _hasUnsavedChanges = true;
+            UpdateModificationState();
         }
 
         private void ClearUndoHistory()
@@ -268,18 +356,34 @@ namespace qimc
                 img.Dispose();
             }
             _undoHistory.Clear();
-            UpdateUndoMenuState();
+            UpdateModificationState();
         }
 
-        private void UpdateUndoMenuState()
+        private void UpdateModificationState()
         {
-            if (undoToolStripMenuItem != null && !IsDisposed)
+            if (!IsDisposed)
             {
-                undoToolStripMenuItem.Enabled = _undoHistory.Count > 0;
-                undoToolStripMenuItem.Text = _undoHistory.Count > 0
-                    ? $"Undo ({_undoHistory.Count})"
-                    : "Undo";
+                if (undoToolStripMenuItem != null)
+                {
+                    undoToolStripMenuItem.Enabled = _undoHistory.Count > 0;
+                    undoToolStripMenuItem.Text = _undoHistory.Count > 0
+                        ? $"Undo ({_undoHistory.Count})"
+                        : "Undo";
+                }
+
+                if (toolStripMenuItem2 != null)
+                {
+                    toolStripMenuItem2.Enabled = HasChangesFromOriginal &&
+                                                 !string.IsNullOrEmpty(Globals.originalFilename) &&
+                                                 File.Exists(Globals.originalFilename);
+                }
+
+                string filePart = !string.IsNullOrEmpty(Globals.originalFilename)
+                    ? $" - {Path.GetFileName(Globals.originalFilename)}"
+                    : string.Empty;
+                Text = $"Image Display{filePart}{(_hasUnsavedChanges ? " *" : string.Empty)}";
             }
+
             UpdateStatusBar();
         }
 
@@ -292,8 +396,15 @@ namespace qimc
             var previous = _undoHistory.Last.Value;
             _undoHistory.RemoveLast();
             Globals.SetImage(previous);
+
+            if (_editsFromOriginal > 0)
+            {
+                _editsFromOriginal--;
+            }
+
+            _hasUnsavedChanges = HasChangesFromOriginal || _hasSavedSinceOpen;
             RefreshFromMagickImage();
-            UpdateUndoMenuState();
+            UpdateModificationState();
         }
 
         private void ApplyImageOperation(Action<MagickImage> operation, string successMessage = null)
@@ -301,6 +412,7 @@ namespace qimc
             if (Globals.myImage == null)
                 return;
 
+            bool prevUnsaved = _hasUnsavedChanges;
             PushUndoState();
             Cursor.Current = Cursors.WaitCursor;
             try
@@ -316,8 +428,11 @@ namespace qimc
                     var previous = _undoHistory.Last.Value;
                     _undoHistory.RemoveLast();
                     Globals.SetImage(previous);
+                    if (_editsFromOriginal > 0)
+                        _editsFromOriginal--;
+                    _hasUnsavedChanges = prevUnsaved;
                     RefreshFromMagickImage();
-                    UpdateUndoMenuState();
+                    UpdateModificationState();
                 }
                 MessageBox.Show($"Error processing image: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
@@ -333,37 +448,136 @@ namespace qimc
             }
         }
 
-        private void SaveImageAs(MagickFormat format, string filter, bool applyJpegQuality = false)
+        private bool SaveImageAs(MagickFormat format, string filter, bool applyJpegQuality = false)
         {
             if (Globals.myImage == null)
-                return;
+                return false;
 
             saveFileDialog1.Filter = filter;
             saveFileDialog1.FileName = string.Empty;
 
             if (saveFileDialog1.ShowDialog(this) != DialogResult.OK)
-                return;
+                return false;
+
+            return WriteImageToFile(saveFileDialog1.FileName, format, applyJpegQuality);
+        }
+
+        private bool WriteImageToFile(string filePath, MagickFormat? formatOverride = null, bool applyJpegQuality = false)
+        {
+            if (Globals.myImage == null || string.IsNullOrWhiteSpace(filePath))
+                return false;
 
             var previousFormat = Globals.myImage.Format;
             Cursor.Current = Cursors.WaitCursor;
             try
             {
-                Globals.myImage.Format = format;
-                if (applyJpegQuality)
+                if (formatOverride.HasValue)
+                {
+                    Globals.myImage.Format = formatOverride.Value;
+                }
+
+                bool isJpeg = applyJpegQuality ||
+                              Globals.myImage.Format == MagickFormat.Jpeg ||
+                              Globals.myImage.Format == MagickFormat.Jpg ||
+                              filePath.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) ||
+                              filePath.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase);
+                if (isJpeg)
                 {
                     Globals.myImage.Quality = Properties.Settings.Default.JpegQuality;
                 }
-                Globals.myImage.Write(saveFileDialog1.FileName);
+
+                Globals.myImage.Write(filePath);
+
+                bool overwroteOriginal = !string.IsNullOrEmpty(Globals.originalFilename) &&
+                    string.Equals(Path.GetFullPath(filePath), Path.GetFullPath(Globals.originalFilename), StringComparison.OrdinalIgnoreCase);
+
+                if (overwroteOriginal)
+                {
+                    _editsFromOriginal = 0;
+                    _originalEvictedFromUndo = false;
+                }
+
+                _hasUnsavedChanges = false;
+                _hasSavedSinceOpen = true;
+                UpdateModificationState();
+                return true;
             }
             catch (Exception ex)
             {
                 Globals.myImage.Format = previousFormat;
                 MessageBox.Show($"Error saving file: {ex.Message}", "Save Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
             }
             finally
             {
                 Cursor.Current = Cursors.Default;
             }
+        }
+
+        private bool SaveAsNewImage()
+        {
+            if (Globals.myImage == null)
+                return false;
+
+            string baseName = !string.IsNullOrEmpty(Globals.originalFilename)
+                ? Path.GetFileNameWithoutExtension(Globals.originalFilename) + "_edited"
+                : "edited_image";
+
+            int defaultFilterIndex = Globals.myImage.Format switch
+            {
+                MagickFormat.Png => 2,
+                MagickFormat.Tiff or MagickFormat.Tif => 3,
+                MagickFormat.Gif => 4,
+                MagickFormat.Bmp => 5,
+                MagickFormat.WebP => 6,
+                MagickFormat.Pbm => 7,
+                MagickFormat.Pdf => 8,
+                MagickFormat.Avif => 9,
+                _ => 1
+            };
+
+            using var dlg = new SaveFileDialog
+            {
+                Title = "Save Image As",
+                Filter = "JPEG Files (*.jpg;*.jpeg)|*.jpg;*.jpeg|PNG Files (*.png)|*.png|TIFF Files (*.tif;*.tiff)|*.tif;*.tiff|GIF Files (*.gif)|*.gif|Bitmap Files (*.bmp)|*.bmp|WebP Files (*.webp)|*.webp|PBM Files (*.pbm)|*.pbm|PDF Files (*.pdf)|*.pdf|AVIF Files (*.avif)|*.avif",
+                FilterIndex = defaultFilterIndex,
+                FileName = baseName
+            };
+
+            if (!string.IsNullOrEmpty(Globals.originalFilename))
+            {
+                string dir = Path.GetDirectoryName(Globals.originalFilename);
+                if (!string.IsNullOrEmpty(dir) && Directory.Exists(dir))
+                {
+                    dlg.InitialDirectory = dir;
+                }
+            }
+
+            if (dlg.ShowDialog(this) != DialogResult.OK)
+                return false;
+
+            MagickFormat format = dlg.FilterIndex switch
+            {
+                2 => MagickFormat.Png,
+                3 => MagickFormat.Tiff,
+                4 => MagickFormat.Gif,
+                5 => MagickFormat.Bmp,
+                6 => MagickFormat.WebP,
+                7 => MagickFormat.Pbm,
+                8 => MagickFormat.Pdf,
+                9 => MagickFormat.Avif,
+                _ => MagickFormat.Jpeg
+            };
+
+            return WriteImageToFile(dlg.FileName, format, applyJpegQuality: format == MagickFormat.Jpeg);
+        }
+
+        private bool OverwriteOriginalImage()
+        {
+            if (string.IsNullOrWhiteSpace(Globals.originalFilename))
+                return SaveAsNewImage();
+
+            return WriteImageToFile(Globals.originalFilename);
         }
 
         private void SetFitToWindow(bool fit)
@@ -410,14 +624,10 @@ namespace qimc
 
         private void ImageDisplay_Load(object sender, EventArgs e)
         {
-            if (!string.IsNullOrEmpty(Globals.originalFilename))
-            {
-                Text = $"Image Display - {Path.GetFileName(Globals.originalFilename)}";
-            }
-
             RefreshFromMagickImage(resetZoom: true);
             SetFitToWindow(fitToWindowToolStripMenuItem.Checked);
             SizeWindowToImage();
+            UpdateModificationState();
 
             imageDisplayBox.Focus();
         }
@@ -505,11 +715,7 @@ namespace qimc
             {
                 imageDisplayBox.Cursor = ColorPickerCursor;
             }
-            else if (_isCaptionPreviewActive)
-            {
-                imageDisplayBox.Cursor = Cursors.Cross;
-            }
-            else if (!fitToWindowToolStripMenuItem.Checked)
+            else if (_isPaintModeActive || _isCaptionPreviewActive || !fitToWindowToolStripMenuItem.Checked)
             {
                 imageDisplayBox.Cursor = Cursors.Cross;
             }
@@ -522,6 +728,11 @@ namespace qimc
         private void imageDisplayBox_MouseLeave(object sender, EventArgs e)
         {
             imageDisplayBox.Cursor = Cursors.Default;
+            if (_isPaintModeActive && _paintCursorControlPoint.HasValue)
+            {
+                _paintCursorControlPoint = null;
+                imageDisplayBox.Invalidate();
+            }
         }
 
         private RectangleF GetDisplayedImageRect()
@@ -595,6 +806,35 @@ namespace qimc
 
         private void imageDisplayBox_Paint(object sender, PaintEventArgs e)
         {
+            if (_isPaintModeActive && _paintLayerBitmap != null && _baseBitmap != null)
+            {
+                var dispRect = GetDisplayedImageRect();
+                if (dispRect.Width > 0 && dispRect.Height > 0)
+                {
+                    var gPaint = e.Graphics;
+                    gPaint.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                    gPaint.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                    gPaint.DrawImage(_paintLayerBitmap, dispRect);
+
+                    // Draw live scaled circular brush size indicator at cursor
+                    if (_paintCursorControlPoint.HasValue)
+                    {
+                        float scale = dispRect.Width / _baseBitmap.Width;
+                        float displayDiameter = Math.Max(4f, _activeBrushThickness * scale);
+                        float r = displayDiameter / 2f;
+                        var cursorPt = _paintCursorControlPoint.Value;
+                        var ringRect = new RectangleF(cursorPt.X - r, cursorPt.Y - r, displayDiameter, displayDiameter);
+
+                        gPaint.SmoothingMode = SmoothingMode.AntiAlias;
+                        using var outerPen = new Pen(Color.FromArgb(200, Color.White), 1.5f);
+                        using var innerPen = new Pen(Color.FromArgb(200, Color.Black), 1f) { DashStyle = DashStyle.Dash };
+                        gPaint.DrawEllipse(outerPen, ringRect);
+                        gPaint.DrawEllipse(innerPen, ringRect);
+                    }
+                }
+                return;
+            }
+
             if (!_isCaptionPreviewActive || _captionPreviewBitmap == null || _baseBitmap == null)
                 return;
 
@@ -661,6 +901,31 @@ namespace qimc
 
         private void imageDisplayBox_MouseDown(object sender, MouseEventArgs e)
         {
+            if (_isPaintModeActive && _paintLayerBitmap != null && _paintLayerGraphics != null)
+            {
+                if (e.Button == MouseButtons.Left)
+                {
+                    if (TryMapControlPointToImagePoint(e.Location, out Point imgPt, clampToBounds: true))
+                    {
+                        PushPaintStrokeSnapshot();
+                        _isPaintingStroke = true;
+                        _lastPaintImagePoint = imgPt;
+                        _paintHasStrokes = true;
+                        PaintBrushEngine.DrawStrokeSegment(_paintLayerGraphics, imgPt, imgPt, _activeBrushType, _activeBrushColor, _activeBrushThickness);
+                        imageDisplayBox.Invalidate();
+                    }
+                }
+                else if (e.Button == MouseButtons.Right && _baseBitmap != null)
+                {
+                    // Quick eyedropper: right-click picks brush colour from image
+                    if (TryMapControlPointToImagePoint(e.Location, out Point imgPt))
+                    {
+                        SetActiveBrushColor(_baseBitmap.GetPixel(imgPt.X, imgPt.Y));
+                    }
+                }
+                return;
+            }
+
             if (_isCaptionPreviewActive && e.Button == MouseButtons.Left && _captionPreviewBitmap != null)
             {
                 if (TryMapControlPointToImagePoint(e.Location, out Point imgPt, clampToBounds: true))
@@ -717,6 +982,21 @@ namespace qimc
 
         private void imageDisplayBox_MouseMove(object sender, MouseEventArgs e)
         {
+            if (_isPaintModeActive && _paintLayerBitmap != null && _paintLayerGraphics != null)
+            {
+                _paintCursorControlPoint = e.Location;
+                if (_isPaintingStroke && e.Button == MouseButtons.Left)
+                {
+                    if (TryMapControlPointToImagePoint(e.Location, out Point imgPt, clampToBounds: true))
+                    {
+                        PaintBrushEngine.DrawStrokeSegment(_paintLayerGraphics, _lastPaintImagePoint, imgPt, _activeBrushType, _activeBrushColor, _activeBrushThickness);
+                        _lastPaintImagePoint = imgPt;
+                    }
+                }
+                imageDisplayBox.Invalidate();
+                return;
+            }
+
             if (_isCaptionPreviewActive && _captionPreviewBitmap != null)
             {
                 if (_isDraggingCaption)
@@ -753,6 +1033,12 @@ namespace qimc
 
         private void imageDisplayBox_MouseUp(object sender, MouseEventArgs e)
         {
+            if (_isPaintingStroke && e.Button == MouseButtons.Left)
+            {
+                _isPaintingStroke = false;
+                return;
+            }
+
             if (_isDraggingCaption && e.Button == MouseButtons.Left)
             {
                 _isDraggingCaption = false;
@@ -810,16 +1096,18 @@ namespace qimc
                 return;
 
             using var dlg = new BrightnessContrastForm(Globals.myImage);
-            if (dlg.ShowDialog(this) == DialogResult.OK)
+            if (dlg.ShowDialog(this) == DialogResult.OK && dlg.HasAnyAdjustment)
             {
+                int bp = dlg.BlackPointValue;
+                int wp = dlg.WhitePointValue;
+                double gamma = dlg.GammaValue;
+                var channels = dlg.LevelChannels;
                 int b = dlg.BrightnessValue;
                 int c = dlg.ContrastValue;
                 int s = dlg.SaturationValue;
                 int h = dlg.HueValue;
-                if (b != 0 || c != 0 || s != 100 || h != 100)
-                {
-                    ApplyImageOperation(img => BrightnessContrastForm.ApplyAdjustments(img, b, c, s, h));
-                }
+
+                ApplyImageOperation(img => BrightnessContrastForm.ApplyAdjustments(img, bp, wp, gamma, channels, b, c, s, h));
             }
         }
 
@@ -903,9 +1191,14 @@ namespace qimc
                 var reloaded = new MagickImage(Globals.originalFilename);
                 reloaded.AutoOrient();
                 ClearActiveOverlay();
+                _editsFromOriginal = 0;
+                _originalEvictedFromUndo = false;
+                _hasUnsavedChanges = false;
+                _hasSavedSinceOpen = false;
                 ClearUndoHistory();
                 Globals.SetImage(reloaded);
                 RefreshFromMagickImage(resetZoom: true);
+                UpdateModificationState();
             }
             catch (Exception ex)
             {
@@ -930,6 +1223,18 @@ namespace qimc
             }
         }
 
+        private void viewLocationOnMapToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (ExifGpsHelper.TryExtractGps(Globals.myImage, out var gps))
+            {
+                ExifGpsHelper.OpenInGoogleMaps(gps, this);
+            }
+            else
+            {
+                MessageBox.Show("This image does not contain GPS coordinates in its EXIF metadata.", "No GPS Data", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
+
         private void imageDataToolStripMenuItem_Click(object sender, EventArgs e)
         {
             var img = Globals.myImage;
@@ -947,8 +1252,12 @@ namespace qimc
                     : $"{sizeKB:F2} KB";
             }
 
+            string gpsLine = ExifGpsHelper.TryExtractGps(img, out var gps)
+                ? $"\nGPS Location: {gps.FormattedCoordinates}"
+                : string.Empty;
+
             InformationBox.Show(
-                $"Width: {img.Width}\nHeight: {img.Height}\nColour Space: {img.ColorSpace}\nFormat: {img.Format}\nFile Size: {fileSizeStr}",
+                $"Width: {img.Width}\nHeight: {img.Height}\nColour Space: {img.ColorSpace}\nFormat: {img.Format}\nFile Size: {fileSizeStr}{gpsLine}",
                 InformationBoxSound.None);
         }
 
@@ -1021,6 +1330,49 @@ namespace qimc
         private void zoomOutToolStripMenuItem_Click(object sender, EventArgs e) => ZoomImage(0.8);
         private void resetZoomToolStripMenuItem_Click(object sender, EventArgs e) => ResetImageToOriginalSize();
 
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if (_isPaintModeActive)
+            {
+                if (keyData == (Keys.Control | Keys.Z) && _paintStrokeUndoStack.Count > 0)
+                {
+                    UndoLastPaintStroke();
+                    return true;
+                }
+                if (keyData == Keys.OemOpenBrackets)
+                {
+                    AdjustBrushThickness(-Math.Max(1, _activeBrushThickness / 5));
+                    return true;
+                }
+                if (keyData == Keys.OemCloseBrackets)
+                {
+                    AdjustBrushThickness(Math.Max(1, _activeBrushThickness / 5));
+                    return true;
+                }
+            }
+
+            if (!fitToWindowToolStripMenuItem.Checked)
+            {
+                if (keyData == (Keys.Control | Keys.Add))
+                {
+                    ZoomImage(1.2);
+                    return true;
+                }
+                if (keyData == (Keys.Control | Keys.Subtract))
+                {
+                    ZoomImage(0.8);
+                    return true;
+                }
+                if (keyData == (Keys.Control | Keys.NumPad0))
+                {
+                    ResetImageToOriginalSize();
+                    return true;
+                }
+            }
+
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
+
         private void fitToWindowToolStripMenuItem_Click(object sender, EventArgs e)
         {
             SetFitToWindow(fitToWindowToolStripMenuItem.Checked);
@@ -1044,6 +1396,362 @@ namespace qimc
                     control.Top += args.Y - dragStart.Y;
                 }
             };
+        }
+
+        private void ClearPaintStrokeHistory()
+        {
+            foreach (var bmp in _paintStrokeUndoStack)
+            {
+                bmp.Dispose();
+            }
+            _paintStrokeUndoStack.Clear();
+            UpdatePaintUndoButton();
+        }
+
+        private void PushPaintStrokeSnapshot()
+        {
+            if (_paintLayerBitmap == null)
+                return;
+
+            _paintStrokeUndoStack.AddLast((Bitmap)_paintLayerBitmap.Clone());
+            while (_paintStrokeUndoStack.Count > MaxPaintStrokeUndos)
+            {
+                var oldest = _paintStrokeUndoStack.First.Value;
+                _paintStrokeUndoStack.RemoveFirst();
+                oldest.Dispose();
+            }
+            UpdatePaintUndoButton();
+        }
+
+        private void UndoLastPaintStroke()
+        {
+            if (_paintStrokeUndoStack.Count == 0 || !_isPaintModeActive)
+                return;
+
+            var previousLayer = _paintStrokeUndoStack.Last.Value;
+            _paintStrokeUndoStack.RemoveLast();
+
+            _paintLayerGraphics?.Dispose();
+            _paintLayerBitmap?.Dispose();
+
+            _paintLayerBitmap = previousLayer;
+            _paintLayerGraphics = Graphics.FromImage(_paintLayerBitmap);
+            _paintHasStrokes = _paintStrokeUndoStack.Count > 0;
+
+            UpdatePaintUndoButton();
+            imageDisplayBox.Invalidate();
+        }
+
+        private void UpdatePaintUndoButton()
+        {
+            if (_paintUndoStrokeButton != null && !IsDisposed)
+            {
+                _paintUndoStrokeButton.Enabled = _paintStrokeUndoStack.Count > 0;
+            }
+        }
+
+        private void SetActiveBrushColor(Color color)
+        {
+            _activeBrushColor = color;
+            if (_paintColorButton != null)
+            {
+                _paintColorButton.BackColor = color;
+                _paintColorButton.ForeColor = ModernTheme.GetContrastingTextColor(color);
+            }
+            _paintBrushCombo?.ComboBox?.Invalidate();
+            _paintSizeCombo?.ComboBox?.Invalidate();
+        }
+
+        private void AdjustBrushThickness(int delta)
+        {
+            _activeBrushThickness = Math.Clamp(_activeBrushThickness + delta, 1, 300);
+            if (_paintSizeCombo != null)
+            {
+                _paintSizeCombo.Text = _activeBrushThickness.ToString();
+            }
+            imageDisplayBox.Invalidate();
+        }
+
+        private void paintbrushToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (Globals.myImage == null || _baseBitmap == null)
+                return;
+
+            ClearActiveOverlay();
+
+            _paintLayerBitmap = new Bitmap(_baseBitmap.Width, _baseBitmap.Height, PixelFormat.Format32bppArgb);
+            _paintLayerGraphics = Graphics.FromImage(_paintLayerBitmap);
+            _paintLayerGraphics.Clear(Color.Transparent);
+            _isPaintModeActive = true;
+            _paintHasStrokes = false;
+            imageDisplayBox.Cursor = Cursors.Cross;
+
+            var toolbar = new ToolStrip
+            {
+                Dock = DockStyle.Top,
+                GripStyle = ToolStripGripStyle.Hidden
+            };
+
+            var applyFont = new Font(Font, FontStyle.Bold);
+            toolbar.Disposed += (s, args) => applyFont.Dispose();
+
+            var applyButton = new ToolStripButton("Apply Painting")
+            {
+                Tag = "Primary",
+                ForeColor = Color.White,
+                Font = applyFont
+            };
+
+            _paintBrushCombo = new ToolStripComboBox
+            {
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                AutoSize = false,
+                Width = 152,
+                DropDownWidth = 195,
+                DropDownHeight = 110,
+                IntegralHeight = false,
+                ToolTipText = "Select brush type"
+            };
+            _paintBrushCombo.Items.AddRange(new object[] { "Paintbrush", "Airbrush", "Watercolor" });
+            _paintBrushCombo.SelectedIndex = (int)_activeBrushType;
+            _paintBrushCombo.ComboBox.DrawMode = DrawMode.OwnerDrawVariable;
+            _paintBrushCombo.ComboBox.MeasureItem += (s, args) =>
+            {
+                args.ItemHeight = 30;
+            };
+            _paintBrushCombo.ComboBox.DrawItem += (s, args) =>
+            {
+                if (args.Index < 0)
+                    return;
+
+                var g = args.Graphics;
+                bool isSelected = (args.State & DrawItemState.Selected) == DrawItemState.Selected;
+                bool isEditBox = (args.State & DrawItemState.ComboBoxEdit) == DrawItemState.ComboBoxEdit;
+
+                Color bg = isEditBox
+                    ? ModernTheme.InputBackground
+                    : (isSelected ? ModernTheme.AccentSubtle : ModernTheme.SurfaceElevated);
+
+                using (var bgBrush = new SolidBrush(bg))
+                {
+                    g.FillRectangle(bgBrush, args.Bounds);
+                }
+
+                var brushType = args.Index switch
+                {
+                    1 => BrushType.Airbrush,
+                    2 => BrushType.Watercolor,
+                    _ => BrushType.Paintbrush
+                };
+
+                int previewWidth = isEditBox ? 44 : 68;
+                var previewRect = new Rectangle(args.Bounds.X + 4, args.Bounds.Y + 2, previewWidth, args.Bounds.Height - 4);
+                PaintBrushEngine.DrawBrushPreview(g, previewRect, brushType, _activeBrushColor);
+
+                string label = _paintBrushCombo.Items[args.Index]?.ToString() ?? string.Empty;
+                var textRect = new Rectangle(previewRect.Right + 6, args.Bounds.Y, args.Bounds.Width - previewWidth - 12, args.Bounds.Height);
+                TextRenderer.DrawText(g, label, args.Font, textRect, ModernTheme.TextPrimary, TextFormatFlags.VerticalCenter | TextFormatFlags.Left);
+            };
+            _paintBrushCombo.SelectedIndexChanged += (s, args) =>
+            {
+                _activeBrushType = _paintBrushCombo.SelectedIndex switch
+                {
+                    1 => BrushType.Airbrush,
+                    2 => BrushType.Watercolor,
+                    _ => BrushType.Paintbrush
+                };
+            };
+
+            _paintSizeCombo = new ToolStripComboBox
+            {
+                AutoSize = false,
+                Width = 74,
+                DropDownWidth = 140,
+                DropDownHeight = 365,
+                IntegralHeight = false,
+                MaxDropDownItems = 12,
+                ToolTipText = "Brush thickness in pixels (1 - 300). Shortcuts: [ and ]"
+            };
+            _paintSizeCombo.Items.AddRange(new object[] { "2", "4", "8", "12", "20", "32", "48", "64", "96", "128", "200" });
+            _paintSizeCombo.Text = _activeBrushThickness.ToString();
+            _paintSizeCombo.ComboBox.DrawMode = DrawMode.OwnerDrawVariable;
+            _paintSizeCombo.ComboBox.MeasureItem += (s, args) =>
+            {
+                if (args.Index >= 0 && int.TryParse(_paintSizeCombo.Items[args.Index]?.ToString(), out int sz))
+                {
+                    int diam = PaintBrushEngine.GetSizePreviewDiameter(sz);
+                    args.ItemHeight = Math.Max(24, diam + 8);
+                }
+                else
+                {
+                    args.ItemHeight = 24;
+                }
+            };
+            _paintSizeCombo.ComboBox.DrawItem += (s, args) =>
+            {
+                if (args.Index < 0)
+                    return;
+
+                var g = args.Graphics;
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                bool isSelected = (args.State & DrawItemState.Selected) == DrawItemState.Selected;
+
+                Color bg = isSelected ? ModernTheme.AccentSubtle : ModernTheme.SurfaceElevated;
+                using (var bgBrush = new SolidBrush(bg))
+                {
+                    g.FillRectangle(bgBrush, args.Bounds);
+                }
+
+                string rawText = _paintSizeCombo.Items[args.Index]?.ToString() ?? string.Empty;
+                if (int.TryParse(rawText, out int sizePx))
+                {
+                    int diam = PaintBrushEngine.GetSizePreviewDiameter(sizePx);
+                    int swatchColWidth = 50;
+                    float cx = args.Bounds.X + swatchColWidth / 2f;
+                    float cy = args.Bounds.Y + args.Bounds.Height / 2f;
+                    var dotRect = new RectangleF(cx - diam / 2f, cy - diam / 2f, diam, diam);
+
+                    using (var fillBrush = new SolidBrush(_activeBrushColor))
+                    {
+                        g.FillEllipse(fillBrush, dotRect);
+                    }
+
+                    // Subtle contrast ring so dark brush colours remain clearly visible
+                    double lum = (0.299 * _activeBrushColor.R + 0.587 * _activeBrushColor.G + 0.114 * _activeBrushColor.B) / 255.0;
+                    if (lum < 0.25)
+                    {
+                        using var ringPen = new Pen(Color.FromArgb(170, 220, 226, 235), 1f);
+                        g.DrawEllipse(ringPen, dotRect);
+                    }
+
+                    var textRect = new Rectangle(args.Bounds.X + swatchColWidth + 4, args.Bounds.Y, args.Bounds.Width - swatchColWidth - 8, args.Bounds.Height);
+                    TextRenderer.DrawText(g, $"{sizePx} px", args.Font, textRect, ModernTheme.TextPrimary, TextFormatFlags.VerticalCenter | TextFormatFlags.Left);
+                }
+            };
+
+            void ApplyBrushSizeFromCombo()
+            {
+                if (int.TryParse(_paintSizeCombo.Text.Trim(), out int parsed) && parsed >= 1 && parsed <= 300)
+                {
+                    _activeBrushThickness = parsed;
+                    imageDisplayBox.Invalidate();
+                }
+                else
+                {
+                    _paintSizeCombo.Text = _activeBrushThickness.ToString();
+                }
+            }
+            _paintSizeCombo.SelectedIndexChanged += (s, args) => ApplyBrushSizeFromCombo();
+            _paintSizeCombo.LostFocus += (s, args) => ApplyBrushSizeFromCombo();
+            _paintSizeCombo.KeyDown += (s, args) =>
+            {
+                if (args.KeyCode == Keys.Enter)
+                {
+                    ApplyBrushSizeFromCombo();
+                    args.SuppressKeyPress = true;
+                }
+            };
+
+            _paintColorButton = new ToolStripButton("Colour")
+            {
+                Tag = "PreserveColors",
+                BackColor = _activeBrushColor,
+                ForeColor = ModernTheme.GetContrastingTextColor(_activeBrushColor),
+                ToolTipText = "Choose brush colour (or right-click image to pick colour)"
+            };
+            _paintColorButton.Click += (s, args) =>
+            {
+                using var colorDialog = new ColorDialog { Color = _activeBrushColor, FullOpen = true };
+                if (colorDialog.ShowDialog(this) == DialogResult.OK)
+                {
+                    SetActiveBrushColor(colorDialog.Color);
+                }
+            };
+
+            _paintUndoStrokeButton = new ToolStripButton("Undo Stroke")
+            {
+                Enabled = false,
+                ToolTipText = "Undo last brush stroke (Ctrl+Z)"
+            };
+            _paintUndoStrokeButton.Click += (s, args) => UndoLastPaintStroke();
+
+            var clearButton = new ToolStripButton("Clear")
+            {
+                ToolTipText = "Clear all painted strokes"
+            };
+            clearButton.Click += (s, args) =>
+            {
+                if (_paintLayerGraphics == null)
+                    return;
+
+                PushPaintStrokeSnapshot();
+                _paintLayerGraphics.Clear(Color.Transparent);
+                _paintHasStrokes = false;
+                imageDisplayBox.Invalidate();
+            };
+
+            var cancelButton = new ToolStripButton("Cancel");
+            cancelButton.Click += (s, args) => ClearActiveOverlay();
+
+            applyButton.Click += (s, args) =>
+            {
+                try
+                {
+                    if (!_paintHasStrokes || _paintLayerBitmap == null)
+                    {
+                        ClearActiveOverlay();
+                        return;
+                    }
+
+                    Cursor.Current = Cursors.WaitCursor;
+                    try
+                    {
+                        using var ms = new MemoryStream();
+                        _paintLayerBitmap.Save(ms, ImageFormat.Png);
+                        ms.Position = 0;
+
+                        using var paintOverlay = new MagickImage(ms);
+                        PushUndoState();
+                        Globals.myImage.Composite(paintOverlay, CompositeOperator.Over);
+                    }
+                    finally
+                    {
+                        Cursor.Current = Cursors.Default;
+                    }
+
+                    ClearActiveOverlay();
+                    RefreshFromMagickImage();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Error applying painting: {ex.Message}", "Paint Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            };
+
+            var hintLabel = new ToolStripLabel("Drag to paint  •  Right-click picks colour  •  [ / ] resizes")
+            {
+                Alignment = ToolStripItemAlignment.Right,
+                ForeColor = ModernTheme.TextSecondary,
+                Tag = "PreserveColors"
+            };
+
+            toolbar.Items.Add(applyButton);
+            toolbar.Items.Add(new ToolStripSeparator());
+            toolbar.Items.Add(new ToolStripLabel("Brush:"));
+            toolbar.Items.Add(_paintBrushCombo);
+            toolbar.Items.Add(new ToolStripLabel("Size (px):"));
+            toolbar.Items.Add(_paintSizeCombo);
+            toolbar.Items.Add(_paintColorButton);
+            toolbar.Items.Add(new ToolStripSeparator());
+            toolbar.Items.Add(_paintUndoStrokeButton);
+            toolbar.Items.Add(clearButton);
+            toolbar.Items.Add(new ToolStripSeparator());
+            toolbar.Items.Add(cancelButton);
+            toolbar.Items.Add(hintLabel);
+
+            _activeOverlayToolbar = toolbar;
+            AttachOverlayToolbar(toolbar);
+            imageDisplayBox.Invalidate();
         }
 
         private void watermarkToolStripMenuItem_Click(object sender, EventArgs e)
