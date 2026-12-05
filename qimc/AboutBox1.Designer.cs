@@ -146,7 +146,7 @@
             lVerTxt.Name = "lVerTxt";
             lVerTxt.Size = new Size(51, 21);
             lVerTxt.TabIndex = 9;
-            lVerTxt.Text = "v4.5.3";
+            lVerTxt.Text = "v4.6.0";
             // 
             // label5
             // 
