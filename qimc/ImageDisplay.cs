@@ -956,48 +956,6 @@ namespace qimc
             panel1.BringToFront();
         }
 
-        private static MagickImage RenderCaptionMagickImage(string text, Font font, Color color, int transparency)
-        {
-            var fontStyle = font.Italic ? FontStyleType.Italic : FontStyleType.Normal;
-            var fontWeight = font.Bold ? FontWeight.Bold : FontWeight.Normal;
-            var magickColor = Globals.ColorToMagickColor(color);
-
-            var metricsDrawables = new Drawables()
-                .Density(96)
-                .Font(font.FontFamily.Name, fontStyle, fontWeight, FontStretch.Normal)
-                .FontPointSize(font.Size);
-            var metrics = metricsDrawables.FontTypeMetrics(text);
-
-            const int pad = 6;
-            uint canvasWidth = (uint)Math.Max(16, (metrics != null ? Math.Ceiling(metrics.TextWidth) : font.Size * text.Length) + pad * 2);
-            double measuredHeight = metrics != null
-                ? Math.Max(metrics.TextHeight, metrics.Ascent + Math.Abs(metrics.Descent))
-                : font.Height;
-            uint canvasHeight = (uint)Math.Max(16, Math.Ceiling(measuredHeight) + pad * 2);
-            double baselineY = (metrics != null && metrics.Ascent > 0 ? metrics.Ascent : font.Height * 0.8) + pad;
-
-            var captionImage = new MagickImage(MagickColors.Transparent, canvasWidth, canvasHeight);
-            captionImage.Density = new Density(96);
-
-            var drawables = new Drawables()
-                .Density(96)
-                .Font(font.FontFamily.Name, fontStyle, fontWeight, FontStretch.Normal)
-                .FontPointSize(font.Size)
-                .StrokeColor(MagickColors.None)
-                .FillColor(magickColor)
-                .TextAlignment(TextAlignment.Left)
-                .Text(pad, baselineY, text);
-            drawables.Draw(captionImage);
-
-            double alphaValue = Math.Clamp(1.0 - (transparency / 100.0), 0.0, 1.0);
-            if (alphaValue < 1.0)
-            {
-                captionImage.Evaluate(Channels.Alpha, EvaluateOperator.Multiply, alphaValue);
-            }
-
-            return captionImage;
-        }
-
         private void RebuildCaptionPreview(bool centerInViewport = false)
         {
             if (!_isCaptionPreviewActive || _activeOverlayFont == null || string.IsNullOrEmpty(_captionText) || _baseBitmap == null)
@@ -1006,7 +964,7 @@ namespace qimc
             var oldMagick = _captionMagickImage;
             var oldBitmap = _captionPreviewBitmap;
 
-            _captionMagickImage = RenderCaptionMagickImage(_captionText, _activeOverlayFont, _captionColor, Globals.waterMarkTransparency);
+            _captionMagickImage = CaptionRenderer.RenderCaption(_captionText, _activeOverlayFont, _captionColor, Globals.waterMarkTransparency);
             _captionPreviewBitmap = _captionMagickImage.ToBitmap();
 
             oldBitmap?.Dispose();
@@ -1039,24 +997,14 @@ namespace qimc
             if (!_isCaptionPreviewActive || _baseBitmap == null || _captionPreviewBitmap == null)
                 return;
 
-            int imgW = _baseBitmap.Width;
-            int imgH = _baseBitmap.Height;
-            int capW = _captionPreviewBitmap.Width;
-            int capH = _captionPreviewBitmap.Height;
-            int margin = Math.Max(12, Math.Min(imgW, imgH) / 30);
+            _captionImageLocation = CaptionRenderer.CalculatePresetPosition(
+                _baseBitmap.Width,
+                _baseBitmap.Height,
+                _captionPreviewBitmap.Width,
+                _captionPreviewBitmap.Height,
+                preset);
 
-            _captionImageLocation = preset switch
-            {
-                "Top Left" => new Point(margin, margin),
-                "Top Center" => new Point((imgW - capW) / 2, margin),
-                "Top Right" => new Point(imgW - capW - margin, margin),
-                "Bottom Left" => new Point(margin, imgH - capH - margin),
-                "Bottom Center" => new Point((imgW - capW) / 2, imgH - capH - margin),
-                "Bottom Right" => new Point(imgW - capW - margin, imgH - capH - margin),
-                _ => new Point((imgW - capW) / 2, (imgH - capH) / 2)
-            };
-
-            ClampCaptionLocation();
+            UpdateCaptionPositionLabel();
             imageDisplayBox.Invalidate();
         }
 

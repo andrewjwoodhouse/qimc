@@ -42,14 +42,24 @@
             cbFileAppend = new CheckBox();
             txtAppend = new TextBox();
             progressBar1 = new ProgressBar();
+            gbCaption = new GroupBox();
+            cbAddCaption = new CheckBox();
+            lblCaptionText = new Label();
+            txtCaptionText = new TextBox();
+            lblCaptionPosition = new Label();
+            cbCaptionPosition = new ComboBox();
+            lblCaptionStyle = new Label();
+            bCaptionFont = new Button();
+            bCaptionColor = new Button();
+            gbCaption.SuspendLayout();
             SuspendLayout();
             // 
             // bCancel
             // 
-            bCancel.Location = new Point(444, 283);
+            bCancel.Location = new Point(458, 412);
             bCancel.Name = "bCancel";
-            bCancel.Size = new Size(75, 23);
-            bCancel.TabIndex = 0;
+            bCancel.Size = new Size(75, 26);
+            bCancel.TabIndex = 26;
             bCancel.Text = "Cancel";
             bCancel.UseVisualStyleBackColor = true;
             bCancel.Click += bCancel_Click;
@@ -57,7 +67,7 @@
             // bSelectFolder
             // 
             bSelectFolder.Image = Properties.Resources.icons8_pictures_folder_40;
-            bSelectFolder.Location = new Point(118, 142);
+            bSelectFolder.Location = new Point(118, 134);
             bSelectFolder.Name = "bSelectFolder";
             bSelectFolder.Size = new Size(50, 50);
             bSelectFolder.TabIndex = 1;
@@ -68,7 +78,7 @@
             // 
             cbFolderExtSelTarget.DropDownStyle = ComboBoxStyle.DropDownList;
             cbFolderExtSelTarget.Items.AddRange(new object[] { "jpg", "tif", "gif", "bmp" });
-            cbFolderExtSelTarget.Location = new Point(118, 89);
+            cbFolderExtSelTarget.Location = new Point(118, 84);
             cbFolderExtSelTarget.Name = "cbFolderExtSelTarget";
             cbFolderExtSelTarget.Size = new Size(160, 23);
             cbFolderExtSelTarget.TabIndex = 17;
@@ -76,7 +86,7 @@
             // label8
             // 
             label8.AutoSize = true;
-            label8.Location = new Point(28, 92);
+            label8.Location = new Point(28, 87);
             label8.Name = "label8";
             label8.Size = new Size(79, 15);
             label8.TabIndex = 16;
@@ -103,7 +113,7 @@
             // label1
             // 
             label1.AutoSize = true;
-            label1.Location = new Point(38, 160);
+            label1.Location = new Point(28, 152);
             label1.Name = "label1";
             label1.Size = new Size(40, 15);
             label1.TabIndex = 18;
@@ -111,10 +121,10 @@
             // 
             // bOK
             // 
-            bOK.Location = new Point(553, 283);
+            bOK.Location = new Point(551, 412);
             bOK.Name = "bOK";
-            bOK.Size = new Size(75, 23);
-            bOK.TabIndex = 19;
+            bOK.Size = new Size(75, 26);
+            bOK.TabIndex = 27;
             bOK.Text = "OK";
             bOK.UseVisualStyleBackColor = true;
             bOK.Click += bOK_Click;
@@ -122,7 +132,7 @@
             // label2
             // 
             label2.AutoSize = true;
-            label2.Location = new Point(32, 223);
+            label2.Location = new Point(28, 200);
             label2.Name = "label2";
             label2.Size = new Size(78, 15);
             label2.TabIndex = 20;
@@ -130,18 +140,18 @@
             // 
             // txtFolderPath
             // 
-            txtFolderPath.AutoSize = true;
+            txtFolderPath.AutoEllipsis = true;
             txtFolderPath.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            txtFolderPath.Location = new Point(205, 223);
+            txtFolderPath.Location = new Point(118, 200);
             txtFolderPath.Name = "txtFolderPath";
-            txtFolderPath.Size = new Size(78, 15);
+            txtFolderPath.Size = new Size(508, 18);
             txtFolderPath.TabIndex = 21;
             txtFolderPath.Text = "Not selected";
             // 
             // cbFileAppend
             // 
             cbFileAppend.AutoSize = true;
-            cbFileAppend.Location = new Point(346, 32);
+            cbFileAppend.Location = new Point(346, 30);
             cbFileAppend.Name = "cbFileAppend";
             cbFileAppend.Size = new Size(202, 19);
             cbFileAppend.TabIndex = 22;
@@ -150,23 +160,123 @@
             // 
             // txtAppend
             // 
-            txtAppend.Location = new Point(346, 57);
+            txtAppend.Location = new Point(346, 55);
             txtAppend.Name = "txtAppend";
-            txtAppend.Size = new Size(241, 23);
+            txtAppend.Size = new Size(280, 23);
             txtAppend.TabIndex = 23;
             txtAppend.Text = "_converted";
             // 
             // progressBar1
             // 
-            progressBar1.Location = new Point(38, 273);
+            progressBar1.Location = new Point(28, 414);
             progressBar1.Name = "progressBar1";
-            progressBar1.Size = new Size(296, 23);
+            progressBar1.Size = new Size(410, 23);
             progressBar1.TabIndex = 24;
             progressBar1.Visible = false;
             // 
+            // gbCaption
+            // 
+            gbCaption.Controls.Add(bCaptionColor);
+            gbCaption.Controls.Add(bCaptionFont);
+            gbCaption.Controls.Add(lblCaptionStyle);
+            gbCaption.Controls.Add(cbCaptionPosition);
+            gbCaption.Controls.Add(lblCaptionPosition);
+            gbCaption.Controls.Add(txtCaptionText);
+            gbCaption.Controls.Add(lblCaptionText);
+            gbCaption.Controls.Add(cbAddCaption);
+            gbCaption.Location = new Point(28, 232);
+            gbCaption.Name = "gbCaption";
+            gbCaption.Size = new Size(598, 162);
+            gbCaption.TabIndex = 25;
+            gbCaption.TabStop = false;
+            gbCaption.Text = "Caption Options";
+            // 
+            // cbAddCaption
+            // 
+            cbAddCaption.AutoSize = true;
+            cbAddCaption.Location = new Point(16, 24);
+            cbAddCaption.Name = "cbAddCaption";
+            cbAddCaption.Size = new Size(256, 19);
+            cbAddCaption.TabIndex = 0;
+            cbAddCaption.Text = "Add text caption to all converted images";
+            cbAddCaption.UseVisualStyleBackColor = true;
+            cbAddCaption.CheckedChanged += cbAddCaption_CheckedChanged;
+            // 
+            // lblCaptionText
+            // 
+            lblCaptionText.AutoSize = true;
+            lblCaptionText.Enabled = false;
+            lblCaptionText.Location = new Point(16, 57);
+            lblCaptionText.Name = "lblCaptionText";
+            lblCaptionText.Size = new Size(76, 15);
+            lblCaptionText.TabIndex = 1;
+            lblCaptionText.Text = "Caption text:";
+            // 
+            // txtCaptionText
+            // 
+            txtCaptionText.Enabled = false;
+            txtCaptionText.Location = new Point(108, 54);
+            txtCaptionText.Name = "txtCaptionText";
+            txtCaptionText.Size = new Size(470, 23);
+            txtCaptionText.TabIndex = 2;
+            // 
+            // lblCaptionPosition
+            // 
+            lblCaptionPosition.AutoSize = true;
+            lblCaptionPosition.Enabled = false;
+            lblCaptionPosition.Location = new Point(16, 91);
+            lblCaptionPosition.Name = "lblCaptionPosition";
+            lblCaptionPosition.Size = new Size(53, 15);
+            lblCaptionPosition.TabIndex = 3;
+            lblCaptionPosition.Text = "Position:";
+            // 
+            // cbCaptionPosition
+            // 
+            cbCaptionPosition.DropDownStyle = ComboBoxStyle.DropDownList;
+            cbCaptionPosition.Enabled = false;
+            cbCaptionPosition.Location = new Point(108, 88);
+            cbCaptionPosition.Name = "cbCaptionPosition";
+            cbCaptionPosition.Size = new Size(165, 23);
+            cbCaptionPosition.TabIndex = 4;
+            // 
+            // lblCaptionStyle
+            // 
+            lblCaptionStyle.AutoSize = true;
+            lblCaptionStyle.Enabled = false;
+            lblCaptionStyle.Location = new Point(16, 126);
+            lblCaptionStyle.Name = "lblCaptionStyle";
+            lblCaptionStyle.Size = new Size(78, 15);
+            lblCaptionStyle.TabIndex = 5;
+            lblCaptionStyle.Text = "Font / Colour:";
+            // 
+            // bCaptionFont
+            // 
+            bCaptionFont.Enabled = false;
+            bCaptionFont.Location = new Point(108, 120);
+            bCaptionFont.Name = "bCaptionFont";
+            bCaptionFont.Size = new Size(250, 28);
+            bCaptionFont.TabIndex = 6;
+            bCaptionFont.Text = "Font...";
+            bCaptionFont.UseVisualStyleBackColor = true;
+            bCaptionFont.Click += bCaptionFont_Click;
+            // 
+            // bCaptionColor
+            // 
+            bCaptionColor.Enabled = false;
+            bCaptionColor.Location = new Point(372, 120);
+            bCaptionColor.Name = "bCaptionColor";
+            bCaptionColor.Size = new Size(130, 28);
+            bCaptionColor.TabIndex = 7;
+            bCaptionColor.Text = "Colour";
+            bCaptionColor.UseVisualStyleBackColor = false;
+            bCaptionColor.Click += bCaptionColor_Click;
+            // 
             // FolderConvert
             // 
-            ClientSize = new Size(644, 322);
+            AcceptButton = bOK;
+            CancelButton = bCancel;
+            ClientSize = new Size(654, 456);
+            Controls.Add(gbCaption);
             Controls.Add(progressBar1);
             Controls.Add(txtAppend);
             Controls.Add(cbFileAppend);
@@ -180,14 +290,18 @@
             Controls.Add(label7);
             Controls.Add(bSelectFolder);
             Controls.Add(bCancel);
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MaximizeBox = false;
             Name = "FolderConvert";
+            StartPosition = FormStartPosition.CenterParent;
             Text = "Convert Images in Folder";
+            gbCaption.ResumeLayout(false);
+            gbCaption.PerformLayout();
             ResumeLayout(false);
             PerformLayout();
         }
 
         #endregion
-
 
         private FolderBrowserDialog folderBrowserDialog1;
         private Button bCancel;
@@ -203,5 +317,14 @@
         private CheckBox cbFileAppend;
         private TextBox txtAppend;
         private ProgressBar progressBar1;
+        private GroupBox gbCaption;
+        private CheckBox cbAddCaption;
+        private Label lblCaptionText;
+        private TextBox txtCaptionText;
+        private Label lblCaptionPosition;
+        private ComboBox cbCaptionPosition;
+        private Label lblCaptionStyle;
+        private Button bCaptionFont;
+        private Button bCaptionColor;
     }
 }

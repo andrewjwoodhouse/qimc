@@ -35,6 +35,8 @@ namespace qimc
 
         private CancellationTokenSource _cts;
         private bool _isConverting;
+        private Font _captionFont;
+        private Color _captionColor;
 
         public FolderConvert()
         {
@@ -49,6 +51,24 @@ namespace qimc
             foreach (var fmt in TargetFormats)
                 cbFolderExtSelTarget.Items.Add(fmt.DisplayName);
             cbFolderExtSelTarget.SelectedIndex = 4; // PNG
+
+            // Caption position presets
+            cbCaptionPosition.Items.Clear();
+            foreach (var preset in CaptionRenderer.PositionPresets)
+                cbCaptionPosition.Items.Add(preset);
+            cbCaptionPosition.SelectedItem = "Bottom Right";
+
+            // Default caption font and colour from Settings (without mutating Settings when overridden)
+            var settings = Properties.Settings.Default;
+            var defaultFont = settings.WatermarkFont ?? Globals.waterMarkFont ?? new Font("Arial", 8.25f);
+            _captionFont = (Font)defaultFont.Clone();
+            _captionColor = !settings.CaptionColor.IsEmpty
+                ? settings.CaptionColor
+                : Globals.MagickColorToColor(Globals.captionColor);
+
+            UpdateCaptionFontButton();
+            UpdateCaptionColorButton();
+            UpdateCaptionControlsEnabled();
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)
@@ -60,6 +80,45 @@ namespace qimc
             base.OnFormClosing(e);
         }
 
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            _captionFont?.Dispose();
+            _captionFont = null;
+            base.OnFormClosed(e);
+        }
+
+        private void UpdateCaptionFontButton()
+        {
+            string style = (_captionFont.Bold, _captionFont.Italic) switch
+            {
+                (true, true) => " Bold Italic",
+                (true, false) => " Bold",
+                (false, true) => " Italic",
+                _ => string.Empty
+            };
+            bCaptionFont.Text = $"{_captionFont.Name} {_captionFont.Size:0.##}pt{style}";
+        }
+
+        private void UpdateCaptionColorButton()
+        {
+            bCaptionColor.BackColor = _captionColor;
+            double lum = (0.299 * _captionColor.R + 0.587 * _captionColor.G + 0.114 * _captionColor.B) / 255.0;
+            bCaptionColor.ForeColor = lum > 0.5 ? Color.Black : Color.White;
+            bCaptionColor.Text = $"#{_captionColor.R:X2}{_captionColor.G:X2}{_captionColor.B:X2}";
+        }
+
+        private void UpdateCaptionControlsEnabled()
+        {
+            bool enabled = cbAddCaption.Checked && !_isConverting;
+            lblCaptionText.Enabled = enabled;
+            txtCaptionText.Enabled = enabled;
+            lblCaptionPosition.Enabled = enabled;
+            cbCaptionPosition.Enabled = enabled;
+            lblCaptionStyle.Enabled = enabled;
+            bCaptionFont.Enabled = enabled;
+            bCaptionColor.Enabled = enabled;
+        }
+
         private void SetControlsEnabled(bool enabled)
         {
             bOK.Enabled = enabled;
@@ -68,6 +127,39 @@ namespace qimc
             cbFolderExtSelTarget.Enabled = enabled;
             cbFileAppend.Enabled = enabled;
             txtAppend.Enabled = enabled;
+            cbAddCaption.Enabled = enabled;
+            UpdateCaptionControlsEnabled();
+        }
+
+        private void cbAddCaption_CheckedChanged(object sender, EventArgs e)
+        {
+            UpdateCaptionControlsEnabled();
+            if (cbAddCaption.Checked)
+            {
+                txtCaptionText.Focus();
+            }
+        }
+
+        private void bCaptionFont_Click(object sender, EventArgs e)
+        {
+            using var fontDialog = new FontDialog { Font = _captionFont };
+            if (fontDialog.ShowDialog(this) == DialogResult.OK)
+            {
+                var oldFont = _captionFont;
+                _captionFont = (Font)fontDialog.Font.Clone();
+                oldFont?.Dispose();
+                UpdateCaptionFontButton();
+            }
+        }
+
+        private void bCaptionColor_Click(object sender, EventArgs e)
+        {
+            using var colorDialog = new ColorDialog { Color = _captionColor, FullOpen = true };
+            if (colorDialog.ShowDialog(this) == DialogResult.OK)
+            {
+                _captionColor = colorDialog.Color;
+                UpdateCaptionColorButton();
+            }
         }
 
         private void bCancel_Click(object sender, EventArgs e)
@@ -103,6 +195,17 @@ namespace qimc
             if (cbFolderExtSel.SelectedIndex < 0 || cbFolderExtSelTarget.SelectedIndex < 0)
             {
                 MessageBox.Show("Please select both source and target formats.", "Missing Selection", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            bool addCaption = cbAddCaption.Checked;
+            string captionText = txtCaptionText.Text;
+            string captionPosition = cbCaptionPosition.SelectedItem?.ToString() ?? "Bottom Right";
+
+            if (addCaption && string.IsNullOrWhiteSpace(captionText))
+            {
+                MessageBox.Show("Please enter caption text or uncheck 'Add text caption'.", "Caption Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtCaptionText.Focus();
                 return;
             }
 
@@ -146,7 +249,10 @@ namespace qimc
                 return;
             }
 
-            string confirmTxt = $"Convert {files.Count} {sourceSpec.DisplayName} image(s) to {targetSpec.DisplayName} in folder:\n{folderPath}?";
+            string captionSummary = addCaption
+                ? $"\nCaption: \"{captionText}\" ({captionPosition})"
+                : string.Empty;
+            string confirmTxt = $"Convert {files.Count} {sourceSpec.DisplayName} image(s) to {targetSpec.DisplayName} in folder:\n{folderPath}{captionSummary}?";
             if (MessageBox.Show(confirmTxt, "Confirm", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
             {
                 return;
@@ -161,6 +267,11 @@ namespace qimc
             int failCount = 0;
             var errors = new List<string>();
             uint jpegQuality = Properties.Settings.Default.JpegQuality;
+            int captionTransparency = Globals.waterMarkTransparency;
+
+            // Snapshot caption font/color for background thread safety
+            using var captionFontSnapshot = addCaption ? (Font)_captionFont.Clone() : null;
+            Color captionColorSnapshot = _captionColor;
 
             _cts = new CancellationTokenSource();
             var token = _cts.Token;
@@ -181,6 +292,11 @@ namespace qimc
             {
                 await Task.Run(() =>
                 {
+                    // Render caption once and reuse across all converted images
+                    using var renderedCaption = addCaption
+                        ? CaptionRenderer.RenderCaption(captionText, captionFontSnapshot, captionColorSnapshot, captionTransparency)
+                        : null;
+
                     int processed = 0;
                     foreach (var file in files)
                     {
@@ -193,6 +309,18 @@ namespace qimc
                         try
                         {
                             using var tmpImg = new MagickImage(file);
+                            if (renderedCaption != null)
+                            {
+                                tmpImg.AutoOrient();
+                                var pos = CaptionRenderer.CalculatePresetPosition(
+                                    (int)tmpImg.Width,
+                                    (int)tmpImg.Height,
+                                    (int)renderedCaption.Width,
+                                    (int)renderedCaption.Height,
+                                    captionPosition);
+                                tmpImg.Composite(renderedCaption, pos.X, pos.Y, CompositeOperator.Over);
+                            }
+
                             tmpImg.Format = targetSpec.Format;
                             if (targetSpec.Format == MagickFormat.Jpeg)
                             {
