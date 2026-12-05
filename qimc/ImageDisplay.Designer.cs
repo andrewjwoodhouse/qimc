@@ -41,9 +41,15 @@
             PBMToolStripMenuItem = new ToolStripMenuItem();
             pDFToolStripMenuItem = new ToolStripMenuItem();
             aVIFToolStripMenuItem = new ToolStripMenuItem();
+            jXLToolStripMenuItem = new ToolStripMenuItem();
+            iCOToolStripMenuItem = new ToolStripMenuItem();
+            tGAToolStripMenuItem = new ToolStripMenuItem();
+            saveSep1 = new ToolStripSeparator();
+            optimizeExportToolStripMenuItem = new ToolStripMenuItem();
             editToolStripMenuItem = new ToolStripMenuItem();
             editSep1 = new ToolStripSeparator();
             editSep2 = new ToolStripSeparator();
+            editSep3 = new ToolStripSeparator();
             adjustmentsToolStripMenuItem = new ToolStripMenuItem();
             adjSep1 = new ToolStripSeparator();
             adjSep2 = new ToolStripSeparator();
@@ -52,7 +58,16 @@
             toolsToolStripMenuItem = new ToolStripMenuItem();
             toolsSep1 = new ToolStripSeparator();
             viewSep1 = new ToolStripSeparator();
+            viewSep2 = new ToolStripSeparator();
             undoToolStripMenuItem = new ToolStripMenuItem();
+            redoToolStripMenuItem = new ToolStripMenuItem();
+            copyImageToolStripMenuItem = new ToolStripMenuItem();
+            pasteImageToolStripMenuItem = new ToolStripMenuItem();
+            straightenToolStripMenuItem = new ToolStripMenuItem();
+            makeTransparentToolStripMenuItem = new ToolStripMenuItem();
+            pixelateBrushToolStripMenuItem = new ToolStripMenuItem();
+            prevImageToolStripMenuItem = new ToolStripMenuItem();
+            nextImageToolStripMenuItem = new ToolStripMenuItem();
             toolStripMenuItem2 = new ToolStripMenuItem();
             rotate90ToolStripMenuItem = new ToolStripMenuItem();
             rotate90ToolStripMenuItem1 = new ToolStripMenuItem();
@@ -134,7 +149,23 @@
             // 
             // convertToolStripMenuItem
             // 
-            convertToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { jPEGToolStripMenuItem, pNGToolStripMenuItem, tIFFToolStripMenuItem, gIFToolStripMenuItem, bMPToolStripMenuItem, wEBPToolStripMenuItem, PBMToolStripMenuItem, pDFToolStripMenuItem, aVIFToolStripMenuItem });
+            convertToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[]
+            {
+                jPEGToolStripMenuItem,
+                pNGToolStripMenuItem,
+                tIFFToolStripMenuItem,
+                gIFToolStripMenuItem,
+                bMPToolStripMenuItem,
+                wEBPToolStripMenuItem,
+                aVIFToolStripMenuItem,
+                jXLToolStripMenuItem,
+                tGAToolStripMenuItem,
+                iCOToolStripMenuItem,
+                PBMToolStripMenuItem,
+                pDFToolStripMenuItem,
+                saveSep1,
+                optimizeExportToolStripMenuItem
+            });
             convertToolStripMenuItem.Name = "convertToolStripMenuItem";
             convertToolStripMenuItem.Size = new Size(68, 20);
             convertToolStripMenuItem.Text = "Save As...";
@@ -198,18 +229,52 @@
             // aVIFToolStripMenuItem
             // 
             aVIFToolStripMenuItem.Name = "aVIFToolStripMenuItem";
-            aVIFToolStripMenuItem.Size = new Size(105, 22);
+            aVIFToolStripMenuItem.Size = new Size(195, 22);
             aVIFToolStripMenuItem.Text = "AVIF";
             aVIFToolStripMenuItem.Click += aVIFToolStripMenuItem_Click;
+            // 
+            // jXLToolStripMenuItem
+            // 
+            jXLToolStripMenuItem.Name = "jXLToolStripMenuItem";
+            jXLToolStripMenuItem.Size = new Size(195, 22);
+            jXLToolStripMenuItem.Text = "JPEG XL (JXL)";
+            jXLToolStripMenuItem.Click += jXLToolStripMenuItem_Click;
+            // 
+            // tGAToolStripMenuItem
+            // 
+            tGAToolStripMenuItem.Name = "tGAToolStripMenuItem";
+            tGAToolStripMenuItem.Size = new Size(195, 22);
+            tGAToolStripMenuItem.Text = "TGA";
+            tGAToolStripMenuItem.Click += tGAToolStripMenuItem_Click;
+            // 
+            // iCOToolStripMenuItem
+            // 
+            iCOToolStripMenuItem.Name = "iCOToolStripMenuItem";
+            iCOToolStripMenuItem.Size = new Size(195, 22);
+            iCOToolStripMenuItem.Text = "Windows Icon (ICO)";
+            iCOToolStripMenuItem.Click += iCOToolStripMenuItem_Click;
+            // 
+            // optimizeExportToolStripMenuItem
+            // 
+            optimizeExportToolStripMenuItem.Name = "optimizeExportToolStripMenuItem";
+            optimizeExportToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.Shift | Keys.S;
+            optimizeExportToolStripMenuItem.Size = new Size(220, 22);
+            optimizeExportToolStripMenuItem.Text = "Optimize && Export...";
+            optimizeExportToolStripMenuItem.Click += optimizeExportToolStripMenuItem_Click;
             // 
             // editToolStripMenuItem
             // 
             editToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[]
             {
                 undoToolStripMenuItem,
+                redoToolStripMenuItem,
                 toolStripMenuItem2,
+                editSep3,
+                copyImageToolStripMenuItem,
+                pasteImageToolStripMenuItem,
                 editSep1,
                 rotate90ToolStripMenuItem,
+                straightenToolStripMenuItem,
                 resizeToolStripMenuItem,
                 cropToolStripMenuItem,
                 autoTrimToolStripMenuItem,
@@ -232,6 +297,7 @@
                 toolStripMenuItem1,
                 adjSep1,
                 settingToolStripMenuItem,
+                makeTransparentToolStripMenuItem,
                 convertToGreyscaleToolStripMenuItem,
                 quantizeToolStripMenuItem,
                 colorSpaceCMYKToolStripMenuItem,
@@ -269,6 +335,7 @@
             {
                 paintbrushToolStripMenuItem,
                 blurBrushToolStripMenuItem,
+                pixelateBrushToolStripMenuItem,
                 watermarkToolStripMenuItem,
                 textWatermarkToolStripMenuItem,
                 toolsSep1,
@@ -286,6 +353,52 @@
             undoToolStripMenuItem.Size = new Size(235, 22);
             undoToolStripMenuItem.Text = "Undo";
             undoToolStripMenuItem.Click += undoToolStripMenuItem_Click;
+            // 
+            // redoToolStripMenuItem
+            // 
+            redoToolStripMenuItem.Enabled = false;
+            redoToolStripMenuItem.Name = "redoToolStripMenuItem";
+            redoToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.Y;
+            redoToolStripMenuItem.Size = new Size(235, 22);
+            redoToolStripMenuItem.Text = "Redo";
+            redoToolStripMenuItem.Click += redoToolStripMenuItem_Click;
+            // 
+            // copyImageToolStripMenuItem
+            // 
+            copyImageToolStripMenuItem.Name = "copyImageToolStripMenuItem";
+            copyImageToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.C;
+            copyImageToolStripMenuItem.Size = new Size(235, 22);
+            copyImageToolStripMenuItem.Text = "Copy Image";
+            copyImageToolStripMenuItem.Click += copyImageToolStripMenuItem_Click;
+            // 
+            // pasteImageToolStripMenuItem
+            // 
+            pasteImageToolStripMenuItem.Name = "pasteImageToolStripMenuItem";
+            pasteImageToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.V;
+            pasteImageToolStripMenuItem.Size = new Size(235, 22);
+            pasteImageToolStripMenuItem.Text = "Paste Image from Clipboard";
+            pasteImageToolStripMenuItem.Click += pasteImageToolStripMenuItem_Click;
+            // 
+            // straightenToolStripMenuItem
+            // 
+            straightenToolStripMenuItem.Name = "straightenToolStripMenuItem";
+            straightenToolStripMenuItem.Size = new Size(235, 22);
+            straightenToolStripMenuItem.Text = "Straighten / Fine Rotate...";
+            straightenToolStripMenuItem.Click += straightenToolStripMenuItem_Click;
+            // 
+            // makeTransparentToolStripMenuItem
+            // 
+            makeTransparentToolStripMenuItem.Name = "makeTransparentToolStripMenuItem";
+            makeTransparentToolStripMenuItem.Size = new Size(235, 22);
+            makeTransparentToolStripMenuItem.Text = "Make Colour Transparent...";
+            makeTransparentToolStripMenuItem.Click += makeTransparentToolStripMenuItem_Click;
+            // 
+            // pixelateBrushToolStripMenuItem
+            // 
+            pixelateBrushToolStripMenuItem.Name = "pixelateBrushToolStripMenuItem";
+            pixelateBrushToolStripMenuItem.Size = new Size(215, 22);
+            pixelateBrushToolStripMenuItem.Text = "Pixelate / Mosaic Brush...";
+            pixelateBrushToolStripMenuItem.Click += pixelateBrushToolStripMenuItem_Click;
             // 
             // toolStripMenuItem2
             // 
@@ -341,8 +454,8 @@
             // 
             brightnessContrastToolStripMenuItem.Name = "brightnessContrastToolStripMenuItem";
             brightnessContrastToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.L;
-            brightnessContrastToolStripMenuItem.Size = new Size(235, 22);
-            brightnessContrastToolStripMenuItem.Text = "Levels, Contrast & Saturation...";
+            brightnessContrastToolStripMenuItem.Size = new Size(265, 22);
+            brightnessContrastToolStripMenuItem.Text = "Levels, Contrast && White Balance...";
             brightnessContrastToolStripMenuItem.Click += brightnessContrastToolStripMenuItem_Click;
             // 
             // settingToolStripMenuItem
@@ -574,6 +687,9 @@
             // 
             viewToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[]
             {
+                prevImageToolStripMenuItem,
+                nextImageToolStripMenuItem,
+                viewSep2,
                 imageDataToolStripMenuItem,
                 eXIFDataToolStripMenuItem,
                 viewLocationOnMapToolStripMenuItem,
@@ -586,6 +702,24 @@
             viewToolStripMenuItem.Name = "viewToolStripMenuItem";
             viewToolStripMenuItem.Size = new Size(44, 20);
             viewToolStripMenuItem.Text = "View";
+            // 
+            // prevImageToolStripMenuItem
+            // 
+            prevImageToolStripMenuItem.Enabled = false;
+            prevImageToolStripMenuItem.Name = "prevImageToolStripMenuItem";
+            prevImageToolStripMenuItem.ShortcutKeyDisplayString = "Left";
+            prevImageToolStripMenuItem.Size = new Size(215, 22);
+            prevImageToolStripMenuItem.Text = "Previous Image in Folder";
+            prevImageToolStripMenuItem.Click += prevImageToolStripMenuItem_Click;
+            // 
+            // nextImageToolStripMenuItem
+            // 
+            nextImageToolStripMenuItem.Enabled = false;
+            nextImageToolStripMenuItem.Name = "nextImageToolStripMenuItem";
+            nextImageToolStripMenuItem.ShortcutKeyDisplayString = "Right";
+            nextImageToolStripMenuItem.Size = new Size(215, 22);
+            nextImageToolStripMenuItem.Text = "Next Image in Folder";
+            nextImageToolStripMenuItem.Click += nextImageToolStripMenuItem_Click;
             // 
             // imageDataToolStripMenuItem
             // 
@@ -776,5 +910,20 @@
         private ToolStripSeparator fxSep1;
         private ToolStripSeparator toolsSep1;
         private ToolStripSeparator viewSep1;
+        private ToolStripSeparator viewSep2;
+        private ToolStripSeparator saveSep1;
+        private ToolStripSeparator editSep3;
+        private ToolStripMenuItem jXLToolStripMenuItem;
+        private ToolStripMenuItem iCOToolStripMenuItem;
+        private ToolStripMenuItem tGAToolStripMenuItem;
+        private ToolStripMenuItem optimizeExportToolStripMenuItem;
+        private ToolStripMenuItem redoToolStripMenuItem;
+        private ToolStripMenuItem copyImageToolStripMenuItem;
+        private ToolStripMenuItem pasteImageToolStripMenuItem;
+        private ToolStripMenuItem straightenToolStripMenuItem;
+        private ToolStripMenuItem makeTransparentToolStripMenuItem;
+        private ToolStripMenuItem pixelateBrushToolStripMenuItem;
+        private ToolStripMenuItem prevImageToolStripMenuItem;
+        private ToolStripMenuItem nextImageToolStripMenuItem;
     }
 }

@@ -338,6 +338,151 @@ namespace qimc
 
             return result;
         }
+
+        /// <summary>
+        /// Applies a grid-aligned circular Pixelate / Mosaic brush stroke segment onto <paramref name="overlayBitmap"/>,
+        /// sampling average block colours from <paramref name="sourceBitmap"/> so overlapping strokes stay crisp and aligned.
+        /// </summary>
+        public static void ApplyPixelateStroke(
+            Bitmap sourceBitmap,
+            Bitmap overlayBitmap,
+            Point from,
+            Point to,
+            int diameterPx,
+            int blockSize)
+        {
+            if (sourceBitmap == null || overlayBitmap == null)
+                return;
+
+            int radius = Math.Clamp(diameterPx / 2, 2, 150);
+            blockSize = Math.Clamp(blockSize, 4, 80);
+
+            float dx = to.X - from.X;
+            float dy = to.Y - from.Y;
+            float dist = MathF.Sqrt(dx * dx + dy * dy);
+            float step = Math.Max(4f, radius * 0.4f);
+            int steps = Math.Max(1, (int)MathF.Ceiling(dist / step));
+
+            for (int i = 0; i <= steps; i++)
+            {
+                float t = steps == 0 ? 0f : (float)i / steps;
+                int cx = (int)MathF.Round(from.X + dx * t);
+                int cy = (int)MathF.Round(from.Y + dy * t);
+                ApplyCircularPixelateDab(sourceBitmap, overlayBitmap, cx, cy, radius, blockSize);
+            }
+        }
+
+        private static void ApplyCircularPixelateDab(
+            Bitmap sourceBitmap,
+            Bitmap overlayBitmap,
+            int cx,
+            int cy,
+            int brushRadius,
+            int blockSize)
+        {
+            int imgW = sourceBitmap.Width;
+            int imgH = sourceBitmap.Height;
+
+            int cLeft = Math.Max(0, cx - brushRadius);
+            int cTop = Math.Max(0, cy - brushRadius);
+            int cRight = Math.Min(imgW - 1, cx + brushRadius);
+            int cBottom = Math.Min(imgH - 1, cy + brushRadius);
+            if (cLeft > cRight || cTop > cBottom)
+                return;
+
+            // Snap ROI to blockSize grid boundaries so every block computes its exact full average
+            int gLeft = (cLeft / blockSize) * blockSize;
+            int gTop = (cTop / blockSize) * blockSize;
+            int gRight = Math.Min(imgW - 1, ((cRight / blockSize) + 1) * blockSize - 1);
+            int gBottom = Math.Min(imgH - 1, ((cBottom / blockSize) + 1) * blockSize - 1);
+
+            int roiW = gRight - gLeft + 1;
+            int roiH = gBottom - gTop + 1;
+            var roiRect = new Rectangle(gLeft, gTop, roiW, roiH);
+
+            var srcData = sourceBitmap.LockBits(roiRect, ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
+            var overData = overlayBitmap.LockBits(roiRect, ImageLockMode.ReadWrite, PixelFormat.Format32bppArgb);
+            try
+            {
+                int sStride = srcData.Stride;
+                int oStride = overData.Stride;
+                byte[] src = new byte[sStride * roiH];
+                byte[] over = new byte[oStride * roiH];
+
+                Marshal.Copy(srcData.Scan0, src, 0, src.Length);
+                Marshal.Copy(overData.Scan0, over, 0, over.Length);
+
+                float rSq = brushRadius * (float)brushRadius;
+
+                for (int by = gTop; by <= gBottom; by += blockSize)
+                {
+                    int byEnd = Math.Min(gBottom, by + blockSize - 1);
+                    for (int bx = gLeft; bx <= gRight; bx += blockSize)
+                    {
+                        int bxEnd = Math.Min(gRight, bx + blockSize - 1);
+
+                        // Skip blocks completely outside the circle
+                        float nearestX = Math.Clamp(cx, bx, bxEnd);
+                        float nearestY = Math.Clamp(cy, by, byEnd);
+                        float ndx = nearestX - cx;
+                        float ndy = nearestY - cy;
+                        if (ndx * ndx + ndy * ndy > rSq)
+                            continue;
+
+                        // Compute average colour of this mosaic block
+                        long sumB = 0, sumG = 0, sumR = 0;
+                        int count = 0;
+                        for (int y = by; y <= byEnd; y++)
+                        {
+                            int row = (y - gTop) * sStride;
+                            for (int x = bx; x <= bxEnd; x++)
+                            {
+                                int idx = row + (x - gLeft) * 4;
+                                sumB += src[idx];
+                                sumG += src[idx + 1];
+                                sumR += src[idx + 2];
+                                count++;
+                            }
+                        }
+
+                        if (count == 0)
+                            continue;
+
+                        byte avgB = (byte)(sumB / count);
+                        byte avgG = (byte)(sumG / count);
+                        byte avgR = (byte)(sumR / count);
+
+                        // Fill pixels of this block that fall inside the brush circle
+                        for (int y = by; y <= byEnd; y++)
+                        {
+                            int dy = y - cy;
+                            int dySq = dy * dy;
+                            int oRow = (y - gTop) * oStride;
+
+                            for (int x = bx; x <= bxEnd; x++)
+                            {
+                                int dx = x - cx;
+                                if (dx * dx + dySq > rSq)
+                                    continue;
+
+                                int oIdx = oRow + (x - gLeft) * 4;
+                                over[oIdx] = avgB;
+                                over[oIdx + 1] = avgG;
+                                over[oIdx + 2] = avgR;
+                                over[oIdx + 3] = 255;
+                            }
+                        }
+                    }
+                }
+
+                Marshal.Copy(over, 0, overData.Scan0, over.Length);
+            }
+            finally
+            {
+                sourceBitmap.UnlockBits(srcData);
+                overlayBitmap.UnlockBits(overData);
+            }
+        }
     }
 }
 

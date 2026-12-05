@@ -14,6 +14,7 @@ namespace qimc
         private const int MaxUndoSteps = 10;
 
         private readonly LinkedList<MagickImage> _undoHistory = new();
+        private readonly LinkedList<MagickImage> _redoHistory = new();
         private int _editsFromOriginal;
         private bool _originalEvictedFromUndo;
         private bool _hasUnsavedChanges;
@@ -61,12 +62,14 @@ namespace qimc
         private ToolStripComboBox _paintSizeCombo;
         private bool _paintHasStrokes;
 
-        // Live Blur Brush mode state
+        // Live Blur / Pixelate Brush mode state
         private bool _isBlurModeActive;
+        private bool _isPixelateSubMode;
         private bool _isBlurringStroke;
         private int _activeBlurDiameter = 48;
         private int _activeBlurStrength = 8;
         private int _activeBlurThreshold = 100;
+        private int _activePixelateBlockSize = 16;
         private Bitmap _blurWorkingBitmap;
         private Bitmap _blurOverlayBitmap;
         private Point _lastBlurImagePoint;
@@ -168,43 +171,42 @@ namespace qimc
                 viewLocationOnMapToolStripMenuItem.Enabled = ExifGpsHelper.TryExtractGps(Globals.myImage, out _);
             }
 
+            string historyInfo = (_undoHistory.Count, _redoHistory.Count) switch
+            {
+                ( > 0, > 0) => $"Undo: {_undoHistory.Count} / Redo: {_redoHistory.Count}",
+                ( > 0, 0) => $"Undo: {_undoHistory.Count} (Ctrl+Z)",
+                (0, > 0) => $"Redo: {_redoHistory.Count} (Ctrl+Y)",
+                _ => string.Empty
+            };
+
             _statusUndoLabel.Text = _hasUnsavedChanges
-                ? (_undoHistory.Count > 0 ? $"Unsaved changes  •  Undo: {_undoHistory.Count} (Ctrl+Z)" : "Unsaved changes")
-                : (_undoHistory.Count > 0 ? $"Saved  •  Undo: {_undoHistory.Count} (Ctrl+Z)" : "No unsaved edits");
+                ? (string.IsNullOrEmpty(historyInfo) ? "Unsaved changes" : $"Unsaved changes  •  {historyInfo}")
+                : (string.IsNullOrEmpty(historyInfo) ? "No unsaved edits" : $"Saved  •  {historyInfo}");
+        }
+
+        private bool ConfirmUnsavedChangesBeforeLeaving()
+        {
+            if (!_hasUnsavedChanges || Globals.myImage == null)
+                return true;
+
+            using var prompt = new UnsavedChangesDialog(Globals.originalFilename);
+            prompt.ShowDialog(this);
+
+            return prompt.SelectedAction switch
+            {
+                UnsavedChangesAction.SaveAsNew => SaveAsNewImage(),
+                UnsavedChangesAction.OverwriteOriginal => OverwriteOriginalImage(),
+                UnsavedChangesAction.DontSave => true,
+                _ => false
+            };
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
-            if (_hasUnsavedChanges && Globals.myImage != null)
+            if (!ConfirmUnsavedChangesBeforeLeaving())
             {
-                using var prompt = new UnsavedChangesDialog(Globals.originalFilename);
-                prompt.ShowDialog(this);
-
-                switch (prompt.SelectedAction)
-                {
-                    case UnsavedChangesAction.SaveAsNew:
-                        if (!SaveAsNewImage())
-                        {
-                            e.Cancel = true;
-                            return;
-                        }
-                        break;
-
-                    case UnsavedChangesAction.OverwriteOriginal:
-                        if (!OverwriteOriginalImage())
-                        {
-                            e.Cancel = true;
-                            return;
-                        }
-                        break;
-
-                    case UnsavedChangesAction.DontSave:
-                        break;
-
-                    default:
-                        e.Cancel = true;
-                        return;
-                }
+                e.Cancel = true;
+                return;
             }
 
             base.OnFormClosing(e);
@@ -285,6 +287,7 @@ namespace qimc
             ClearPaintStrokeHistory();
 
             _isBlurModeActive = false;
+            _isPixelateSubMode = false;
             _isBlurringStroke = false;
             _blurHasStrokes = false;
             _blurCursorControlPoint = null;
@@ -366,6 +369,8 @@ namespace qimc
             if (Globals.myImage == null)
                 return;
 
+            ClearRedoHistory();
+
             _undoHistory.AddLast((MagickImage)Globals.myImage.Clone());
             while (_undoHistory.Count > MaxUndoSteps)
             {
@@ -380,6 +385,15 @@ namespace qimc
             UpdateModificationState();
         }
 
+        private void ClearRedoHistory()
+        {
+            foreach (var img in _redoHistory)
+            {
+                img.Dispose();
+            }
+            _redoHistory.Clear();
+        }
+
         private void ClearUndoHistory()
         {
             foreach (var img in _undoHistory)
@@ -387,6 +401,7 @@ namespace qimc
                 img.Dispose();
             }
             _undoHistory.Clear();
+            ClearRedoHistory();
             UpdateModificationState();
         }
 
@@ -402,6 +417,14 @@ namespace qimc
                         : "Undo";
                 }
 
+                if (redoToolStripMenuItem != null)
+                {
+                    redoToolStripMenuItem.Enabled = _redoHistory.Count > 0;
+                    redoToolStripMenuItem.Text = _redoHistory.Count > 0
+                        ? $"Redo ({_redoHistory.Count})"
+                        : "Redo";
+                }
+
                 if (toolStripMenuItem2 != null)
                 {
                     toolStripMenuItem2.Enabled = HasChangesFromOriginal &&
@@ -409,9 +432,15 @@ namespace qimc
                                                  File.Exists(Globals.originalFilename);
                 }
 
+                bool hasSiblings = ImageFormatCatalog.GetSiblingImages(Globals.originalFilename).Count > 1;
+                if (prevImageToolStripMenuItem != null)
+                    prevImageToolStripMenuItem.Enabled = hasSiblings;
+                if (nextImageToolStripMenuItem != null)
+                    nextImageToolStripMenuItem.Enabled = hasSiblings;
+
                 string filePart = !string.IsNullOrEmpty(Globals.originalFilename)
                     ? $" - {Path.GetFileName(Globals.originalFilename)}"
-                    : string.Empty;
+                    : " - Clipboard Image";
                 Text = $"Image Display{filePart}{(_hasUnsavedChanges ? " *" : string.Empty)}";
             }
 
@@ -424,6 +453,18 @@ namespace qimc
                 return;
 
             ClearActiveOverlay();
+
+            if (Globals.myImage != null)
+            {
+                _redoHistory.AddLast((MagickImage)Globals.myImage.Clone());
+                while (_redoHistory.Count > MaxUndoSteps)
+                {
+                    var oldestRedo = _redoHistory.First.Value;
+                    _redoHistory.RemoveFirst();
+                    oldestRedo.Dispose();
+                }
+            }
+
             var previous = _undoHistory.Last.Value;
             _undoHistory.RemoveLast();
             Globals.SetImage(previous);
@@ -434,6 +475,35 @@ namespace qimc
             }
 
             _hasUnsavedChanges = HasChangesFromOriginal || _hasSavedSinceOpen;
+            RefreshFromMagickImage();
+            UpdateModificationState();
+        }
+
+        private void redoToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (_redoHistory.Count == 0)
+                return;
+
+            ClearActiveOverlay();
+
+            if (Globals.myImage != null)
+            {
+                _undoHistory.AddLast((MagickImage)Globals.myImage.Clone());
+                while (_undoHistory.Count > MaxUndoSteps)
+                {
+                    var oldestUndo = _undoHistory.First.Value;
+                    _undoHistory.RemoveFirst();
+                    oldestUndo.Dispose();
+                    _originalEvictedFromUndo = true;
+                }
+            }
+
+            var next = _redoHistory.Last.Value;
+            _redoHistory.RemoveLast();
+            Globals.SetImage(next);
+
+            _editsFromOriginal++;
+            _hasUnsavedChanges = true;
             RefreshFromMagickImage();
             UpdateModificationState();
         }
@@ -502,22 +572,35 @@ namespace qimc
             Cursor.Current = Cursors.WaitCursor;
             try
             {
-                if (formatOverride.HasValue)
-                {
-                    Globals.myImage.Format = formatOverride.Value;
-                }
+                bool isIco = formatOverride == MagickFormat.Ico ||
+                             filePath.EndsWith(".ico", StringComparison.OrdinalIgnoreCase);
 
-                bool isJpeg = applyJpegQuality ||
-                              Globals.myImage.Format == MagickFormat.Jpeg ||
-                              Globals.myImage.Format == MagickFormat.Jpg ||
-                              filePath.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) ||
-                              filePath.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase);
-                if (isJpeg)
+                if (isIco)
                 {
-                    Globals.myImage.Quality = Properties.Settings.Default.JpegQuality;
+                    ImageFormatCatalog.WriteMultiSizeIcon(Globals.myImage, filePath);
                 }
+                else
+                {
+                    if (formatOverride.HasValue)
+                    {
+                        Globals.myImage.Format = formatOverride.Value;
+                    }
 
-                Globals.myImage.Write(filePath);
+                    bool usesQuality = applyJpegQuality ||
+                                       Globals.myImage.Format == MagickFormat.Jpeg ||
+                                       Globals.myImage.Format == MagickFormat.Jpg ||
+                                       Globals.myImage.Format == MagickFormat.WebP ||
+                                       Globals.myImage.Format == MagickFormat.Avif ||
+                                       Globals.myImage.Format == MagickFormat.Jxl ||
+                                       filePath.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) ||
+                                       filePath.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase);
+                    if (usesQuality)
+                    {
+                        Globals.myImage.Quality = Properties.Settings.Default.JpegQuality;
+                    }
+
+                    Globals.myImage.Write(filePath);
+                }
 
                 bool overwroteOriginal = !string.IsNullOrEmpty(Globals.originalFilename) &&
                     string.Equals(Path.GetFullPath(filePath), Path.GetFullPath(Globals.originalFilename), StringComparison.OrdinalIgnoreCase);
@@ -564,13 +647,16 @@ namespace qimc
                 MagickFormat.Pbm => 7,
                 MagickFormat.Pdf => 8,
                 MagickFormat.Avif => 9,
+                MagickFormat.Jxl => 10,
+                MagickFormat.Tga => 11,
+                MagickFormat.Ico => 12,
                 _ => 1
             };
 
             using var dlg = new SaveFileDialog
             {
                 Title = "Save Image As",
-                Filter = "JPEG Files (*.jpg;*.jpeg)|*.jpg;*.jpeg|PNG Files (*.png)|*.png|TIFF Files (*.tif;*.tiff)|*.tif;*.tiff|GIF Files (*.gif)|*.gif|Bitmap Files (*.bmp)|*.bmp|WebP Files (*.webp)|*.webp|PBM Files (*.pbm)|*.pbm|PDF Files (*.pdf)|*.pdf|AVIF Files (*.avif)|*.avif",
+                Filter = "JPEG Files (*.jpg;*.jpeg)|*.jpg;*.jpeg|PNG Files (*.png)|*.png|TIFF Files (*.tif;*.tiff)|*.tif;*.tiff|GIF Files (*.gif)|*.gif|Bitmap Files (*.bmp)|*.bmp|WebP Files (*.webp)|*.webp|PBM Files (*.pbm)|*.pbm|PDF Files (*.pdf)|*.pdf|AVIF Files (*.avif)|*.avif|JPEG XL Files (*.jxl)|*.jxl|TGA Files (*.tga)|*.tga|Windows Icon (*.ico)|*.ico",
                 FilterIndex = defaultFilterIndex,
                 FileName = baseName
             };
@@ -597,10 +683,13 @@ namespace qimc
                 7 => MagickFormat.Pbm,
                 8 => MagickFormat.Pdf,
                 9 => MagickFormat.Avif,
+                10 => MagickFormat.Jxl,
+                11 => MagickFormat.Tga,
+                12 => MagickFormat.Ico,
                 _ => MagickFormat.Jpeg
             };
 
-            return WriteImageToFile(dlg.FileName, format, applyJpegQuality: format == MagickFormat.Jpeg);
+            return WriteImageToFile(dlg.FileName, format, applyJpegQuality: format is MagickFormat.Jpeg or MagickFormat.WebP or MagickFormat.Avif or MagickFormat.Jxl);
         }
 
         private bool OverwriteOriginalImage()
@@ -976,14 +1065,27 @@ namespace qimc
                         _isBlurringStroke = true;
                         _lastBlurImagePoint = imgPt;
                         _blurHasStrokes = true;
-                        BlurBrushEngine.ApplyBlurStroke(
-                            _blurWorkingBitmap,
-                            _blurOverlayBitmap,
-                            imgPt,
-                            imgPt,
-                            _activeBlurDiameter,
-                            _activeBlurStrength,
-                            _activeBlurThreshold);
+                        if (_isPixelateSubMode)
+                        {
+                            BlurBrushEngine.ApplyPixelateStroke(
+                                _blurWorkingBitmap,
+                                _blurOverlayBitmap,
+                                imgPt,
+                                imgPt,
+                                _activeBlurDiameter,
+                                _activePixelateBlockSize);
+                        }
+                        else
+                        {
+                            BlurBrushEngine.ApplyBlurStroke(
+                                _blurWorkingBitmap,
+                                _blurOverlayBitmap,
+                                imgPt,
+                                imgPt,
+                                _activeBlurDiameter,
+                                _activeBlurStrength,
+                                _activeBlurThreshold);
+                        }
                         imageDisplayBox.Invalidate();
                     }
                 }
@@ -1079,14 +1181,27 @@ namespace qimc
                 {
                     if (TryMapControlPointToImagePoint(e.Location, out Point imgPt, clampToBounds: true))
                     {
-                        BlurBrushEngine.ApplyBlurStroke(
-                            _blurWorkingBitmap,
-                            _blurOverlayBitmap,
-                            _lastBlurImagePoint,
-                            imgPt,
-                            _activeBlurDiameter,
-                            _activeBlurStrength,
-                            _activeBlurThreshold);
+                        if (_isPixelateSubMode)
+                        {
+                            BlurBrushEngine.ApplyPixelateStroke(
+                                _blurWorkingBitmap,
+                                _blurOverlayBitmap,
+                                _lastBlurImagePoint,
+                                imgPt,
+                                _activeBlurDiameter,
+                                _activePixelateBlockSize);
+                        }
+                        else
+                        {
+                            BlurBrushEngine.ApplyBlurStroke(
+                                _blurWorkingBitmap,
+                                _blurOverlayBitmap,
+                                _lastBlurImagePoint,
+                                imgPt,
+                                _activeBlurDiameter,
+                                _activeBlurStrength,
+                                _activeBlurThreshold);
+                        }
                         _lastBlurImagePoint = imgPt;
                     }
                 }
@@ -1181,7 +1296,163 @@ namespace qimc
         private void wEBPToolStripMenuItem_Click(object sender, EventArgs e) => SaveImageAs(MagickFormat.WebP, "WebP Files|*.webp");
         private void PBMToolStripMenuItem_Click(object sender, EventArgs e) => SaveImageAs(MagickFormat.Pbm, "PBM Files|*.pbm");
         private void pDFToolStripMenuItem_Click(object sender, EventArgs e) => SaveImageAs(MagickFormat.Pdf, "PDF Files|*.pdf");
-        private void aVIFToolStripMenuItem_Click(object sender, EventArgs e) => SaveImageAs(MagickFormat.Avif, "AVIF Files|*.avif");
+        private void aVIFToolStripMenuItem_Click(object sender, EventArgs e) => SaveImageAs(MagickFormat.Avif, "AVIF Files|*.avif", applyJpegQuality: true);
+        private void jXLToolStripMenuItem_Click(object sender, EventArgs e) => SaveImageAs(MagickFormat.Jxl, "JPEG XL Files|*.jxl", applyJpegQuality: true);
+        private void tGAToolStripMenuItem_Click(object sender, EventArgs e) => SaveImageAs(MagickFormat.Tga, "TGA Files|*.tga");
+        private void iCOToolStripMenuItem_Click(object sender, EventArgs e) => SaveImageAs(MagickFormat.Ico, "Windows Icon Files|*.ico");
+
+        private void optimizeExportToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (Globals.myImage == null)
+                return;
+
+            using var dlg = new OptimizeExportForm(Globals.myImage, Globals.originalFilename);
+            if (dlg.ShowDialog(this) == DialogResult.OK)
+            {
+                bool overwroteOriginal = !string.IsNullOrEmpty(Globals.originalFilename) &&
+                    !string.IsNullOrEmpty(dlg.SavedFilePath) &&
+                    string.Equals(Path.GetFullPath(dlg.SavedFilePath), Path.GetFullPath(Globals.originalFilename), StringComparison.OrdinalIgnoreCase);
+
+                if (overwroteOriginal)
+                {
+                    _editsFromOriginal = 0;
+                    _originalEvictedFromUndo = false;
+                }
+
+                _hasUnsavedChanges = false;
+                _hasSavedSinceOpen = true;
+                UpdateModificationState();
+            }
+        }
+
+        private void copyImageToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (Globals.myImage == null)
+                return;
+
+            try
+            {
+                Cursor.Current = Cursors.WaitCursor;
+                ImageFormatCatalog.CopyMagickImageToClipboard(Globals.myImage);
+                if (_statusUndoLabel != null)
+                {
+                    _statusUndoLabel.Text = "Copied image to clipboard";
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Could not copy image to clipboard: {ex.Message}", "Clipboard Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                Cursor.Current = Cursors.Default;
+            }
+        }
+
+        private void pasteImageToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (!ImageFormatCatalog.TryGetMagickImageFromClipboard(out var pasted))
+            {
+                MessageBox.Show("No image was found on the clipboard.", "Paste Image", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            if (!ConfirmUnsavedChangesBeforeLeaving())
+            {
+                pasted.Dispose();
+                return;
+            }
+
+            ClearActiveOverlay();
+            _editsFromOriginal = 0;
+            _originalEvictedFromUndo = false;
+            _hasUnsavedChanges = false;
+            _hasSavedSinceOpen = false;
+            ClearUndoHistory();
+
+            Globals.originalFilename = null;
+            Globals.SetImage(pasted);
+            RefreshFromMagickImage(resetZoom: true);
+            SizeWindowToImage();
+            UpdateModificationState();
+        }
+
+        private void straightenToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (Globals.myImage == null)
+                return;
+
+            using var dlg = new StraightenForm(Globals.myImage);
+            if (dlg.ShowDialog(this) == DialogResult.OK && Math.Abs(dlg.AngleDegrees) >= 0.01)
+            {
+                double angle = dlg.AngleDegrees;
+                bool autoCrop = dlg.AutoCrop;
+                Color bgColor = dlg.BackgroundFillColor;
+                ApplyImageOperation(img => StraightenForm.ApplyStraighten(img, angle, autoCrop, bgColor));
+            }
+        }
+
+        private void makeTransparentToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (Globals.myImage == null)
+                return;
+
+            using var dlg = new TransparentColorForm(Globals.myImage);
+            if (dlg.ShowDialog(this) == DialogResult.OK)
+            {
+                Color selected = dlg.SelectedColor;
+                double fuzz = dlg.FuzzPercent;
+                ApplyImageOperation(img => TransparentColorForm.ApplyTransparency(img, selected, fuzz));
+            }
+        }
+
+        private void prevImageToolStripMenuItem_Click(object sender, EventArgs e) => NavigateFolderImage(-1);
+        private void nextImageToolStripMenuItem_Click(object sender, EventArgs e) => NavigateFolderImage(1);
+
+        private void NavigateFolderImage(int delta)
+        {
+            var siblings = ImageFormatCatalog.GetSiblingImages(Globals.originalFilename);
+            if (siblings.Count <= 1)
+                return;
+
+            string currentFull = Path.GetFullPath(Globals.originalFilename);
+            int currentIdx = siblings.FindIndex(f => string.Equals(Path.GetFullPath(f), currentFull, StringComparison.OrdinalIgnoreCase));
+            if (currentIdx < 0)
+                currentIdx = 0;
+
+            int targetIdx = (currentIdx + delta + siblings.Count) % siblings.Count;
+            string nextPath = siblings[targetIdx];
+
+            if (!ConfirmUnsavedChangesBeforeLeaving())
+                return;
+
+            Cursor.Current = Cursors.WaitCursor;
+            try
+            {
+                var loaded = ImageFormatCatalog.LoadImage(nextPath);
+                loaded.AutoOrient();
+
+                ClearActiveOverlay();
+                _editsFromOriginal = 0;
+                _originalEvictedFromUndo = false;
+                _hasUnsavedChanges = false;
+                _hasSavedSinceOpen = false;
+                ClearUndoHistory();
+
+                Globals.originalFilename = nextPath;
+                Globals.SetImage(loaded);
+                RefreshFromMagickImage(resetZoom: true);
+                UpdateModificationState();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error opening image '{Path.GetFileName(nextPath)}': {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                Cursor.Current = Cursors.Default;
+            }
+        }
 
         // Image processing handlers
         private void convertToGreyscaleToolStripMenuItem_Click(object sender, EventArgs e) => ApplyImageOperation(img => img.Grayscale());
@@ -1224,8 +1495,10 @@ namespace qimc
                 int c = dlg.ContrastValue;
                 int s = dlg.SaturationValue;
                 int h = dlg.HueValue;
+                int temp = dlg.TemperatureValue;
+                int tint = dlg.TintValue;
 
-                ApplyImageOperation(img => BrightnessContrastForm.ApplyAdjustments(img, bp, wp, gamma, channels, b, c, s, h));
+                ApplyImageOperation(img => BrightnessContrastForm.ApplyAdjustments(img, bp, wp, gamma, channels, b, c, s, h, temp, tint));
             }
         }
 
@@ -1306,7 +1579,7 @@ namespace qimc
             Cursor.Current = Cursors.WaitCursor;
             try
             {
-                var reloaded = new MagickImage(Globals.originalFilename);
+                var reloaded = ImageFormatCatalog.LoadImage(Globals.originalFilename);
                 reloaded.AutoOrient();
                 ClearActiveOverlay();
                 _editsFromOriginal = 0;
@@ -1499,6 +1772,21 @@ namespace qimc
                 if (keyData == (Keys.Control | Keys.Z) && _blurStrokeUndoStack.Count > 0)
                 {
                     UndoLastBlurStroke();
+                    return true;
+                }
+            }
+
+            if (!_isPaintModeActive && !_isBlurModeActive && !_isCaptionPreviewActive && _activeOverlayControl == null
+                && ActiveControl is not TextBoxBase and not ComboBox)
+            {
+                if (keyData == Keys.Left)
+                {
+                    NavigateFolderImage(-1);
+                    return true;
+                }
+                if (keyData == Keys.Right)
+                {
+                    NavigateFolderImage(1);
                     return true;
                 }
             }
@@ -1984,14 +2272,18 @@ namespace qimc
             imageDisplayBox.Invalidate();
         }
 
-        private void blurBrushToolStripMenuItem_Click(object sender, EventArgs e)
+        private void blurBrushToolStripMenuItem_Click(object sender, EventArgs e) => StartBlurOrPixelateMode(pixelateMode: false);
+
+        private void pixelateBrushToolStripMenuItem_Click(object sender, EventArgs e) => StartBlurOrPixelateMode(pixelateMode: true);
+
+        private void StartBlurOrPixelateMode(bool pixelateMode)
         {
             if (Globals.myImage == null || _baseBitmap == null)
                 return;
 
             ClearActiveOverlay();
 
-            // Working bitmap starts as 32bpp copy of the current image; overlay stores only feathered blurred pixels
+            // Working bitmap starts as 32bpp copy of the current image; overlay stores only brushed pixels
             _blurWorkingBitmap = new Bitmap(_baseBitmap.Width, _baseBitmap.Height, PixelFormat.Format32bppArgb);
             using (var gInit = Graphics.FromImage(_blurWorkingBitmap))
             {
@@ -2005,6 +2297,7 @@ namespace qimc
             }
 
             _isBlurModeActive = true;
+            _isPixelateSubMode = pixelateMode;
             _blurHasStrokes = false;
             imageDisplayBox.Cursor = Cursors.Cross;
 
@@ -2017,7 +2310,7 @@ namespace qimc
             var applyFont = new Font(Font, FontStyle.Bold);
             toolbar.Disposed += (s, args) => applyFont.Dispose();
 
-            var applyButton = new ToolStripButton("Apply Blur")
+            var applyButton = new ToolStripButton(pixelateMode ? "Apply Pixelate" : "Apply Blur")
             {
                 Tag = "Primary",
                 ForeColor = Color.White,
@@ -2032,7 +2325,7 @@ namespace qimc
                 DropDownHeight = 365,
                 IntegralHeight = false,
                 MaxDropDownItems = 12,
-                ToolTipText = "Blur brush diameter in pixels (4 - 300). Press [ or ] to resize"
+                ToolTipText = (pixelateMode ? "Pixelate" : "Blur") + " brush diameter in pixels (4 - 300). Press [ or ] to resize"
             };
             _blurSizeCombo.Items.AddRange(new object[] { "8", "12", "20", "32", "48", "64", "96", "128", "200" });
             _blurSizeCombo.Text = _activeBlurDiameter.ToString();
@@ -2073,9 +2366,29 @@ namespace qimc
                     float cy = args.Bounds.Y + args.Bounds.Height / 2f;
                     var dotRect = new RectangleF(cx - diam / 2f, cy - diam / 2f, diam, diam);
 
-                    // Draw a soft feathered radial blur circle preview
-                    using (var path = new GraphicsPath())
+                    if (pixelateMode)
                     {
+                        using var clipPath = new GraphicsPath();
+                        clipPath.AddEllipse(dotRect);
+                        var state = g.Save();
+                        g.SetClip(clipPath);
+                        float cell = Math.Max(3f, diam / 4f);
+                        int cols = Math.Max(1, (int)Math.Ceiling(diam / cell));
+                        using var lightBrush = new SolidBrush(ModernTheme.Accent);
+                        using var darkBrush = new SolidBrush(Color.FromArgb(140, 30, 80, 140));
+                        for (int r = 0; r < cols; r++)
+                        {
+                            for (int c = 0; c < cols; c++)
+                            {
+                                g.FillRectangle(((r + c) % 2 == 0) ? lightBrush : darkBrush,
+                                    dotRect.X + c * cell, dotRect.Y + r * cell, cell, cell);
+                            }
+                        }
+                        g.Restore(state);
+                    }
+                    else
+                    {
+                        using var path = new GraphicsPath();
                         path.AddEllipse(dotRect);
                         using var pgb = new PathGradientBrush(path)
                         {
@@ -2085,6 +2398,7 @@ namespace qimc
                         };
                         g.FillPath(pgb, path);
                     }
+
                     using (var ringPen = new Pen(Color.FromArgb(170, Color.White), 1f))
                     {
                         g.DrawEllipse(ringPen, dotRect);
@@ -2120,80 +2434,26 @@ namespace qimc
 
             var decreaseBlurSizeBtn = new ToolStripButton("−")
             {
-                ToolTipText = "Decrease blur radius (press [ key)"
+                ToolTipText = "Decrease brush size (press [ key)"
             };
             decreaseBlurSizeBtn.Click += (s, args) => AdjustBlurDiameter(-Math.Max(2, _activeBlurDiameter / 5));
 
             var increaseBlurSizeBtn = new ToolStripButton("+")
             {
-                ToolTipText = "Increase blur radius (press ] key)"
+                ToolTipText = "Increase brush size (press ] key)"
             };
             increaseBlurSizeBtn.Click += (s, args) => AdjustBlurDiameter(Math.Max(2, _activeBlurDiameter / 5));
-
-            var strengthCombo = new ToolStripComboBox
-            {
-                AutoSize = false,
-                Width = 54,
-                ToolTipText = "Blur intensity (1 = subtle, 25 = very strong)"
-            };
-            strengthCombo.Items.AddRange(new object[] { "2", "4", "6", "8", "12", "16", "20", "25" });
-            strengthCombo.Text = _activeBlurStrength.ToString();
-
-            void ApplyBlurStrengthFromCombo()
-            {
-                if (int.TryParse(strengthCombo.Text.Trim(), out int parsed) && parsed >= 1 && parsed <= 25)
-                    _activeBlurStrength = parsed;
-                else
-                    strengthCombo.Text = _activeBlurStrength.ToString();
-            }
-            strengthCombo.SelectedIndexChanged += (s, args) => ApplyBlurStrengthFromCombo();
-            strengthCombo.LostFocus += (s, args) => ApplyBlurStrengthFromCombo();
-            strengthCombo.KeyDown += (s, args) =>
-            {
-                if (args.KeyCode == Keys.Enter)
-                {
-                    ApplyBlurStrengthFromCombo();
-                    args.SuppressKeyPress = true;
-                }
-            };
-
-            var thresholdCombo = new ToolStripComboBox
-            {
-                AutoSize = false,
-                Width = 60,
-                ToolTipText = "Edge-preserving threshold % (100% blurs all pixels uniformly; lower values preserve sharp edges)"
-            };
-            thresholdCombo.Items.AddRange(new object[] { "5", "10", "15", "20", "30", "50", "75", "100" });
-            thresholdCombo.Text = _activeBlurThreshold.ToString();
-
-            void ApplyBlurThresholdFromCombo()
-            {
-                if (int.TryParse(thresholdCombo.Text.Trim().TrimEnd('%'), out int parsed) && parsed >= 1 && parsed <= 100)
-                    _activeBlurThreshold = parsed;
-                else
-                    thresholdCombo.Text = _activeBlurThreshold.ToString();
-            }
-            thresholdCombo.SelectedIndexChanged += (s, args) => ApplyBlurThresholdFromCombo();
-            thresholdCombo.LostFocus += (s, args) => ApplyBlurThresholdFromCombo();
-            thresholdCombo.KeyDown += (s, args) =>
-            {
-                if (args.KeyCode == Keys.Enter)
-                {
-                    ApplyBlurThresholdFromCombo();
-                    args.SuppressKeyPress = true;
-                }
-            };
 
             _blurUndoStrokeButton = new ToolStripButton("Undo Stroke")
             {
                 Enabled = false,
-                ToolTipText = "Undo last blur stroke (Ctrl+Z)"
+                ToolTipText = "Undo last stroke (Ctrl+Z)"
             };
             _blurUndoStrokeButton.Click += (s, args) => UndoLastBlurStroke();
 
             var clearButton = new ToolStripButton("Clear")
             {
-                ToolTipText = "Clear all blur strokes"
+                ToolTipText = pixelateMode ? "Clear all pixelate strokes" : "Clear all blur strokes"
             };
             clearButton.Click += (s, args) =>
             {
@@ -2233,9 +2493,9 @@ namespace qimc
                         _blurOverlayBitmap.Save(ms, ImageFormat.Png);
                         ms.Position = 0;
 
-                        using var blurOverlay = new MagickImage(ms);
+                        using var overlay = new MagickImage(ms);
                         PushUndoState();
-                        Globals.myImage.Composite(blurOverlay, CompositeOperator.Over);
+                        Globals.myImage.Composite(overlay, CompositeOperator.Over);
                     }
                     finally
                     {
@@ -2247,11 +2507,13 @@ namespace qimc
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"Error applying blur: {ex.Message}", "Blur Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show($"Error applying {(pixelateMode ? "pixelation" : "blur")}: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             };
 
-            var hintLabel = new ToolStripLabel("Drag to blur pixels  •  Press [ or ] to resize")
+            var hintLabel = new ToolStripLabel(pixelateMode
+                ? "Drag to pixelate  •  Press [ or ] to resize"
+                : "Drag to blur pixels  •  Press [ or ] to resize")
             {
                 Alignment = ToolStripItemAlignment.Right,
                 ForeColor = ModernTheme.TextSecondary,
@@ -2264,10 +2526,101 @@ namespace qimc
             toolbar.Items.Add(decreaseBlurSizeBtn);
             toolbar.Items.Add(_blurSizeCombo);
             toolbar.Items.Add(increaseBlurSizeBtn);
-            toolbar.Items.Add(new ToolStripLabel("Strength:"));
-            toolbar.Items.Add(strengthCombo);
-            toolbar.Items.Add(new ToolStripLabel("Threshold (%):"));
-            toolbar.Items.Add(thresholdCombo);
+
+            if (pixelateMode)
+            {
+                var blockSizeCombo = new ToolStripComboBox
+                {
+                    AutoSize = false,
+                    Width = 58,
+                    ToolTipText = "Mosaic block size in pixels (4 = fine, 64 = chunky)"
+                };
+                blockSizeCombo.Items.AddRange(new object[] { "4", "8", "12", "16", "24", "32", "48", "64" });
+                blockSizeCombo.Text = _activePixelateBlockSize.ToString();
+
+                void ApplyBlockSizeFromCombo()
+                {
+                    if (int.TryParse(blockSizeCombo.Text.Trim(), out int parsed) && parsed >= 4 && parsed <= 80)
+                        _activePixelateBlockSize = parsed;
+                    else
+                        blockSizeCombo.Text = _activePixelateBlockSize.ToString();
+                }
+                blockSizeCombo.SelectedIndexChanged += (s, args) => ApplyBlockSizeFromCombo();
+                blockSizeCombo.LostFocus += (s, args) => ApplyBlockSizeFromCombo();
+                blockSizeCombo.KeyDown += (s, args) =>
+                {
+                    if (args.KeyCode == Keys.Enter)
+                    {
+                        ApplyBlockSizeFromCombo();
+                        args.SuppressKeyPress = true;
+                    }
+                };
+
+                toolbar.Items.Add(new ToolStripLabel("Block Size (px):"));
+                toolbar.Items.Add(blockSizeCombo);
+            }
+            else
+            {
+                var strengthCombo = new ToolStripComboBox
+                {
+                    AutoSize = false,
+                    Width = 54,
+                    ToolTipText = "Blur intensity (1 = subtle, 25 = very strong)"
+                };
+                strengthCombo.Items.AddRange(new object[] { "2", "4", "6", "8", "12", "16", "20", "25" });
+                strengthCombo.Text = _activeBlurStrength.ToString();
+
+                void ApplyBlurStrengthFromCombo()
+                {
+                    if (int.TryParse(strengthCombo.Text.Trim(), out int parsed) && parsed >= 1 && parsed <= 25)
+                        _activeBlurStrength = parsed;
+                    else
+                        strengthCombo.Text = _activeBlurStrength.ToString();
+                }
+                strengthCombo.SelectedIndexChanged += (s, args) => ApplyBlurStrengthFromCombo();
+                strengthCombo.LostFocus += (s, args) => ApplyBlurStrengthFromCombo();
+                strengthCombo.KeyDown += (s, args) =>
+                {
+                    if (args.KeyCode == Keys.Enter)
+                    {
+                        ApplyBlurStrengthFromCombo();
+                        args.SuppressKeyPress = true;
+                    }
+                };
+
+                var thresholdCombo = new ToolStripComboBox
+                {
+                    AutoSize = false,
+                    Width = 60,
+                    ToolTipText = "Edge-preserving threshold % (100% blurs all pixels uniformly; lower values preserve sharp edges)"
+                };
+                thresholdCombo.Items.AddRange(new object[] { "5", "10", "15", "20", "30", "50", "75", "100" });
+                thresholdCombo.Text = _activeBlurThreshold.ToString();
+
+                void ApplyBlurThresholdFromCombo()
+                {
+                    if (int.TryParse(thresholdCombo.Text.Trim().TrimEnd('%'), out int parsed) && parsed >= 1 && parsed <= 100)
+                        _activeBlurThreshold = parsed;
+                    else
+                        thresholdCombo.Text = _activeBlurThreshold.ToString();
+                }
+                thresholdCombo.SelectedIndexChanged += (s, args) => ApplyBlurThresholdFromCombo();
+                thresholdCombo.LostFocus += (s, args) => ApplyBlurThresholdFromCombo();
+                thresholdCombo.KeyDown += (s, args) =>
+                {
+                    if (args.KeyCode == Keys.Enter)
+                    {
+                        ApplyBlurThresholdFromCombo();
+                        args.SuppressKeyPress = true;
+                    }
+                };
+
+                toolbar.Items.Add(new ToolStripLabel("Strength:"));
+                toolbar.Items.Add(strengthCombo);
+                toolbar.Items.Add(new ToolStripLabel("Threshold (%):"));
+                toolbar.Items.Add(thresholdCombo);
+            }
+
             toolbar.Items.Add(new ToolStripSeparator());
             toolbar.Items.Add(_blurUndoStrokeButton);
             toolbar.Items.Add(clearButton);

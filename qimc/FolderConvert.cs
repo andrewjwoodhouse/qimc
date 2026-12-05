@@ -5,32 +5,43 @@ namespace qimc
 {
     public partial class FolderConvert : Form
     {
-        private sealed record FormatSpec(string DisplayName, MagickFormat Format, string[] Extensions, string OutputExtension);
+        private sealed record FormatSpec(string DisplayName, MagickFormat? Format, string[] Extensions, string OutputExtension);
 
         private static readonly FormatSpec[] SourceFormats =
         {
-            new("JPEG", MagickFormat.Jpeg, new[] { ".jpg", ".jpeg" }, "jpg"),
-            new("GIF",  MagickFormat.Gif,  new[] { ".gif" },          "gif"),
-            new("BMP",  MagickFormat.Bmp,  new[] { ".bmp" },          "bmp"),
-            new("TIFF", MagickFormat.Tiff, new[] { ".tif", ".tiff" }, "tif"),
-            new("PNG",  MagickFormat.Png,  new[] { ".png" },          "png"),
-            new("PSD",  MagickFormat.Psd,  new[] { ".psd" },          "psd"),
-            new("HEIC", MagickFormat.Heic, new[] { ".heic" },         "heic"),
-            new("HEIF", MagickFormat.Heif, new[] { ".heif" },         "heif"),
-            new("WEBP", MagickFormat.WebP, new[] { ".webp" },         "webp"),
-            new("PCX",  MagickFormat.Pcx,  new[] { ".pcx" },          "pcx")
+            new("All Supported Images", null, ImageFormatCatalog.AllSupportedOpenExtensions, string.Empty),
+            new("JPEG",       MagickFormat.Jpeg, new[] { ".jpg", ".jpeg" }, "jpg"),
+            new("PNG",        MagickFormat.Png,  new[] { ".png" },          "png"),
+            new("WEBP",       MagickFormat.WebP, new[] { ".webp" },         "webp"),
+            new("AVIF",       MagickFormat.Avif, new[] { ".avif" },         "avif"),
+            new("JPEG XL",    MagickFormat.Jxl,  new[] { ".jxl" },          "jxl"),
+            new("HEIC",       MagickFormat.Heic, new[] { ".heic" },         "heic"),
+            new("HEIF",       MagickFormat.Heif, new[] { ".heif" },         "heif"),
+            new("GIF",        MagickFormat.Gif,  new[] { ".gif" },          "gif"),
+            new("BMP",        MagickFormat.Bmp,  new[] { ".bmp" },          "bmp"),
+            new("TIFF",       MagickFormat.Tiff, new[] { ".tif", ".tiff" }, "tif"),
+            new("TGA",        MagickFormat.Tga,  new[] { ".tga" },          "tga"),
+            new("ICO",        MagickFormat.Ico,  new[] { ".ico" },          "ico"),
+            new("SVG",        MagickFormat.Svg,  new[] { ".svg" },          "svg"),
+            new("PSD",        MagickFormat.Psd,  new[] { ".psd" },          "psd"),
+            new("PCX",        MagickFormat.Pcx,  new[] { ".pcx" },          "pcx"),
+            new("Camera RAW", null, new[] { ".dng", ".cr2", ".cr3", ".nef", ".arw", ".orf", ".rw2" }, string.Empty)
         };
 
         private static readonly FormatSpec[] TargetFormats =
         {
-            new("JPEG", MagickFormat.Jpeg, new[] { ".jpg", ".jpeg" }, "jpg"),
-            new("GIF",  MagickFormat.Gif,  new[] { ".gif" },          "gif"),
-            new("BMP",  MagickFormat.Bmp,  new[] { ".bmp" },          "bmp"),
-            new("TIFF", MagickFormat.Tiff, new[] { ".tif", ".tiff" }, "tif"),
-            new("PNG",  MagickFormat.Png,  new[] { ".png" },          "png"),
-            new("PSD",  MagickFormat.Psd,  new[] { ".psd" },          "psd"),
-            new("WEBP", MagickFormat.WebP, new[] { ".webp" },         "webp"),
-            new("PCX",  MagickFormat.Pcx,  new[] { ".pcx" },          "pcx")
+            new("JPEG",       MagickFormat.Jpeg, new[] { ".jpg", ".jpeg" }, "jpg"),
+            new("PNG",        MagickFormat.Png,  new[] { ".png" },          "png"),
+            new("WEBP",       MagickFormat.WebP, new[] { ".webp" },         "webp"),
+            new("AVIF",       MagickFormat.Avif, new[] { ".avif" },         "avif"),
+            new("JPEG XL",    MagickFormat.Jxl,  new[] { ".jxl" },          "jxl"),
+            new("TIFF",       MagickFormat.Tiff, new[] { ".tif", ".tiff" }, "tif"),
+            new("GIF",        MagickFormat.Gif,  new[] { ".gif" },          "gif"),
+            new("BMP",        MagickFormat.Bmp,  new[] { ".bmp" },          "bmp"),
+            new("TGA",        MagickFormat.Tga,  new[] { ".tga" },          "tga"),
+            new("ICO (Multi)",MagickFormat.Ico,  new[] { ".ico" },          "ico"),
+            new("PSD",        MagickFormat.Psd,  new[] { ".psd" },          "psd"),
+            new("PCX",        MagickFormat.Pcx,  new[] { ".pcx" },          "pcx")
         };
 
         private CancellationTokenSource _cts;
@@ -45,12 +56,12 @@ namespace qimc
             cbFolderExtSel.Items.Clear();
             foreach (var fmt in SourceFormats)
                 cbFolderExtSel.Items.Add(fmt.DisplayName);
-            cbFolderExtSel.SelectedIndex = 0;
+            cbFolderExtSel.SelectedIndex = 0; // All Supported Images
 
             cbFolderExtSelTarget.Items.Clear();
             foreach (var fmt in TargetFormats)
                 cbFolderExtSelTarget.Items.Add(fmt.DisplayName);
-            cbFolderExtSelTarget.SelectedIndex = 4; // PNG
+            cbFolderExtSelTarget.SelectedIndex = 1; // PNG
 
             // Caption position presets
             cbCaptionPosition.Items.Clear();
@@ -69,6 +80,7 @@ namespace qimc
             UpdateCaptionFontButton();
             UpdateCaptionColorButton();
             UpdateCaptionControlsEnabled();
+            UpdateResizeControlsEnabled();
 
             bCaptionColor.Tag = "ColorSwatch";
             ModernTheme.Apply(this, bOK);
@@ -106,8 +118,7 @@ namespace qimc
         private void UpdateCaptionColorButton()
         {
             bCaptionColor.BackColor = _captionColor;
-            double lum = (0.299 * _captionColor.R + 0.587 * _captionColor.G + 0.114 * _captionColor.B) / 255.0;
-            bCaptionColor.ForeColor = lum > 0.5 ? Color.Black : Color.White;
+            bCaptionColor.ForeColor = ModernTheme.GetContrastingTextColor(_captionColor);
             bCaptionColor.Text = $"#{_captionColor.R:X2}{_captionColor.G:X2}{_captionColor.B:X2}";
         }
 
@@ -123,6 +134,15 @@ namespace qimc
             bCaptionColor.Enabled = enabled;
         }
 
+        private void UpdateResizeControlsEnabled()
+        {
+            bool enabled = cbBatchResize.Checked && !_isConverting;
+            lblMaxWidth.Enabled = enabled;
+            numMaxWidth.Enabled = enabled;
+            lblMaxHeight.Enabled = enabled;
+            numMaxHeight.Enabled = enabled;
+        }
+
         private void SetControlsEnabled(bool enabled)
         {
             bOK.Enabled = enabled;
@@ -132,8 +152,16 @@ namespace qimc
             cbFileAppend.Enabled = enabled;
             txtAppend.Enabled = enabled;
             cbStripMetadata.Enabled = enabled;
+            cbIncludeSubfolders.Enabled = enabled;
+            cbBatchResize.Enabled = enabled;
             cbAddCaption.Enabled = enabled;
+            UpdateResizeControlsEnabled();
             UpdateCaptionControlsEnabled();
+        }
+
+        private void cbBatchResize_CheckedChanged(object sender, EventArgs e)
+        {
+            UpdateResizeControlsEnabled();
         }
 
         private void cbAddCaption_CheckedChanged(object sender, EventArgs e)
@@ -205,6 +233,10 @@ namespace qimc
 
             bool addCaption = cbAddCaption.Checked;
             bool stripMetadata = cbStripMetadata.Checked;
+            bool includeSubfolders = cbIncludeSubfolders.Checked;
+            bool batchResize = cbBatchResize.Checked;
+            uint maxWidth = (uint)numMaxWidth.Value;
+            uint maxHeight = (uint)numMaxHeight.Value;
             string captionText = txtCaptionText.Text;
             string captionPosition = cbCaptionPosition.SelectedItem?.ToString() ?? "Bottom Right";
 
@@ -224,10 +256,12 @@ namespace qimc
             bool shouldAppend = cbFileAppend.Checked;
             string appendText = shouldAppend ? txtAppend.Text : string.Empty;
 
-            if (sourceSpec.Format == targetSpec.Format && string.IsNullOrEmpty(appendText))
+            bool couldOverwrite = string.IsNullOrEmpty(appendText) &&
+                                  (sourceSpec.Format == null || sourceSpec.Format == targetSpec.Format);
+            if (couldOverwrite)
             {
                 var overwriteChoice = MessageBox.Show(
-                    "Source and target formats are identical with no filename suffix. Existing files may be overwritten. Continue?",
+                    "Some existing files may be overwritten because no filename suffix is set. Continue?",
                     "Confirm Overwrite",
                     MessageBoxButtons.YesNo,
                     MessageBoxIcon.Warning);
@@ -239,7 +273,8 @@ namespace qimc
             List<string> files;
             try
             {
-                files = Directory.EnumerateFiles(folderPath)
+                var searchOption = includeSubfolders ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly;
+                files = Directory.EnumerateFiles(folderPath, "*.*", searchOption)
                     .Where(file => sourceSpec.Extensions.Any(ext => file.EndsWith(ext, StringComparison.OrdinalIgnoreCase)))
                     .ToList();
             }
@@ -251,17 +286,16 @@ namespace qimc
 
             if (files.Count == 0)
             {
-                MessageBox.Show($"No {sourceSpec.DisplayName} image files found in the selected folder.", "No Files Found", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show($"No {sourceSpec.DisplayName} files found in the selected folder.", "No Files Found", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
-            string captionSummary = addCaption
-                ? $"\nCaption: \"{captionText}\" ({captionPosition})"
-                : string.Empty;
-            string stripSummary = stripMetadata
-                ? "\nMetadata: Strip EXIF / GPS"
-                : string.Empty;
-            string confirmTxt = $"Convert {files.Count} {sourceSpec.DisplayName} image(s) to {targetSpec.DisplayName} in folder:\n{folderPath}{captionSummary}{stripSummary}?";
+            string resizeSummary = batchResize ? $"\nResize: Fit within {maxWidth} × {maxHeight} px" : string.Empty;
+            string captionSummary = addCaption ? $"\nCaption: \"{captionText}\" ({captionPosition})" : string.Empty;
+            string stripSummary = stripMetadata ? "\nMetadata: Strip EXIF / GPS" : string.Empty;
+            string subSummary = includeSubfolders ? " (including subfolders)" : string.Empty;
+            string confirmTxt = $"Convert {files.Count} image(s) ({sourceSpec.DisplayName}) to {targetSpec.DisplayName} in:\n{folderPath}{subSummary}{resizeSummary}{captionSummary}{stripSummary}?";
+
             if (MessageBox.Show(confirmTxt, "Confirm", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
             {
                 return;
@@ -278,7 +312,6 @@ namespace qimc
             uint jpegQuality = Properties.Settings.Default.JpegQuality;
             int captionTransparency = Globals.waterMarkTransparency;
 
-            // Snapshot caption font/color for background thread safety
             using var captionFontSnapshot = addCaption ? (Font)_captionFont.Clone() : null;
             Color captionColorSnapshot = _captionColor;
 
@@ -301,7 +334,6 @@ namespace qimc
             {
                 await Task.Run(() =>
                 {
-                    // Render caption once and reuse across all converted images
                     using var renderedCaption = addCaption
                         ? CaptionRenderer.RenderCaption(captionText, captionFontSnapshot, captionColorSnapshot, captionTransparency)
                         : null;
@@ -317,10 +349,16 @@ namespace qimc
 
                         try
                         {
-                            using var tmpImg = new MagickImage(file);
-                            if (renderedCaption != null || stripMetadata)
+                            using var tmpImg = ImageFormatCatalog.LoadImage(file);
+                            if (renderedCaption != null || stripMetadata || batchResize)
                             {
                                 tmpImg.AutoOrient();
+                            }
+
+                            if (batchResize && (tmpImg.Width > maxWidth || tmpImg.Height > maxHeight))
+                            {
+                                var fitGeom = new MagickGeometry(maxWidth, maxHeight) { Greater = true };
+                                tmpImg.Resize(fitGeom);
                             }
 
                             if (renderedCaption != null)
@@ -339,17 +377,11 @@ namespace qimc
                                 tmpImg.Strip();
                             }
 
-                            tmpImg.Format = targetSpec.Format;
-                            if (targetSpec.Format == MagickFormat.Jpeg)
-                            {
-                                tmpImg.Quality = jpegQuality;
-                            }
-
                             string dir = Path.GetDirectoryName(file) ?? folderPath;
                             string baseName = Path.GetFileNameWithoutExtension(file);
                             string newFile = Path.Combine(dir, $"{baseName}{appendText}.{targetSpec.OutputExtension}");
 
-                            tmpImg.Write(newFile);
+                            ImageFormatCatalog.WriteImage(tmpImg, newFile, targetSpec.Format.Value, jpegQuality);
                             Interlocked.Increment(ref successCount);
                         }
                         catch (Exception ex)

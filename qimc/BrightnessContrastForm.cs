@@ -17,6 +17,8 @@ namespace qimc
         private readonly TrackBar _tbContrast;
         private readonly TrackBar _tbSaturation;
         private readonly TrackBar _tbHue;
+        private readonly TrackBar _tbTemperature;
+        private readonly TrackBar _tbTint;
 
         private readonly Label _lblBlackPointVal;
         private readonly Label _lblMidtonesVal;
@@ -25,6 +27,8 @@ namespace qimc
         private readonly Label _lblContrastVal;
         private readonly Label _lblSaturationVal;
         private readonly Label _lblHueVal;
+        private readonly Label _lblTemperatureVal;
+        private readonly Label _lblTintVal;
 
         private readonly CheckBox _chkShowOriginal;
         private readonly System.Windows.Forms.Timer _debounceTimer;
@@ -48,6 +52,8 @@ namespace qimc
         public int ContrastValue => _tbContrast.Value;
         public int SaturationValue => _tbSaturation.Value;
         public int HueValue => _tbHue.Value;
+        public int TemperatureValue => _tbTemperature.Value;
+        public int TintValue => _tbTint.Value;
 
         public bool HasAnyAdjustment =>
             BlackPointValue > 0 ||
@@ -56,16 +62,18 @@ namespace qimc
             BrightnessValue != 0 ||
             ContrastValue != 0 ||
             SaturationValue != 100 ||
-            HueValue != 100;
+            HueValue != 100 ||
+            TemperatureValue != 0 ||
+            TintValue != 0;
 
         public BrightnessContrastForm(MagickImage sourceImage)
         {
-            Text = "Levels, Contrast & Saturation";
+            Text = "Levels, Contrast, Saturation & White Balance";
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
             StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(940, 620);
+            ClientSize = new Size(940, 680);
 
             // Lightweight preview source for instant slider feedback
             _previewSource = (MagickImage)sourceImage.Clone();
@@ -80,7 +88,7 @@ namespace qimc
             _previewBox = new CustomPictureBox
             {
                 Location = new Point(16, 16),
-                Size = new Size(460, 400),
+                Size = new Size(460, 450),
                 SizeMode = PictureBoxSizeMode.Zoom,
                 BackColor = ModernTheme.Canvas,
                 BorderStyle = BorderStyle.FixedSingle,
@@ -90,7 +98,7 @@ namespace qimc
             _chkShowOriginal = new CheckBox
             {
                 Text = "Show Original (Before)",
-                Location = new Point(16, 424),
+                Location = new Point(16, 474),
                 AutoSize = true
             };
             _chkShowOriginal.CheckedChanged += (s, e) => RenderPreview();
@@ -98,34 +106,34 @@ namespace qimc
             var lblHistogram = new Label
             {
                 Text = "Histogram (RGB & Luminance)",
-                Location = new Point(16, 452),
+                Location = new Point(16, 502),
                 AutoSize = true,
                 Tag = "Muted"
             };
 
             _histogramControl = new HistogramControl
             {
-                Location = new Point(16, 472),
-                Size = new Size(460, 128)
+                Location = new Point(16, 522),
+                Size = new Size(460, 140)
             };
 
-            // Right column: Levels card + Tone & Colour card
+            // Right column: Levels card + Tone, Colour & White Balance card
             var gbLevels = new GroupBox
             {
                 Text = "Levels",
-                Location = new Point(494, 14),
-                Size = new Size(430, 248)
+                Location = new Point(494, 12),
+                Size = new Size(430, 226)
             };
 
             var lblChannel = new Label
             {
                 Text = "Channel:",
-                Location = new Point(16, 28),
+                Location = new Point(16, 26),
                 AutoSize = true
             };
             _cbChannel = new ComboBox
             {
-                Location = new Point(82, 24),
+                Location = new Point(82, 22),
                 Size = new Size(155, 23),
                 DropDownStyle = ComboBoxStyle.DropDownList
             };
@@ -136,16 +144,16 @@ namespace qimc
             var btnAutoLevels = new Button
             {
                 Text = "Auto Levels",
-                Location = new Point(310, 22),
+                Location = new Point(310, 20),
                 Size = new Size(104, 27)
             };
             btnAutoLevels.Click += BtnAutoLevels_Click;
 
             gbLevels.Controls.AddRange(new Control[] { lblChannel, _cbChannel, btnAutoLevels });
 
-            (_tbBlackPoint, _lblBlackPointVal) = AddCompactSliderRow(gbLevels, "Black Point", 0, 99, 0, 16, 62, 398);
-            (_tbMidtones, _lblMidtonesVal) = AddCompactSliderRow(gbLevels, "Midtones (Gamma)", -100, 100, 0, 16, 122, 398);
-            (_tbWhitePoint, _lblWhitePointVal) = AddCompactSliderRow(gbLevels, "White Point", 1, 100, 100, 16, 182, 398);
+            (_tbBlackPoint, _lblBlackPointVal) = AddCompactSliderRow(gbLevels, "Black Point", 0, 99, 0, 16, 56, 398);
+            (_tbMidtones, _lblMidtonesVal) = AddCompactSliderRow(gbLevels, "Midtones (Gamma)", -100, 100, 0, 16, 110, 398);
+            (_tbWhitePoint, _lblWhitePointVal) = AddCompactSliderRow(gbLevels, "White Point", 1, 100, 100, 16, 164, 398);
 
             // Enforce Black Point < White Point
             _tbBlackPoint.ValueChanged += (s, e) =>
@@ -175,21 +183,23 @@ namespace qimc
 
             var gbToneColor = new GroupBox
             {
-                Text = "Tone & Colour",
-                Location = new Point(494, 274),
-                Size = new Size(430, 276)
+                Text = "Tone, Colour & White Balance",
+                Location = new Point(494, 248),
+                Size = new Size(430, 366)
             };
 
             (_tbBrightness, _lblBrightnessVal) = AddCompactSliderRow(gbToneColor, "Brightness", -100, 100, 0, 16, 26, 398);
-            (_tbContrast, _lblContrastVal) = AddCompactSliderRow(gbToneColor, "Contrast", -100, 100, 0, 16, 86, 398);
-            (_tbSaturation, _lblSaturationVal) = AddCompactSliderRow(gbToneColor, "Saturation", 0, 200, 100, 16, 146, 398);
-            (_tbHue, _lblHueVal) = AddCompactSliderRow(gbToneColor, "Hue Shift", 0, 200, 100, 16, 206, 398);
+            (_tbContrast, _lblContrastVal) = AddCompactSliderRow(gbToneColor, "Contrast", -100, 100, 0, 16, 80, 398);
+            (_tbSaturation, _lblSaturationVal) = AddCompactSliderRow(gbToneColor, "Saturation", 0, 200, 100, 16, 134, 398);
+            (_tbHue, _lblHueVal) = AddCompactSliderRow(gbToneColor, "Hue Shift", 0, 200, 100, 16, 188, 398);
+            (_tbTemperature, _lblTemperatureVal) = AddCompactSliderRow(gbToneColor, "Temperature (Cool ↔ Warm)", -100, 100, 0, 16, 242, 398);
+            (_tbTint, _lblTintVal) = AddCompactSliderRow(gbToneColor, "Tint (Green ↔ Magenta)", -100, 100, 0, 16, 296, 398);
 
             // Action buttons
             var btnReset = new Button
             {
                 Text = "Reset All",
-                Location = new Point(494, 566),
+                Location = new Point(494, 628),
                 Size = new Size(96, 34)
             };
             btnReset.Click += (s, e) =>
@@ -205,6 +215,8 @@ namespace qimc
                     _tbContrast.Value = 0;
                     _tbSaturation.Value = 100;
                     _tbHue.Value = 100;
+                    _tbTemperature.Value = 0;
+                    _tbTint.Value = 0;
                     _chkShowOriginal.Checked = false;
                 }
                 finally
@@ -218,7 +230,7 @@ namespace qimc
             var btnOK = new Button
             {
                 Text = "Apply",
-                Location = new Point(734, 566),
+                Location = new Point(734, 628),
                 Size = new Size(92, 34),
                 DialogResult = DialogResult.OK
             };
@@ -226,7 +238,7 @@ namespace qimc
             var btnCancel = new Button
             {
                 Text = "Cancel",
-                Location = new Point(832, 566),
+                Location = new Point(832, 628),
                 Size = new Size(92, 34),
                 DialogResult = DialogResult.Cancel
             };
@@ -252,7 +264,7 @@ namespace qimc
             _previewBox.BackColor = ModernTheme.Canvas;
             gbLevels.BackColor = ModernTheme.Surface;
             gbToneColor.BackColor = ModernTheme.Surface;
-            foreach (var tb in new[] { _tbBlackPoint, _tbMidtones, _tbWhitePoint, _tbBrightness, _tbContrast, _tbSaturation, _tbHue })
+            foreach (var tb in new[] { _tbBlackPoint, _tbMidtones, _tbWhitePoint, _tbBrightness, _tbContrast, _tbSaturation, _tbHue, _tbTemperature, _tbTint })
             {
                 tb.BackColor = ModernTheme.Surface;
             }
@@ -392,6 +404,8 @@ namespace qimc
             _lblContrastVal.Text = $"{(_tbContrast.Value > 0 ? "+" : "")}{_tbContrast.Value}";
             _lblSaturationVal.Text = $"{_tbSaturation.Value}%";
             _lblHueVal.Text = $"{_tbHue.Value}%";
+            _lblTemperatureVal.Text = $"{(_tbTemperature.Value > 0 ? "+" : "")}{_tbTemperature.Value}";
+            _lblTintVal.Text = $"{(_tbTint.Value > 0 ? "+" : "")}{_tbTint.Value}";
 
             _histogramControl.SetLevelMarkers(_tbBlackPoint.Value, _tbWhitePoint.Value, GammaValue);
         }
@@ -405,7 +419,9 @@ namespace qimc
             int brightness,
             int contrast,
             int saturation,
-            int hue)
+            int hue,
+            int temperature = 0,
+            int tint = 0)
         {
             if (blackPoint > 0 || whitePoint < 100 || Math.Abs(gamma - 1.0) > 0.005)
             {
@@ -420,6 +436,20 @@ namespace qimc
             if (saturation != 100 || hue != 100)
             {
                 image.Modulate(new Percentage(100), new Percentage(saturation), new Percentage(hue));
+            }
+
+            if (temperature != 0 || tint != 0)
+            {
+                double tempFactor = (temperature / 100.0) * 0.25;
+                double tintFactor = (tint / 100.0) * 0.20;
+
+                double redMult = Math.Clamp(1.0 + tempFactor + tintFactor * 0.35, 0.5, 1.5);
+                double greenMult = Math.Clamp(1.0 - tintFactor, 0.5, 1.5);
+                double blueMult = Math.Clamp(1.0 - tempFactor + tintFactor * 0.35, 0.5, 1.5);
+
+                image.Evaluate(Channels.Red, EvaluateOperator.Multiply, redMult);
+                image.Evaluate(Channels.Green, EvaluateOperator.Multiply, greenMult);
+                image.Evaluate(Channels.Blue, EvaluateOperator.Multiply, blueMult);
             }
         }
 
@@ -445,7 +475,9 @@ namespace qimc
                     BrightnessValue,
                     ContrastValue,
                     SaturationValue,
-                    HueValue);
+                    HueValue,
+                    TemperatureValue,
+                    TintValue);
                 newBitmap = temp.ToBitmap();
             }
 

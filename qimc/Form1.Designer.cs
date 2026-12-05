@@ -33,6 +33,7 @@
             menuStrip1 = new MenuStrip();
             fileToolStripMenuItem = new ToolStripMenuItem();
             openToolStripMenuItem = new ToolStripMenuItem();
+            pasteClipboardToolStripMenuItem = new ToolStripMenuItem();
             exitToolStripMenuItem = new ToolStripMenuItem();
             editToolStripMenuItem = new ToolStripMenuItem();
             settingsToolStripMenuItem = new ToolStripMenuItem();
@@ -54,7 +55,7 @@
             // 
             // fileToolStripMenuItem
             // 
-            fileToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { openToolStripMenuItem, exitToolStripMenuItem });
+            fileToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { openToolStripMenuItem, pasteClipboardToolStripMenuItem, exitToolStripMenuItem });
             fileToolStripMenuItem.Name = "fileToolStripMenuItem";
             fileToolStripMenuItem.Size = new Size(37, 20);
             fileToolStripMenuItem.Text = "File";
@@ -63,9 +64,17 @@
             // 
             openToolStripMenuItem.Name = "openToolStripMenuItem";
             openToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.O;
-            openToolStripMenuItem.Size = new Size(155, 22);
+            openToolStripMenuItem.Size = new Size(215, 22);
             openToolStripMenuItem.Text = "Open Image...";
             openToolStripMenuItem.Click += openToolStripMenuItem_Click;
+            // 
+            // pasteClipboardToolStripMenuItem
+            // 
+            pasteClipboardToolStripMenuItem.Name = "pasteClipboardToolStripMenuItem";
+            pasteClipboardToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.V;
+            pasteClipboardToolStripMenuItem.Size = new Size(215, 22);
+            pasteClipboardToolStripMenuItem.Text = "Paste Image from Clipboard";
+            pasteClipboardToolStripMenuItem.Click += pasteClipboardToolStripMenuItem_Click;
             // 
             // exitToolStripMenuItem
             // 
@@ -133,6 +142,7 @@
         private MenuStrip menuStrip1;
         private ToolStripMenuItem fileToolStripMenuItem;
         private ToolStripMenuItem openToolStripMenuItem;
+        private ToolStripMenuItem pasteClipboardToolStripMenuItem;
         private ToolStripMenuItem exitToolStripMenuItem;
         private OpenFileDialog openFileDialog1;
         private ToolStripMenuItem editToolStripMenuItem;

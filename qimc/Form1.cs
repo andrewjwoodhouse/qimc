@@ -6,11 +6,6 @@ namespace qimc
 {
     public partial class fMain : Form
     {
-        private const string SupportedImageFilter =
-            "Image Files (*.jpg;*.jpeg;*.png;*.bmp;*.gif;*.tiff;*.tif;*.webp;*.heic;*.heif;*.tga;*.avif)|" +
-            "*.jpg;*.jpeg;*.png;*.bmp;*.gif;*.tiff;*.tif;*.webp;*.heic;*.heif;*.tga;*.avif|" +
-            "All Files (*.*)|*.*";
-
         private ActionCard _cardOpenImage;
         private ActionCard _cardConvertFolder;
         private ActionCard _cardSettings;
@@ -142,7 +137,7 @@ namespace qimc
 
             _dropZoneLabel = new Label
             {
-                Text = "Drag & drop any image file here to open immediately — or click to browse",
+                Text = "Drag & drop any image here  •  Click to browse  •  Press Ctrl+V to paste from clipboard",
                 Font = ModernTheme.CreateFont(9.5f, FontStyle.Regular),
                 ForeColor = ModernTheme.TextSecondary,
                 Dock = DockStyle.Fill,
@@ -214,7 +209,7 @@ namespace qimc
         private void ResetDropZoneVisual()
         {
             _isDragOver = false;
-            _dropZoneLabel.Text = "Drag & drop any image file here to open immediately — or click to browse";
+            _dropZoneLabel.Text = "Drag & drop any image here  •  Click to browse  •  Press Ctrl+V to paste from clipboard";
             _dropZoneLabel.ForeColor = ModernTheme.TextSecondary;
             _dropZonePanel.Invalidate();
         }
@@ -229,12 +224,38 @@ namespace qimc
             OpenImageFile();
         }
 
+        private void pasteClipboardToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            OpenImageFromClipboard();
+        }
+
+        private void OpenImageFromClipboard()
+        {
+            if (_isImageOpen)
+                return;
+
+            try
+            {
+                if (!ImageFormatCatalog.TryGetMagickImageFromClipboard(out var clipImg))
+                {
+                    MessageBox.Show("The clipboard does not currently contain an image.", "Paste Image", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                LaunchImageDisplay(clipImg, originalFilePath: null);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Unable to paste image from clipboard:\n{ex.Message}", "Paste Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
         private void OpenImageFile()
         {
             if (_isImageOpen)
                 return;
 
-            openFileDialog1.Filter = SupportedImageFilter;
+            openFileDialog1.Filter = ImageFormatCatalog.OpenFileDialogFilter;
             openFileDialog1.Title = "Open Image File";
             openFileDialog1.FilterIndex = 1;
             openFileDialog1.CheckFileExists = true;
@@ -260,7 +281,7 @@ namespace qimc
             Cursor = Cursors.WaitCursor;
             try
             {
-                loadedImage = new MagickImage(fileNameToOpen);
+                loadedImage = ImageFormatCatalog.LoadImage(fileNameToOpen);
             }
             catch (Exception ex)
             {
@@ -273,12 +294,18 @@ namespace qimc
                 Cursor = Cursors.Default;
             }
 
-            Globals.originalFilename = fileNameToOpen;
+            LaunchImageDisplay(loadedImage, fileNameToOpen);
+        }
+
+        private void LaunchImageDisplay(MagickImage loadedImage, string originalFilePath)
+        {
+            Globals.originalFilename = originalFilePath;
             Globals.SetImage(loadedImage);
 
             _isImageOpen = true;
             _cardOpenImage.Enabled = false;
             openToolStripMenuItem.Enabled = false;
+            pasteClipboardToolStripMenuItem.Enabled = false;
 
             var myImageDisplay = new ImageDisplay();
             myImageDisplay.FormClosed += (s, args) =>
@@ -286,6 +313,7 @@ namespace qimc
                 _isImageOpen = false;
                 _cardOpenImage.Enabled = true;
                 openToolStripMenuItem.Enabled = true;
+                pasteClipboardToolStripMenuItem.Enabled = true;
                 Globals.SetImage(null);
             };
             myImageDisplay.Show();
