@@ -699,7 +699,7 @@ namespace qimc
                 }
             });
 
-            var readSettings = new PixelReadSettings((uint)maskW, (uint)maskH, StorageType.Short, PixelMapping.RGBA);
+            var readSettings = new PixelReadSettings((uint)maskW, (uint)maskH, StorageType.Quantum, PixelMapping.RGBA);
             using var overlay = new MagickImage();
             overlay.ReadPixels(rgba, readSettings);
 
