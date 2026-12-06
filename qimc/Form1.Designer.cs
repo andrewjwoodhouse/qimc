@@ -38,6 +38,7 @@
             editToolStripMenuItem = new ToolStripMenuItem();
             settingsToolStripMenuItem = new ToolStripMenuItem();
             helpToolStripMenuItem = new ToolStripMenuItem();
+            qimcHelpToolStripMenuItem = new ToolStripMenuItem();
             aboutToolStripMenuItem = new ToolStripMenuItem();
             openFileDialog1 = new OpenFileDialog();
             toolTip1 = new ToolTip(components);
@@ -99,10 +100,18 @@
             // 
             // helpToolStripMenuItem
             // 
-            helpToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { aboutToolStripMenuItem });
+            helpToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { qimcHelpToolStripMenuItem, aboutToolStripMenuItem });
             helpToolStripMenuItem.Name = "helpToolStripMenuItem";
             helpToolStripMenuItem.Size = new Size(44, 20);
             helpToolStripMenuItem.Text = "Help";
+            // 
+            // qimcHelpToolStripMenuItem
+            // 
+            qimcHelpToolStripMenuItem.Name = "qimcHelpToolStripMenuItem";
+            qimcHelpToolStripMenuItem.ShortcutKeys = Keys.F1;
+            qimcHelpToolStripMenuItem.Size = new Size(165, 22);
+            qimcHelpToolStripMenuItem.Text = "QIMC Help";
+            qimcHelpToolStripMenuItem.Click += qimcHelpToolStripMenuItem_Click;
             // 
             // aboutToolStripMenuItem
             // 
@@ -148,6 +157,7 @@
         private ToolStripMenuItem editToolStripMenuItem;
         private ToolStripMenuItem settingsToolStripMenuItem;
         private ToolStripMenuItem helpToolStripMenuItem;
+        private ToolStripMenuItem qimcHelpToolStripMenuItem;
         private ToolStripMenuItem aboutToolStripMenuItem;
         private ToolTip toolTip1;
     }

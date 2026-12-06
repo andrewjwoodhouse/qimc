@@ -344,6 +344,34 @@ namespace qimc
             myImageDisplay.Show();
         }
 
+        private void qimcHelpToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            const string helpText =
+                "Quick Image Converter (QIMC) is a high-precision 16-bit (Q16) photo editor, bulk folder converter, and OCR studio.\n\n" +
+                "SUPPORTED FORMATS\n" +
+                "• Open & Edit: JPEG, PNG, WebP, AVIF, JPEG XL (JXL), HEIC/HEIF, TIFF, GIF, BMP, TGA, ICO, SVG (300 DPI), PSD, PCX, and Camera RAW (DNG, CR2, CR3, NEF, ARW, ORF, RW2).\n" +
+                "• Save & Export: JPEG, PNG, WebP, AVIF, JPEG XL, TIFF, GIF, BMP, TGA, Multi-Size Windows Icon (.ico), PBM, and PDF.\n\n" +
+                "EDITING & GEOMETRY\n" +
+                "• Multi-step Undo (Ctrl+Z) & Redo (Ctrl+Y), Revert to Original, and Unsaved Changes protection.\n" +
+                "• Crop (hold Shift for 1:1 square), Resize (linked pixels or %, quick presets, resampling filters), Straighten / Fine Rotate (with grid & auto-crop), Rotate/Flip, Auto-Trim, De-Skew, Add Border, and Strip EXIF/GPS Metadata.\n\n" +
+                "COLOUR & PHOTOGRAPHIC ADJUSTMENTS\n" +
+                "• Levels, Contrast, Brightness, Saturation, Hue & White Balance (Temperature/Tint) with live RGB histogram (Ctrl+L).\n" +
+                "• Auto-Level, Auto-Gamma, Colour Replacement, Make Colour Transparent (background removal), Greyscale, Quantize, sRGB/CMYK conversion, Enhance, Despeckle, Adaptive Sharpen & Blur.\n\n" +
+                "CREATIVE EFFECTS & INTERACTIVE TOOLS\n" +
+                "• Interactive Vignette Studio (presets, intensity, midpoint, feather, roundness, colour, and draggable focal point), Sepia, Cartoonify, Oil Paint, Charcoal, Emboss, Solarize, and Negate.\n" +
+                "• Brushes: Paintbrush / Airbrush / Watercolor, Blur Brush (with edge threshold), and Pixelate / Mosaic Brush (press [ or ] to resize).\n" +
+                "• Live WYSIWYG Image Watermark (drag to move, drag corners to resize, live opacity) and Text Captions.\n" +
+                "• OCR text extraction powered by Tesseract (configure in Settings).\n\n" +
+                "EXPORTING & BATCH FOLDER CONVERSION\n" +
+                "• Optimize & Export (Ctrl+Shift+S): Compare JPEG, WebP, AVIF, JXL, and PNG with live file-size savings and preview before saving.\n" +
+                "• Convert Folder: Multi-threaded batch conversion with optional separate Target Folder, Subfolder support, Batch Resize, Text Captions, and Metadata stripping.\n\n" +
+                "INSPECTORS & KEYBOARD SHORTCUTS\n" +
+                "• Modern EXIF Metadata Inspector (with Google Maps GPS link) and live Application Memory Usage monitor (View menu).\n" +
+                "• Shortcuts: Ctrl+O (Open), Ctrl+V / Ctrl+C (Paste / Copy image), ← / → (Previous / Next image in folder), Ctrl+Z / Ctrl+Y (Undo / Redo), Ctrl+L (Levels), Ctrl+Shift+S (Optimize & Export), Ctrl+W (Close image), [ / ] (Resize brush or watermark).";
+
+            FluentInfoDialog.Show(this, helpText, "Quick Image Converter — Help & Features", width: 640);
+        }
+
         private void aboutToolStripMenuItem_Click(object sender, EventArgs e)
         {
             using var about = new AboutBox1();

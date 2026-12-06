@@ -12,7 +12,7 @@ namespace qimc
         private readonly Font _bodyFont;
         private readonly Font _iconFont;
 
-        private FluentInfoDialog(string title, string message)
+        private FluentInfoDialog(string title, string message, int formWidth = 490)
         {
             Text = string.IsNullOrWhiteSpace(title) ? "Information" : title;
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -24,7 +24,6 @@ namespace qimc
             _bodyFont = ModernTheme.CreateFont(9.5f, FontStyle.Regular);
             _iconFont = ModernTheme.CreateFont(13f, FontStyle.Bold);
 
-            const int formWidth = 490;
             const int pad = 18;
             int contentW = formWidth - pad * 2;
 
@@ -68,17 +67,31 @@ namespace qimc
                 Tag = "PreserveColors"
             };
 
-            // 2. Rounded dark surface card holding the wrapped explanatory text
+            // 2. Rounded dark surface card holding the wrapped explanatory text (scrolls cleanly if tall)
             int cardPadX = 16;
             int cardPadY = 14;
+            int maxCardHeight = Math.Max(280, Screen.PrimaryScreen.WorkingArea.Height - 220);
             int textMaxW = contentW - cardPadX * 2 - 4;
             var measured = TextRenderer.MeasureText(
                 normalizedMessage,
                 _bodyFont,
                 new Size(textMaxW, int.MaxValue),
                 TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl);
-            int textHeight = Math.Max(28, measured.Height + 6);
-            int cardHeight = textHeight + cardPadY * 2;
+            int fullTextHeight = Math.Max(28, measured.Height + 6);
+            bool needsScroll = (fullTextHeight + cardPadY * 2) > maxCardHeight;
+
+            if (needsScroll)
+            {
+                textMaxW -= SystemInformation.VerticalScrollBarWidth + 4;
+                measured = TextRenderer.MeasureText(
+                    normalizedMessage,
+                    _bodyFont,
+                    new Size(textMaxW, int.MaxValue),
+                    TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl);
+                fullTextHeight = Math.Max(28, measured.Height + 6);
+            }
+
+            int cardHeight = needsScroll ? maxCardHeight : (fullTextHeight + cardPadY * 2);
             int cardY = 62;
 
             var card = new Panel
@@ -102,17 +115,44 @@ namespace qimc
             };
             ModernTheme.ApplyRoundedRegion(card, 8);
 
-            var lblMessage = new Label
+            if (needsScroll)
             {
-                Text = normalizedMessage,
-                Font = _bodyFont,
-                ForeColor = ModernTheme.TextPrimary,
-                Location = new Point(cardPadX + 2, cardPadY),
-                Size = new Size(textMaxW, textHeight),
-                BackColor = Color.Transparent,
-                Tag = "PreserveColors"
-            };
-            card.Controls.Add(lblMessage);
+                var scrollHost = new Panel
+                {
+                    Location = new Point(4, 2),
+                    Size = new Size(contentW - 6, cardHeight - 4),
+                    AutoScroll = true,
+                    BackColor = ModernTheme.Surface,
+                    Tag = "PreserveColors"
+                };
+
+                var lblMessage = new Label
+                {
+                    Text = normalizedMessage,
+                    Font = _bodyFont,
+                    ForeColor = ModernTheme.TextPrimary,
+                    Location = new Point(cardPadX - 2, cardPadY - 2),
+                    Size = new Size(textMaxW, fullTextHeight + 10),
+                    BackColor = Color.Transparent,
+                    Tag = "PreserveColors"
+                };
+                scrollHost.Controls.Add(lblMessage);
+                card.Controls.Add(scrollHost);
+            }
+            else
+            {
+                var lblMessage = new Label
+                {
+                    Text = normalizedMessage,
+                    Font = _bodyFont,
+                    ForeColor = ModernTheme.TextPrimary,
+                    Location = new Point(cardPadX + 2, cardPadY),
+                    Size = new Size(textMaxW, fullTextHeight),
+                    BackColor = Color.Transparent,
+                    Tag = "PreserveColors"
+                };
+                card.Controls.Add(lblMessage);
+            }
 
             // 3. Footer buttons (Copy + Primary OK)
             int footerY = cardY + cardHeight + 16;
@@ -153,9 +193,9 @@ namespace qimc
             ModernTheme.Apply(this, btnOk);
         }
 
-        public static void Show(IWin32Window owner, string message, string title = "Information")
+        public static void Show(IWin32Window owner, string message, string title = "Information", int width = 490)
         {
-            using var dlg = new FluentInfoDialog(title, message);
+            using var dlg = new FluentInfoDialog(title, message, width);
             dlg.StartPosition = owner != null ? FormStartPosition.CenterParent : FormStartPosition.CenterScreen;
             if (owner != null)
                 dlg.ShowDialog(owner);

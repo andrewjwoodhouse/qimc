@@ -212,7 +212,7 @@ namespace qimc
                 $"Controls how many images Convert Folder processes at the same time (this PC has {cores} logical CPU cores).\n\n" +
                 $"• Auto (Recommended): Uses {autoCount} workers for a fast, balanced speedup without overloading memory.\n" +
                 "• Higher values: Faster batch conversion on multi-core PCs, but uses more CPU and RAM.\n" +
-                "• 1 (Sequential): Converts one image at a time — best for huge 50+ MP RAW/TIFF files or keeping your PC quiet.");
+                "• 1 (Sequential): Converts one image at a time — best for huge 50+ MP RAW/TIFF files.");
         }
 
         private void AddInfoButton(Control parent, Point location, string tooltip, string title, string message)
