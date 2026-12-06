@@ -114,6 +114,7 @@
             imageDataToolStripMenuItem = new ToolStripMenuItem();
             eXIFDataToolStripMenuItem = new ToolStripMenuItem();
             viewLocationOnMapToolStripMenuItem = new ToolStripMenuItem();
+            memoryUsageToolStripMenuItem = new ToolStripMenuItem();
             zoomInToolStripMenuItem = new ToolStripMenuItem();
             zoomOutToolStripMenuItem = new ToolStripMenuItem();
             resetZoomToolStripMenuItem = new ToolStripMenuItem();
@@ -714,6 +715,7 @@
                 imageDataToolStripMenuItem,
                 eXIFDataToolStripMenuItem,
                 viewLocationOnMapToolStripMenuItem,
+                memoryUsageToolStripMenuItem,
                 viewSep1,
                 zoomInToolStripMenuItem,
                 zoomOutToolStripMenuItem,
@@ -763,6 +765,13 @@
             viewLocationOnMapToolStripMenuItem.Size = new Size(215, 22);
             viewLocationOnMapToolStripMenuItem.Text = "View Location on Google Maps";
             viewLocationOnMapToolStripMenuItem.Click += viewLocationOnMapToolStripMenuItem_Click;
+            // 
+            // memoryUsageToolStripMenuItem
+            // 
+            memoryUsageToolStripMenuItem.Name = "memoryUsageToolStripMenuItem";
+            memoryUsageToolStripMenuItem.Size = new Size(215, 22);
+            memoryUsageToolStripMenuItem.Text = "Memory Usage...";
+            memoryUsageToolStripMenuItem.Click += memoryUsageToolStripMenuItem_Click;
             // 
             // zoomInToolStripMenuItem
             // 
@@ -872,6 +881,7 @@
         private ToolStripMenuItem viewToolStripMenuItem;
         private ToolStripMenuItem eXIFDataToolStripMenuItem;
         private ToolStripMenuItem viewLocationOnMapToolStripMenuItem;
+        private ToolStripMenuItem memoryUsageToolStripMenuItem;
         private SaveFileDialog saveFileDialog1;
         private ToolStripMenuItem negateToolStripMenuItem;
         private ToolStripMenuItem adaptiveSharpenToolStripMenuItem;

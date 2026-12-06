@@ -1,6 +1,5 @@
 ﻿using ImageMagick;
 using ImageMagick.Drawing;
-using InfoBox;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 
@@ -792,7 +791,7 @@ namespace qimc
 
             if (!string.IsNullOrEmpty(successMessage))
             {
-                InformationBox.Show(successMessage, InformationBoxSound.None);
+                FluentInfoDialog.Show(this, successMessage, "Complete");
             }
         }
 
@@ -2556,6 +2555,59 @@ namespace qimc
             }
         }
 
+        internal MemoryDiagnosticsSnapshot GetMemoryDiagnosticsSnapshot()
+        {
+            long currentBytes = ImagePerformanceHelpers.EstimatePixelMemoryBytes(Globals.myImage);
+            string summary = Globals.myImage != null
+                ? $"{Globals.myImage.Width} × {Globals.myImage.Height} px • Q16"
+                : string.Empty;
+
+            int undoInRam = 0;
+            int undoSpilled = 0;
+            long undoRamBytes = 0;
+            foreach (var snap in _undoHistory)
+            {
+                if (snap.IsInMemory)
+                {
+                    undoInRam++;
+                    undoRamBytes += snap.EstimatedMemoryBytes;
+                }
+                else
+                {
+                    undoSpilled++;
+                }
+            }
+
+            bool hasPreload;
+            lock (_preloadLock)
+            {
+                hasPreload = _preloadedImage != null;
+            }
+
+            return new MemoryDiagnosticsSnapshot(
+                summary,
+                currentBytes,
+                undoInRam,
+                undoRamBytes,
+                undoSpilled,
+                _redoHistory.Count,
+                hasPreload,
+                _fullBitmap != null);
+        }
+
+        private void memoryUsageToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (Application.OpenForms["MemoryUsageForm"] is MemoryUsageForm existing)
+            {
+                existing.RefreshStats();
+                existing.BringToFront();
+                return;
+            }
+
+            var dlg = new MemoryUsageForm(GetMemoryDiagnosticsSnapshot);
+            dlg.Show(this);
+        }
+
         private void imageDataToolStripMenuItem_Click(object sender, EventArgs e)
         {
             var img = Globals.myImage;
@@ -2577,9 +2629,10 @@ namespace qimc
                 ? $"\nGPS Location: {gps.FormattedCoordinates}"
                 : string.Empty;
 
-            InformationBox.Show(
-                $"Width: {img.Width}\nHeight: {img.Height}\nColour Space: {img.ColorSpace}\nFormat: {img.Format}\nFile Size: {fileSizeStr}{gpsLine}",
-                InformationBoxSound.None);
+            FluentInfoDialog.Show(
+                this,
+                $"Width: {img.Width} px\nHeight: {img.Height} px\nColour Space: {img.ColorSpace}\nFormat: {img.Format}\nFile Size: {fileSizeStr}{gpsLine}",
+                "Image Info");
         }
 
         public void UpdatePictureBox(Image newImage)

@@ -91,7 +91,7 @@ namespace qimc
 
             _cardOpenImage = new ActionCard(
                 "Open Image",
-                "Edit, adjust, crop, caption & convert a single photo.",
+                "Edit, adjust a single image.",
                 Properties.Resources.icons8_edit_image_48,
                 isPrimaryAccent: true)
             {
@@ -103,7 +103,7 @@ namespace qimc
 
             _cardConvertFolder = new ActionCard(
                 "Convert Folder",
-                "Batch convert, add captions & strip metadata across a folder.",
+                "Bulk convert images",
                 Properties.Resources.icons8_pictures_folder_40)
             {
                 Location = new Point(28 + cardW + gap, cardY),
@@ -114,7 +114,7 @@ namespace qimc
 
             _cardSettings = new ActionCard(
                 "Settings",
-                "Configure memory limits, JPEG quality, caption defaults & OCR.",
+                "QIMC configuration",
                 Properties.Resources.icons8_settings_48)
             {
                 Location = new Point(28 + (cardW + gap) * 2, cardY),

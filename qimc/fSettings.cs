@@ -1,6 +1,5 @@
 ﻿using ByteSizeLib;
 using ImageMagick;
-using InfoBox;
 using System.Diagnostics;
 using System.Globalization;
 
@@ -227,7 +226,7 @@ namespace qimc
                 TabStop = false
             };
             toolTip1.SetToolTip(btn, tooltip);
-            btn.Click += (s, e) => InformationBox.Show(message, title: title, sound: InformationBoxSound.None);
+            btn.Click += (s, e) => FluentInfoDialog.Show(this, message, title);
             parent.Controls.Add(btn);
         }
 
@@ -420,14 +419,14 @@ namespace qimc
 
         private void bMaxMemInfo_Click(object sender, EventArgs e)
         {
-            InformationBox.Show(
+            FluentInfoDialog.Show(
+                this,
                 "Max Memory sets the maximum fraction of your system RAM that ImageMagick's pixel cache can use (for example, 0.25 = 25%).\n\n" +
                 "• It does not reserve or pre-allocate RAM up front.\n" +
                 "• When image processing exceeds this limit, ImageMagick spills pixel data to temporary files in your Temp Directory.\n" +
                 "• Higher values keep large 16-bit images and edits in RAM for faster performance; lower values reduce memory usage at the cost of slower disk caching.\n\n" +
                 "The default of 0.25 (25%) is recommended for most systems.",
-                title: "About Max Memory",
-                sound: InformationBoxSound.None);
+                "About Max Memory");
         }
 
         private void bDlTestData_Click(object sender, EventArgs e)

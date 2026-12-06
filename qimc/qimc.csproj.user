@@ -25,6 +25,9 @@
     <Compile Update="exifViewer.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Update="FluentInfoDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Update="FolderConvert.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -38,6 +41,9 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Update="ImageDisplay.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="MemoryUsageForm.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Update="OptimizeExportForm.cs">
