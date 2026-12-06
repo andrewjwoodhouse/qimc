@@ -73,7 +73,7 @@ namespace qimc
 
             var subtitleLabel = new Label
             {
-                Text = "16-bit image editor, batch folder converter & OCR studio",
+                Text = "16-bit image editor and converter",
                 Font = ModernTheme.CreateFont(10f, FontStyle.Regular),
                 ForeColor = ModernTheme.TextSecondary,
                 Location = new Point(72, 42),
