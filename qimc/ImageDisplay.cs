@@ -2634,11 +2634,7 @@ namespace qimc
         }
 
         private void settingToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            if (fitToWindowToolStripMenuItem.Checked)
-            {
-                SetFitToWindow(false);
-            }
+        {            
 
             if (Application.OpenForms["ImageAdjustments"] is ImageAdjustments existing)
             {
